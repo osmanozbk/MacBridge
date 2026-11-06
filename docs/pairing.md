@@ -1,6 +1,6 @@
 # Kalıcı eşleştirme ve karşılıklı TLS — 0.1.3
 
-6 Kasım 2026. Önceki tek taraflı gerçek TLS deneyi başarılıydı. Bu sürüm iki tarafın kimliğini doğrulayan tanılama ekler; video/ses taşımaz. Yerel mTLS kontrolleri geçti; yeni Windows kimlik deposu, WPF onay akışı ve iki fiziksel cihazla mTLS kabulü Windows'ta henüz doğrulanmadı.
+6 Kasım 2026. Önceki tek taraflı gerçek TLS deneyi başarılıydı. Bu sürüm iki tarafın kimliğini doğrulayan tanılama ekler; video/ses taşımaz. Yerel mTLS kontrolleri ve gerçek Mac → Windows laptop mTLS bağlantısı geçti. Windows kimliğinin uygulama/işletim sistemi yeniden başlatması sonrası kalıcılığı ve yeni WPF arayüzünün tüm senaryoları henüz doğrulanmadı.
 
 ## Kullanıcı akışı
 
@@ -71,3 +71,11 @@ Performans: sürekli tarama/heartbeat/timer eklenmedi. Beklerken video yakalama/
 - [Microsoft AllowTlsResume](https://learn.microsoft.com/en-us/dotnet/api/system.net.security.sslserverauthenticationoptions.allowtlsresume?view=net-10.0): yeniden kimlik doğrulama için kapalı; .NET 10'da derlendi. Yeni üçüncü taraf paket veya preview API yoktur.
 
 - [Apple SwiftUI alert](https://developer.apple.com/documentation/swiftui/view/alert(_:ispresented:actions:message:)-6awwp) (macOS 12+) ve [HIG Alerts](https://developer.apple.com/design/human-interface-guidelines/alerts): kullanıcı başlatmalı önemli onay, açık eylem adı ve vazgeçme yolu. Açılışta modal gösterilmez; doğrulama hatası satır içinde kalır. Güncel resmi Markdown/DocC okundu; yerel UI'da geçersiz girdi, onay penceresi ve kaydetmeden iptal kontrol edildi. Açık/koyu tüm görünüm/VoiceOver kabulü yapılmadı.
+
+## Gerçek iki cihaz mTLS sonucu — 6 Kasım 2026
+
+Kullanıcı Windows'un kalıcı sertifika parmak izini bildirdi ve bu kimliğe güvenilmesini açıkça onayladı. Mac arayüzünde Windows kimliğinin Keychain'e kaydedildiği görüldü. İlk deneme zaman aşımına uğradı; başarı sayılmadı. Kullanıcı Windows'ta dinleyiciyi başlattığını bildirdikten sonra aynı 192.168.1.15:54433 hedefinde imzalı Mac uygulamasının `--probe-paired` komutu `passed:true` verdi; stderr boştu.
+
+Komuta parmak izi verilmedi: Mac Keychain'deki kayıtlı Windows kimliği kullanıldı. Windows'un normal arayüzü onaylanmış Mac sertifikasını zorunlu tutan mTLS sunucusunu açar; Mac, beklenen MBP2 cevabını aldı. Böylece bu koşuda gerçek Windows TLS yolu ve iki cihazın karşılıklı kimlik doğrulaması çalıştı. Özel anahtar, sertifika girdisi veya cihaz pinleri belgeye/repoya kopyalanmadı; ekran/ses gönderilmedi.
+
+Bu sonuç Windows yeniden açılışında aynı kimliğin korunması, iki uçta unutma sonrası ret, uyku/kopma sonrası yeniden bağlantı, farklı Windows sürümleri, video/decoder veya enerji kabulü anlamına gelmez. Bunlar ayrı doğrulamalar olarak açık kalır.

@@ -48,7 +48,8 @@ Kabul: gerçek sistem olayında kaynaklar bırakılır, kendiliğinden yakalama 
 - [x] Süreli, sertifika parmak izi doğrulamalı TLS tanılaması ve yerel doğru/yanlış pin kontrolleri.
 - [x] Mac → Wi-Fi bağlı Windows laptop arasında pin doğrulamalı gerçek TLS tanılaması geçti.
 - [x] Karşılıklı kimlik doğrulama ve kalıcı eşleştirme kodu, yerel yetkilendirme/ret testleri.
-- [ ] Yeni eşleştirmeyi gerçek Windows deposu/Schannel ve iki fiziksel cihazda kabul etme. [Yöntem](pairing.md).
+- [x] Kayıtlı kimliklerle gerçek Mac → Windows laptop mTLS bağlantısı. [Yöntem ve sonuç](pairing.md).
+- [ ] Windows yeniden açılışında kimlik kalıcılığı, gerçek iki cihazda unutma sonrası ret ve kopma senaryoları.
 - [ ] Donanım çözme ve monitörde görüntüleme.
 - [ ] İki cihazla netlik, gecikme, kopma ve tüketim testleri.
 
