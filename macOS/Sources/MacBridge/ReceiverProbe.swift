@@ -64,6 +64,7 @@ private final class ReceiverProbe: @unchecked Sendable {
     private let connection: NWConnection
     private var completion: CheckedContinuation<Void, any Error>?
     private var received = Data()
+    private var waitingError: NWError?
     private static let reply = Data("MBP1".utf8)
 
     init(options: ReceiverProbeOptions) {
@@ -98,15 +99,20 @@ private final class ReceiverProbe: @unchecked Sendable {
                 connection.stateUpdateHandler = { [weak self] state in
                     guard let self else { return }
                     switch state {
-                    case .ready: receiveReply()
-                    case .failed(let error), .waiting(let error): finish(.failure(error))
+                    case .ready:
+                        waitingError = nil
+                        receiveReply()
+                    case .failed(let error): finish(.failure(error))
+                    case .waiting(let error): waitingError = error
                     case .cancelled: finish(.failure(ProbeFailure("Bağlantı iptal edildi.")))
                     default: break
                     }
                 }
                 connection.start(queue: queue)
                 queue.asyncAfter(deadline: .now() + 10) { [weak self] in
-                    self?.finish(.failure(ProbeFailure("TLS deneyi zaman aşımına uğradı.")))
+                    guard let self else { return }
+                    if let waitingError { finish(.failure(waitingError)) }
+                    else { finish(.failure(ProbeFailure("TLS deneyi zaman aşımına uğradı."))) }
                 }
             }
         }
