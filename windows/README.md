@@ -89,3 +89,8 @@ dotnet run --project windows/MacBridge.Receiver.csproj -c Release
 Çalışan eski uygulamayı önce kapat. Yerel değişiklik varsa pull hatasını zorla reset ile geçme. Hazır x64 paketinin güncel adı build/MacBridge.Receiver-0.1.2-win-x64.zip; kaynak koddan denemede ZIP gerekmez.
 
 Bu sürüm Mac'te win-x64 Release olarak derlendi; gerçek Windows arayüzünde yeni yenileme/kapanış davranışı henüz denenmedi. Yerel .NET testinde doğru/yanlış pin, açık bir TCP istemcisi varken iptal, 3 saniyede sunucunun durması, portun yeniden bağlanabilmesi ve yeni kimlikle tekrar başlatma kontrol edilir. 15 dakika boyunca bekleyen süre testi yapılmaz.
+
+
+### İki cihaz bağlantı sonucu — 6 Kasım 2026
+
+Kullanıcının Wi-Fi bağlı Windows laptopunda çalışan alıcıya Mac uygulamasından pin doğrulamalı TLS deneyi yapıldı; passed=true ve beklenen sabit test yanıtı alındı. Bu, gerçek TLS yolu için başarıdır; görüntü aktarımı, karşılıklı eşleştirme veya bütün Windows UI kontrolleri tamamlanmış sayılmaz. Ayrıntı: [TLS kaydı](../docs/tls-probe.md).
