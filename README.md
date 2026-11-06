@@ -6,7 +6,7 @@ Mac ana bilgisayardır. İkinci ekrandaki uygulamalar da Mac'te çalışır. Win
 
 ## Mevcut durum
 
-Mac menü çubuğu uygulamasının başlangıç iskeleti hazırdır. Windows uygulaması sonraki aşamaya bırakıldı; depoda Windows kaynak kodu yoktur. Henüz sanal ekran, ekran yakalama, kodlama, ağ bağlantısı veya eşleştirme uygulanmadı. Performans sonuçları yoktur.
+Mac menü çubuğu uygulamasının başlangıç iskeleti hazırdır. Windows uygulaması sonraki aşamaya bırakıldı; depoda Windows kaynak kodu yoktur. Mac menüsünden 1920 × 1080 sanal ekran oluşturma, genişletilmiş masaüstüne alma ve kaldırma uygulanmıştır. Ekran yakalama, kodlama, ağ ve eşleştirme henüz yoktur. Pil/CPU/RAM ölçümü yapılmadı.
 
 Öncelik sırası: güvenli ve doğru çalışma, düşük enerji tüketimi, sınırlı bellek kullanımı, okunaklı görüntü ve düşük gecikme. Bunların birbiriyle çatıştığı yerlerde ölçümle karar verilir. Güvenlik performans uğruna kapatılmaz.
 
@@ -26,7 +26,9 @@ MacBridge/
 ├── macOS/
 │   ├── Package.swift
 │   ├── Resources/Info.plist
-│   └── Sources/MacBridge/
+│   ├── Sources/MacBridge/
+│   ├── Sources/VirtualDisplayBridge/
+│   └── Tests/VirtualDisplayTests/
 └── scripts/
     └── build-macos.sh
 ```
@@ -44,7 +46,7 @@ sh scripts/build-macos.sh
 open build/MacBridge.app
 ```
 
-Uygulama menü çubuğunda görünür. Bu geliştirme paketi yerel ad-hoc imzalıdır; dağıtım veya kararlı ekran kaydı izin kimliği sağlamaz.
+Uygulama menü çubuğunda görünür. “Sanal ekran oluştur” ikinci masaüstünü ana ekranın sağına yerleştirir; “Sanal ekranı kaldır” ekranı kapatır. “Ekran ayarlarını aç…” ile düzeni kontrol edebilirsin. Henüz başka cihazda görüntü gösterilmez. Bu geliştirme paketi yerel ad-hoc imzalıdır; dağıtım veya kararlı ekran kaydı izin kimliği sağlamaz.
 
 Windows tarafında şimdilik kurulum veya çalıştırma adımı yoktur. Alıcı geliştirildiğinde derleme ve gerçek donanım testi Windows bilgisayarda yapılacak.
 
@@ -57,4 +59,6 @@ Windows tarafında şimdilik kurulum veya çalıştırma adımı yoktur. Alıcı
 5. [Aşamalar ve tamamlanma koşulları](docs/roadmap.md)
 6. [Kaynaklar ve teknik belirsizlikler](docs/sources.md)
 
-İlk teknik hedef sanal ekranın bu Mac'te oluşturulup güvenle kaldırılabildiğini doğrulamaktır. Bu aşama geçilmeden aktarım motoruna yatırım yapılmaz.
+Sanal ekranın programatik oluşturma/kaldırma deneyi geçti. Pencere taşıma ve görsel kontrol hâlâ bekliyor; ilk aşama tamamen kapanmış değildir. [Deney kaydı](docs/virtual-display-validation.md) kalan kontrolleri ve gerçek test sonuçlarını içerir.
+
+GitHub: [osmanozbk/MacBridge](https://github.com/osmanozbk/MacBridge) — private depo. Derleme çıktıları ve geçici deney dosyaları yüklenmez.

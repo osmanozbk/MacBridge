@@ -1,6 +1,6 @@
 # Mimari ve kapsam
 
-Durum: başlangıç iskeleti. Buradaki aktarım mimarisi planlanmıştır; henüz uygulanmamıştır.
+Durum: Mac sanal ekran oluşturma/kaldırma ve genişletilmiş masaüstü yapılandırması uygulandı. Aktarım mimarisi planlıdır; henüz ekran yakalama veya ağ kodu yoktur.
 
 ## Kullanım
 
@@ -13,7 +13,7 @@ Mac'te ikinci masaüstü alanı oluşturulur. Kullanıcı pencereyi bu alana ta�
 | Sorumluluk | Tercih | Durum / sınır |
 | --- | --- | --- |
 | Mac arayüzü | Swift + SwiftUI, MenuBarExtra | Başlangıç kodu var |
-| Sanal monitör | CoreGraphics içindeki CGVirtualDisplay | Private API; uygulanabilirlik deneyi gerekli |
+| Sanal monitör | CoreGraphics içindeki CGVirtualDisplay | Ayrı Objective-C köprüsü uygulandı; 20 döngülü yerel deney geçti |
 | Görüntü yakalama | ScreenCaptureKit | Yalnızca seçili sanal ekran |
 | Sıkıştırma | VideoToolbox, donanım H.264 | Gerçek donanım kullanımı çalışma anında kontrol edilecek |
 | Yerel taşıma | Network.framework, TLS/TCP | İlk tercih; gecikme ölçümüyle değerlendirilecek |
@@ -22,7 +22,7 @@ Mac'te ikinci masaüstü alanı oluşturulur. Kullanıcı pencereyi bu alana ta�
 | Windows çözme/gösterim | Media Foundation + Direct3D/DXGI | Native interop deneyi gerekli; WPF tek başına decoder değildir |
 | Anahtar saklama | Keychain / Windows korumalı depolama | Henüz uygulanmadı |
 
-SwiftPM paketindeki macOS 13 alt sınırı sadece mevcut MenuBarExtra iskeletinin sınırıdır. Tam ürünün minimum macOS sürümü değildir. Sanal ekran, yakalama ve izin deneylerinden sonra gerçek destek matrisi yazılacak. Şu an yalnızca geliştirilen Mac hedeflenir; sürümler arası garanti verilmez.
+SwiftPM ve Info.plist alt sınırı macOS 14 olarak birlikte güncellendi: oturum durumu için Observation kullanılıyor. İlk iskeletteki macOS 13 desteği korunmuyor. Gerçek sanal ekran testi bu makinenin macOS 27.2 grafik oturumunda geçti; bu sonuç macOS 14–26 uyumluluk doğrulaması değildir. Full ürün desteği yakalama ve izin deneyleri sonrası belirlenecek.
 
 ## Veri yolu
 
@@ -38,11 +38,13 @@ Mac sanal ekranı
 
 Görüntü yalnızca eşleştirme ve oturum yetkilendirmesi tamamlandıktan sonra bu yola girer. UI bu akışı yönetir; karelerin taşındığı katman olmaz. Ağ işlemleri olay güdümlü çalışır. Kaynakların sahibi oturumdur; bağlantı kapanınca ilgili işler iptal edilir.
 
-Swift tarafında ekran, yakalama, encoder ve bağlantı kodu ihtiyaç oldukça ayrı dosyalara ayrılır. Objective-C köprüsü gerekirse yalnızca sanal ekran sınırında eklenir. Baştan boş klasörler, arayüzler ve paketler oluşturulmaz.
+Swift tarafında AppDelegate uygulama ömrünü, DisplaySession sanal ekran oturumunu, StatusMenu arayüzü yönetir. Private sistem seçicileri VirtualDisplayBridge hedefinde tutulur; sınıflar dinamik bulunur, kullanılan metotların ABI imzaları kontrol edilir. Bu kontrol private API desteği garantisi değildir. Yakalama/encoder/bağlantı dosyaları henüz yoktur.
 
 ## Yaşam döngüsü
 
-Planlanan akış: beklemede → eşleştirme/kimlik doğrulama → ekran oluşturma → yakalama/kodlama → aktarım → durdurma → beklemede.
+Mevcut yerel deney: beklemede → oluşturma → hazır olmasını doğrulama → genişletilmiş masaüstü → kaldırma → beklemede. Geçişlerde sınırlı yeniden deneme yapılır; boşta polling çalışmaz. Ekran listesi eski kalırsa boş public CoreGraphics yapılandırmasıyla eşitlenir. Ekran düzeni yalnızca uygulama ömrü için ayarlanır; kalıcı düzen kaydedilmez.
+
+Aktarım eklendiğinde planlanan akış: beklemede → eşleştirme/kimlik doğrulama → ekran oluşturma → yakalama/kodlama → aktarım → durdurma → beklemede. Şimdiki yerel ekran deneyi bu gelecekteki yetkilendirme şartını kaldırmaz.
 
 Eşleştirme kurulumu sanal ekrana ihtiyaç duymamalı. Başlatma işleminin herhangi bir adımı başarısız olursa o ana kadar alınan kaynaklar geri bırakılır. Oturum durdurma tekrarlı çağrıldığında da güvenli olmalıdır.
 

@@ -20,6 +20,8 @@ Uygulamanın CPU yüzdesi tek başına yeterli değildir. Sanal masaüstü Windo
 8. Yerel önizleme sürekli açık tutulmaz. Tanılama istatistikleri gerekiyorsa düşük sıklıkta örneklenir ve kapatılabilir olur.
 9. Kopmada işler iptal edilir; socket, stream, encoder, tampon ve sanal ekran kaynakları temizlenir. Gereksiz wake lock veya sistem uyumasını süresiz engelleme eklenmez.
 
+Mevcut sanal ekran sürümünde sürekli timer, görüntü yakalama, encoder, ağ servisi veya otomatik tarama yoktur. Yalnızca oluşturma/kaldırma geçişlerinde en fazla 60 denemeli durum kontrolü ve gerekirse CoreGraphics eşitlemesi vardır; denemeler arasında 50 ms asenkron beklenir. Sistem API çağrılarının kendi süresi eklenebileceği için bu değer kesin 3 saniyelik duvar saati garantisi değildir. Programatik 20 döngü testi kaynak temizliğinin ekran listesi tarafını sınar; bellek sızıntısı veya pil tasarrufu ölçümünün yerine geçmez.
+
 ## Kuyruk ve gecikme bütçesi
 
 İlk deney için yakalama queueDepth değeri 3 ile başlatılır; yüzey kullanımına ve kare kaybına göre değerlendirilir. Apple'ın belgelenmiş üst sınırı aşılmaz. Capture havuzu, encoder'ın tuttuğu tamponlar ve uygulama kuyruğu ayrı ayrı sayılır; tek sayıyla toplam bellek gizlenmez. [Apple queueDepth](https://developer.apple.com/documentation/screencapturekit/scstreamconfiguration/queuedepth)

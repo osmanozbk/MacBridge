@@ -14,14 +14,17 @@ Derleme sonucu ayrı kayıtta belirtilir. Bu aşama ekran aktarmaz.
 
 ## 1 — Sanal ekran uygulanabilirlik deneyi
 
-- [ ] Mevcut macOS sürümünü kaydet; CGVirtualDisplay oluşturma/yok etme yöntemini doğrula.
+- [x] Mevcut macOS sürümünü kaydet; CGVirtualDisplay oluşturma/yok etme yöntemini doğrula.
 - [ ] 1920 × 1080 sanal ekran Sistem Ayarları'nda görünür; ekran düzeni ayarlanabilir.
 - [ ] Bir pencere gerçekten ikinci masaüstüne taşınabilir; yalnızca yansıtma yapılmaz.
-- [ ] Başarısız oluşturma, çıkış ve tekrar başlatmada kaynak davranışı kontrol edilir.
+- [x] Tekrarlı oluşturma/kaldırma, çift oluşturma/çift kaldırma ve anında iptal için programatik testler.
+- [ ] Menüden çıkış ve uygulamayı tekrar başlatma görsel olarak kontrol edilir.
 - [ ] Kaldırmada pencere erişilebilirliği ve uygulama çökmesi sonrası durum denenir.
 - [ ] Yalnızca sanal ekranın WindowServer ve toplam sistem etkisi ölçülür.
 
-Geçiş koşulu: bu Mac'te tekrarlanabilir oluşturma/kaldırma. Private API uyumsuzsa geliştirmeyi büyütmeden sonuç kaydedilir ve alternatif yaklaşım kullanıcıyla değerlendirilir.
+Mevcut sonuç: 20 programatik oluşturma/kaldırma döngüsü geçti; 1080p genişletilmiş ekran doğrulandı. Sistem Ayarları ve pencere taşıma görsel doğrulaması bekliyor.
+
+Geçiş koşulu: bu Mac'te tekrarlanabilir oluşturma/kaldırma ve kullanıcı akışının doğrulanması. Private API uyumsuzsa geliştirmeyi büyütmeden sonuç kaydedilir ve alternatif yaklaşım kullanıcıyla değerlendirilir.
 
 ## 2 — Yerel yakalama ve donanım kodlama
 

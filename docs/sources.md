@@ -30,3 +30,14 @@ Apple belge indirme script'i DNS kısıtı nedeniyle çalışmadı. Video transk
 - Mac uygulaması görsel olarak açılıp incelenmedi; VoiceOver ve açık/koyu görünüm doğrulanmadı.
 - Windows projesi sonraki aşamaya bırakıldı; şu an Windows kaynakları, derlemesi veya çalıştırması yoktur.
 - Sanal ekran, video pipeline, ağ güvenliği ve enerji/RAM/CPU ölçümleri henüz uygulanmadı veya denenmedi.
+
+
+## Sanal ekran geliştirmesi — 6 Kasım 2026
+
+- Apple MenuBarExtra belgesi ve HIG “The menu bar” tam metni resmi indirme script'iyle bu aşamada başarıyla alınıp ilgili menü bölümleri okundu. Önceki erişim sorunu bu iki kaynak için giderildi. [MenuBarExtra](https://developer.apple.com/documentation/swiftui/menubarextra), [HIG](https://developer.apple.com/design/human-interface-guidelines/the-menu-bar).
+- Public CoreGraphics yapılandırma, online display listesi ve `kCGConfigureForAppOnly` sözleşmeleri kurulu macOS 27.2 SDK başlıklarından kontrol edildi. Deneme yalnızca uygulama ömürlü yapılandırma kullanıyor.
+- Private CGVirtualDisplay için Apple public sözleşmesi yok. Yerel Objective-C runtime sınıf/seçici/type encoding çıktıları incelendi. [Chromium'un kendi test kaynağı](https://chromium.googlesource.com/chromium/src/+/HEAD/ui/display/mac/test/virtual_display_util_mac.mm) davranış araştırmasında yardımcı birincil uygulama kaynağı olarak okundu; projeye Chromium kodu veya kütüphanesi dahil edilmedi. Çağrıların uyumluluk dayanağı yerel ABI deneyi; Apple destek garantisi yok.
+- Minimum derleme OS sürümü 13 → 14 yükseltildi; Observation kullanılıyor. Eski sistemler için fallback eklenmedi. Yerel Xcode/SDK değiştirilmedi.
+- İlk testler yansıtma ve CoreGraphics yerel önbellek sorunlarını ortaya çıkardı. Oluşturma/düzenleme adımları ayrıldı, yalnızca geçişte eşitleme yapıldı. Sonuçlar ve kalan sınırlar [deney kaydında](virtual-display-validation.md).
+
+Son sanal ekran doğrulaması: 3 Swift Testing testi geçti (anında iptal, normal menü oturumu, 20 ekran döngüsü). Bu sonuç ilk iskelet doğrulamasına ek olarak alınmıştır.
