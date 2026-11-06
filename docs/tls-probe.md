@@ -94,3 +94,8 @@ Kullanıcı Windows laptopun Wi-Fi ile bağlı olduğunu, yeni yerel IPv4 adresi
 Bu başarı Mac'in kullanıcı tarafından bildirilen tam alıcı sertifika pinini ve Apple SSL trust politikasını kabul ettiğini, TLS üzerinden beklenen dört bayt MBP1 cevabını aldığını gösterir. Windows laptopun gerçek TLS sunucu yolu da bu koşuda çalıştı. Şifrelenmemiş fallback yapılmadı. Pin loga/belgeye kopyalanmadı, sistem trust deposu değiştirilmedi.
 
 Ekran veya ses gönderilmedi; Mac sanal ekranı oluşturulmadı. Windows bu tanılamada Mac istemci kimliğini doğrulamaz: karşılıklı kimlik doğrulama, kalıcı eşleştirme, video framing/decoder ve uçtan uca gecikme/enerji kabulü açık kalır. Kullanıcının bildirmediği Windows sürümü/GPU/ölçek varsayılmadı. Tam TLS sürümü raporda kaydedilmedi; istemci/sunucu yapılandırması en az TLS 1.2 ister.
+
+
+## 0.1.3 — karşılıklı doğrulama
+
+Önceki bölümler tek taraflı tanılamanın tarihçesidir. Normal Windows düğmesi artık kalıcı kimlik ve onaylanan Mac sertifikasıyla mTLS çalıştırır; her dinleme başlangıcında pin değişmez. Yeni güven modeli, açık kalan gerçek cihaz kontrolleri ve komutlar [eşleştirme kaydındadır](pairing.md). Görüntü aktarımı henüz yoktur.

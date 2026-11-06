@@ -15,14 +15,14 @@ Yerel IP aralığı kontrolü tek başına güvenlik değildir. Yalnızca eşle�
 ## Eşleştirme ve TLS
 
 - Şifreleme işletim sisteminin TLS uygulamasına bırakılır; özel şifreleme algoritması yazılmaz.
-- İlk cihaz güveni otomatik TOFU kabulüyle sessiz kurulmaz. Kullanıcı iki cihazın kimliğini doğrular. İlk prototip için Mac sertifikasının SHA-256 parmak izinin Windows'ta güvenilir başka yoldan karşılaştırılması değerlendirilecek; bu tek başına Mac'in alıcıyı yetkilendirmesi değildir.
-- Görüntüden önce Windows kimliği de Mac'te açıkça yetkilendirilir. Karşılıklı kimlik doğrulama/mTLS ve sertifika kaydı, API uygulanabilirlik deneyiyle netleştirilecek.
+- İlk cihaz güveni otomatik TOFU kabulüyle sessiz kurulmaz. Kullanıcı iki cihazın kimliğini doğrular. 0.1.3 sürümünde iki cihazın SHA-256 parmak izi ayrı ayrı karşılaştırılıp onaylanır.
+- Görüntüden önce Windows kimliği de Mac'te açıkça yetkilendirilir. Karşılıklı kimlik doğrulama/mTLS ve sertifika kaydı uygulanmıştır; yeni iki cihaz kabulü hâlâ bekliyor.
 - Kısa PIN kullanılacaksa PIN'i doğrudan TLS anahtarı veya tahmine açık token yapma. Standart, incelenmiş yöntem bulunmadan özel PIN protokolü tasarlama. İlk sürümde manuel kimlik onayı daha uygundur.
 - Sertifika doğrulamasını her zaman true döndüren callback kullanma. Yerel self-signed kimlik için platformun trust/pinning mekanizmasıyla tam olarak kaydedilmiş kimliği doğrula; değişen kimlikte bağlantıyı reddet ve yeniden onay iste.
 - Parola, token veya kimlik bilgisi düz metin ağ üzerinden taşınmaz. Kimlikler Keychain ve Windows'ta DPAPI veya uygun sertifika/anahtar deposunda tutulur; repoya/loga yazılmaz.
 - Eşleştirme kaldırılabilmeli; güven kaydı silinince eski cihaz erişememeli. Yeniden bağlantı yalnızca kayıtlı ve yeniden doğrulanan kimliğe yapılır.
 
-Bu eşleştirme akışı henüz eksiksiz protokol spesifikasyonu değildir. İki platformda doğrulama ve anahtar saklama deneyi tamamlanmadan gerçek ekran verisi aktarılamaz.
+0.1.3 manuel iki taraflı pin onayı, kalıcı kimlik ve mTLS tanılaması uygulanmıştır; [güncel yöntem ve kabul sınırları](pairing.md). Video protokolü henüz uygulanmamıştır. İki platformda doğrulama ve anahtar saklama deneyi tamamlanmadan gerçek ekran verisi aktarılamaz.
 
 ## Protokolün savunmaları
 
@@ -53,4 +53,4 @@ Kilit/uyku işleyicisinin ilk düzeltmesi eklendi; otomatik yeniden başlatma yo
 
 ## TLS tanılama istisnası
 
-Kullanıcının başlattığı süreli Windows dinleyicisi yalnızca sabit dört bayt cevap verir; istemci yetkilendirmesi veya görüntü oturumu açmaz. Mac tam alıcı sertifika pinini ve SSL trust politikasını doğrular. Geçici kimlik, kullanıcı anahtar deposu ve sınırlar [TLS kaydında](tls-probe.md). Bu kod yolu karşılıklı güven/oturum yetkilendirmesi tamamlanmadan video taşıyamaz.
+Eski tek taraflı geliştirici dinleyicisi yalnızca sabit dört bayt cevap verir; istemci yetkilendirmesi veya görüntü oturumu açmaz. 0.1.3 normal Windows arayüzü sadece kayıtlı Mac kimliğini mTLS ile doğrulayan dinleyiciyi açar. Mac tam alıcı sertifika pinini ve SSL trust politikasını doğrular. Geçici kimlik, kullanıcı anahtar deposu ve sınırlar [TLS kaydında](tls-probe.md). Bu kod yolu karşılıklı güven/oturum yetkilendirmesi tamamlanmadan video taşıyamaz.

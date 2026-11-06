@@ -23,7 +23,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApplication.shared.activate()
         let arguments = ProcessInfo.processInfo.arguments
-        if arguments.contains("--probe-receiver") {
+        if arguments.contains("--install-tls-identity") || arguments.contains("--tls-identity") || arguments.contains("--probe-paired") {
+            validationTask = Task { await PairingRun.run(arguments: arguments) }
+        } else if arguments.contains("--probe-receiver") {
             validationTask = Task { await ReceiverProbeRun.run(arguments: arguments) }
         } else if arguments.contains("--validate-capture") {
             validationTask = Task { await CaptureValidationRun.run(session: session, arguments: arguments) }

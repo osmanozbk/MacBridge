@@ -30,3 +30,5 @@ Güncel sonuçlar: 13 test geçti; gerçek 30/60 profilleri ve normal arayüz ak
 
 
 Sonraki yaşam döngüsü çalışmasında 17 test, gerçek kullanıcı kilidinde ekran/yakalama temizliği ve kilit sonrası normal arayüzden yeniden başlatma geçti. Kilit bildirimi adlarının destek garantisi ve kaçırılmış olay sınırı [yaşam döngüsü kaydında](session-lifecycle.md) açıklanmıştır; uyku/uyanma ve TCC geri çekme henüz gerçek cihazda doğrulanmadı.
+
+Güncel 0.1.3 eşleştirme kararları, Security/SwiftUI/Microsoft kaynakları ve gerçek test sınırları: [pairing.md](pairing.md). Önceki WPF yok/gerçek TLS yapılmadı ifadeleri ilk geliştirme tarihçesidir.

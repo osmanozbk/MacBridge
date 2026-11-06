@@ -21,7 +21,15 @@ def main():
                    check=True, timeout=60, stdout=subprocess.DEVNULL)
     output = Path(tempfile.mkdtemp(prefix="tls-probe-check-", dir=root / "build"))
     server_binary = project.parent / "bin/Release/net10.0/ReceiverProbeChecks.dll"
-    server = subprocess.Popen(["dotnet", str(server_binary), "--serve"],
+    mutual = "--mutual" in sys.argv
+    server_mode = "--serve"
+    if mutual:
+        identity_report = json.loads(subprocess.check_output(
+            [str(app / "Contents/MacOS/MacBridge"), "--tls-identity"], timeout=20, text=True))
+        if not identity_report.get("passed"):
+            raise RuntimeError("Provision the Mac identity first.")
+        server_mode = "--serve-paired=" + identity_report["fingerprint"]
+    server = subprocess.Popen(["dotnet", str(server_binary), server_mode],
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     try:
         if not select.select([server.stdout], [], [], 10)[0]:
@@ -36,7 +44,7 @@ def main():
             result_file = output / f"{name}.jsonl"
             subprocess.run(["open", "-W", "-n", "-a", str(app), "--stdout", str(result_file),
                             "--stderr", str(output / f"{name}.stderr"), "--args", "--probe-receiver",
-                            "--host=127.0.0.1", "--port=54434", f"--fingerprint={fingerprint}"],
+                            "--host=127.0.0.1", "--port=54434", f"--fingerprint={fingerprint}"] + (["--mutual"] if mutual else []),
                            check=True, timeout=20)
             report = json.loads(result_file.read_text().splitlines()[-1])
             if report.get("passed") is not expected:

@@ -47,7 +47,8 @@ Kabul: gerçek sistem olayında kaynaklar bırakılır, kendiliğinden yakalama 
 - [ ] DPI/yüksek kontrast ve farklı pencere durumları.
 - [x] Süreli, sertifika parmak izi doğrulamalı TLS tanılaması ve yerel doğru/yanlış pin kontrolleri.
 - [x] Mac → Wi-Fi bağlı Windows laptop arasında pin doğrulamalı gerçek TLS tanılaması geçti.
-- [ ] Karşılıklı kimlik doğrulama ve kalıcı eşleştirme.
+- [x] Karşılıklı kimlik doğrulama ve kalıcı eşleştirme kodu, yerel yetkilendirme/ret testleri.
+- [ ] Yeni eşleştirmeyi gerçek Windows deposu/Schannel ve iki fiziksel cihazda kabul etme. [Yöntem](pairing.md).
 - [ ] Donanım çözme ve monitörde görüntüleme.
 - [ ] İki cihazla netlik, gecikme, kopma ve tüketim testleri.
 
