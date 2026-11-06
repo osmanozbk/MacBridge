@@ -1,0 +1,74 @@
+import CoreMedia
+import Foundation
+
+/// MBV1: fixed 1080p/30, Annex B access units. No image conversion or disk output.
+enum VideoPacket {
+    static let maximumPayload = 2 * 1024 * 1024
+    static let hello = Data([77, 66, 86, 49, 7, 128, 4, 56, 30, 1, 0, 0, 0, 0, 0, 0])
+
+    static func encode(_ sample: CMSampleBuffer, sequence: UInt64, origin: CMTime) throws -> Data {
+        guard sample.isValid, let format = sample.formatDescription, let block = sample.dataBuffer,
+              CMBlockBufferGetDataLength(block) > 0, CMBlockBufferGetDataLength(block) <= maximumPayload else {
+            throw ProbeFailure("Kodlanmış kare boyutu geçersiz.")
+        }
+        let attachments = CMSampleBufferGetSampleAttachmentsArray(sample, createIfNecessary: false) as? [[CFString: Any]]
+        let key = (attachments?.first?[kCMSampleAttachmentKey_NotSync] as? Bool) != true
+        var headerLength: Int32 = 0
+        var parameterCount = 0
+        var parameter: UnsafePointer<UInt8>?
+        var parameterSize = 0
+        guard CMVideoFormatDescriptionGetH264ParameterSetAtIndex(format, parameterSetIndex: 0,
+            parameterSetPointerOut: &parameter, parameterSetSizeOut: &parameterSize,
+            parameterSetCountOut: &parameterCount, nalUnitHeaderLengthOut: &headerLength) == noErr,
+              headerLength == 4, (2...8).contains(parameterCount) else {
+            throw ProbeFailure("H.264 parametre seti okunamadı.")
+        }
+        var result = Data(repeating: 0, count: 32)
+        result.reserveCapacity(min(maximumPayload + 32, CMBlockBufferGetDataLength(block) + 1024))
+        let start = Data([0, 0, 0, 1])
+        if key {
+            for index in 0..<parameterCount {
+                guard CMVideoFormatDescriptionGetH264ParameterSetAtIndex(format, parameterSetIndex: index,
+                    parameterSetPointerOut: &parameter, parameterSetSizeOut: &parameterSize,
+                    parameterSetCountOut: nil, nalUnitHeaderLengthOut: nil) == noErr,
+                      let parameter, parameterSize > 0, parameterSize <= 65536,
+                      result.count + 4 + parameterSize <= maximumPayload + 32 else {
+                    throw ProbeFailure("H.264 parametre sınırı aşıldı.")
+                }
+                result.append(start)
+                result.append(parameter, count: parameterSize)
+            }
+        }
+        var source = Data(count: CMBlockBufferGetDataLength(block))
+        let sourceCount = source.count
+        let copied = source.withUnsafeMutableBytes { buffer in
+            CMBlockBufferCopyDataBytes(block, atOffset: 0, dataLength: sourceCount, destination: buffer.baseAddress!)
+        }
+        guard copied == noErr else { throw ProbeFailure("Kodlanmış kare okunamadı.") }
+        var offset = 0
+        var nalCount = 0
+        while offset < source.count {
+            guard source.count - offset >= 4 else { throw ProbeFailure("Eksik H.264 NAL başlığı.") }
+            let length = (0..<4).reduce(0) { ($0 << 8) | Int(source[offset + $1]) }
+            offset += 4
+            nalCount += 1
+            guard length > 0, length <= source.count - offset, nalCount <= 1016,
+                  result.count + 4 + length <= maximumPayload + 32 else { throw ProbeFailure("H.264 NAL sınırı aşıldı.") }
+            result.append(start)
+            result.append(source.subdata(in: offset..<(offset + length)))
+            offset += length
+        }
+        let time = CMTimeConvertScale(CMTimeSubtract(sample.presentationTimeStamp, origin), timescale: 1_000_000, method: .roundTowardZero)
+        guard time.isNumeric, time.value >= 0, time.value <= 120_000_000 else { throw ProbeFailure("Kare zamanı geçersiz.") }
+        result.replaceSubrange(0..<4, with: Data("MBF1".utf8))
+        put(UInt64(result.count - 32), in: &result, at: 4, bytes: 4)
+        put(sequence, in: &result, at: 8, bytes: 8)
+        put(UInt64(time.value), in: &result, at: 16, bytes: 8)
+        result[24] = key ? 1 : 0
+        return result
+    }
+
+    private static func put(_ value: UInt64, in data: inout Data, at offset: Int, bytes: Int) {
+        for index in 0..<bytes { data[offset + index] = UInt8(truncatingIfNeeded: value >> ((bytes - index - 1) * 8)) }
+    }
+}

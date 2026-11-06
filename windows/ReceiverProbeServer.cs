@@ -41,8 +41,14 @@ internal static class ReceiverProbeServer
                                        IProgress<ProbeUpdate> progress, CancellationToken cancellation, int port = Port)
         => RunLoopAsync(address, identity, CertificatePin.Normalize(approvedMac), progress, cancellation, port);
 
+    internal static Task RunVideoAsync(IPAddress address, X509Certificate2 identity, string approvedMac,
+                                       IProgress<ProbeUpdate> progress, CancellationToken cancellation,
+                                       Func<SslStream, CancellationToken, Task> receive, int port = Port)
+        => RunLoopAsync(address, identity, CertificatePin.Normalize(approvedMac), progress, cancellation, port, receive);
+
     private static async Task RunLoopAsync(IPAddress address, X509Certificate2 certificate, string? approvedMac,
-                                           IProgress<ProbeUpdate> progress, CancellationToken cancellation, int port)
+                                           IProgress<ProbeUpdate> progress, CancellationToken cancellation, int port,
+                                           Func<SslStream, CancellationToken, Task>? receive = null)
     {
         if (!IsPrivateIPv4(address) && !IPAddress.IsLoopback(address))
             throw new ArgumentException("Özel bir yerel IPv4 adresi seçin.");
@@ -84,12 +90,17 @@ internal static class ReceiverProbeServer
                     }, timeout.Token).ConfigureAwait(false);
                     if (approvedMac != null && (Volatile.Read(ref clientAccepted) != 1 || tls.RemoteCertificate == null))
                         throw new AuthenticationException("Eşleştirilmiş Mac kimliği gerekli.");
+                    if (receive != null) {
+                        if (approvedMac == null) throw new AuthenticationException("Video için kayıtlı Mac kimliği gerekli.");
+                        await receive(tls, token).ConfigureAwait(false);
+                    } else {
                     // A fixed four-byte diagnostic reply only; never reads video or commands.
                     await tls.WriteAsync(approvedMac == null ? Reply : "MBP2"u8.ToArray(), timeout.Token).ConfigureAwait(false);
                     await tls.FlushAsync(timeout.Token).ConfigureAwait(false);
                     progress.Report(new($"{(approvedMac == null ? "TLS" : "Karşılıklı TLS")} deneyi tamamlandı · {tls.SslProtocol} · görüntü gönderilmedi"));
+                    }
                 }
-                catch (Exception error) when (error is AuthenticationException or IOException or OperationCanceledException)
+                catch (Exception error) when (error is AuthenticationException or IOException or OperationCanceledException or TimeoutException or System.Runtime.InteropServices.COMException or DllNotFoundException or EntryPointNotFoundException)
                 {
                     token.ThrowIfCancellationRequested();
                     progress.Report(new(error is OperationCanceledException

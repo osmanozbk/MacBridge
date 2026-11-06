@@ -2,7 +2,7 @@
 
 Native WPF alıcı başlangıcı: .NET 10, C#, bir pencere, F11 ile tam ekran geçişi ve Esc ile tam ekrandan çıkış. İlk gerçek cihaz hedefi Windows 11 x64; farklı mimari/sistemler doğrulanmadı.
 
-**Bu sürüm henüz Mac görüntüsü almaz.** 0.1.3 sürümünde kalıcı kimlik, manuel iki taraflı eşleştirme ve mTLS tanılaması eklendi; H.264 çözme ve GPU sunumu sonraki geliştirmelerdir. Pencere durum metni bunu açıkça belirtir. Başlangıçta port açmaz; kullanıcı TLS deneyi başlatırsa seçilen yerel IP üzerinde 54433 en fazla 15 dakika dinlenir. Firewall kuralı eklemez, görüntü kaydetmez veya telemetri çalıştırmaz. Üçüncü taraf NuGet paketi yoktur. WPF pencere göstermek içindir; donanım decoder uygulanmış sayılmaz.
+**0.1.4 video deneyi eklendi; gerçek Windows GPU kabulü henüz bekliyor.** 0.1.3 sürümünde kalıcı kimlik, manuel iki taraflı eşleştirme ve mTLS tanılaması eklendi; H.264 çözme ve GPU sunumu sonraki geliştirmelerdir. Pencere durum metni bunu açıkça belirtir. Başlangıçta port açmaz; kullanıcı TLS deneyi başlatırsa seçilen yerel IP üzerinde 54433 en fazla 15 dakika dinlenir. Firewall kuralı eklemez, görüntü kaydetmez veya telemetri çalıştırmaz. Üçüncü taraf NuGet paketi yoktur. WPF pencere göstermek içindir; donanım decoder uygulanmış sayılmaz.
 
 ## Windows bilgisayarda geliştirme
 
@@ -99,3 +99,8 @@ Kullanıcının Wi-Fi bağlı Windows laptopunda çalışan alıcıya Mac uygula
 ## Güncel 0.1.3 — kalıcı eşleştirme
 
 Yukarıdaki 0.1.1/0.1.2 bölümleri eski davranışın tarihçesidir. Güncel uygulama Windows kimliğini CurrentUser sertifika deposunda korur; her deneyde pin değişmez. Başlat düğmesi, Mac parmak izi açıkça onaylanana kadar kapalıdır. Mac’te de Windows parmak izi onaylanmalıdır. Eski geçici Windows pinini kullanma. Adımlar, saklama sınırları ve test kanıtları: [Eşleştirme rehberi](../docs/pairing.md). Yeni Windows UI, CNG kalıcılığı ve Schannel mTLS kabulü kullanıcı cihazında doğrulanacak.
+
+
+## 0.1.4 — video deneyi ve native derleme
+
+Yeni “Görüntü alıcısını başlat” düğmesi, kayıtlı Mac kimliğiyle 1080p/30 H.264 alır. İlk aşama 30 saniyelik deneydir. Media Foundation/Direct3D 11 native DLL için .NET SDK yanında Visual Studio Installer’dan **Desktop development with C++** ve Windows SDK gerekir. `dotnet run` gerekli DLL’yi otomatik derler. Alternatif olarak private repodaki elle başlatılan Windows build Actions işinin tüm artifact’i açılabilir; C++ geliştirme araçları o paketi çalıştırmak için gerekmez. Mac çapraz build’i DLL üretmez. [Profil, sınırlar ve gerçek doğrulama kaydı](../docs/video-stream.md).

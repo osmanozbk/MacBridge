@@ -66,6 +66,7 @@ final class EncodingCounters: @unchecked Sendable {
     }
 
     func recordReceived() { lock.withLock { value.receivedFrames += 1 } }
+    func recordSkipped() { lock.withLock { value.skippedFrames += 1 } }
     func recordInvalid() { lock.withLock { value.invalidFrames += 1 } }
     func recordIgnored() { lock.withLock { value.ignoredFrames += 1 } }
     func snapshot() -> EncodingStatistics { lock.withLock { value } }

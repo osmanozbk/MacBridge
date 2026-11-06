@@ -6,6 +6,7 @@ struct ControlView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var permissionGranted = false
     @State private var frameRate = 30
+    @State private var receiverHost = ""
 
     var body: some View {
         ScrollView {
@@ -29,6 +30,23 @@ struct ControlView: View {
                     }
                 }
                 PairingView()
+                GroupBox("Windows’a görüntü aktar") {
+                    VStack(alignment: .leading, spacing: 12) {
+                        TextField("Windows’un yerel IPv4 adresi", text: $receiverHost)
+                            .disabled(session.isBusy || session.isStreaming)
+                        if session.isStreaming {
+                            Text("1080p · 30 FPS üst sınırı · karşılıklı TLS")
+                            Button("Aktarımı durdur") { Task { await session.stop() } }
+                        } else {
+                            Button("Görüntü gönder (30 sn)") { session.startStreaming(host: receiverHost) }
+                                .disabled(session.isBusy || session.experiment.isRunning || !permissionGranted)
+                        }
+                        Text("Windows’ta önce görüntü alıcısını başlat. Yalnızca MacBridge sanal ekranı gönderilir.")
+                            .font(.callout).foregroundStyle(.secondary)
+                        if session.streamedFrames > 0 { Text("Windows’un onayladığı kare: \(session.streamedFrames)") }
+                        if let error = session.streamError { Text(error).foregroundStyle(.red).textSelection(.enabled) }
+                    }.padding(8)
+                }
                 GroupBox("Sanal ekran") {
                     VStack(alignment: .leading, spacing: 12) {
                         Text(session.isBusy ? "İşlem sürüyor…" :

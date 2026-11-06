@@ -10,5 +10,6 @@
     <Compile Include="../../windows/ReceiverProbeServer.cs" Link="ReceiverProbeServer.cs" />
     <Compile Include="../../windows/DeviceIdentity.cs" Link="DeviceIdentity.cs" />
     <Compile Include="../../windows/TrustedMacStore.cs" Link="TrustedMacStore.cs" />
+    <Compile Include="../../windows/VideoProtocol.cs" Link="VideoProtocol.cs" />
   </ItemGroup>
 </Project>
