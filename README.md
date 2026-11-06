@@ -6,7 +6,7 @@ Mac ana bilgisayardır. İkinci ekrandaki uygulamalar da Mac'te çalışır. Win
 
 ## Mevcut durum
 
-Mac uygulaması küçük bir kontrol penceresi ve menü çubuğu kontrolleriyle çalışır. Windows uygulaması sonraki aşamaya bırakıldı; depoda Windows kaynak kodu yoktur. Mac menüsünden 1920 × 1080 sanal ekran oluşturma, genişletilmiş masaüstüne alma ve kaldırma uygulanmıştır. Sanal ekranı ScreenCaptureKit ile yakalayıp VideoToolbox ile donanım H.264 kodlayan 30 saniyelik yerel deney eklendi. Ağ ve eşleştirme henüz yoktur. İzinli gerçek akış, hareketli 30/60 FPS hedefleriyle otomatik denendi. 30 dakikalık karışık aktif/kilitli kaynak koşusu ve CPU/RSS örneklemesi tamamlandı; sürekli hareketli içerik ve kontrollü pil karşılaştırması henüz tamamlanmadı. Ölçüm sınırları doğrulama kaydındadır.
+Mac uygulaması küçük bir kontrol penceresi ve menü çubuğu kontrolleriyle çalışır. Windows aşaması başlatıldı; windows klasöründe sade .NET 10/WPF alıcı iskeleti var. Mac üzerinde çapraz derlendi; gerçek Windows açılışı henüz doğrulanmadı. Mac menüsünden 1920 × 1080 sanal ekran oluşturma, genişletilmiş masaüstüne alma ve kaldırma uygulanmıştır. Sanal ekranı ScreenCaptureKit ile yakalayıp VideoToolbox ile donanım H.264 kodlayan 30 saniyelik yerel deney eklendi. Ağ ve eşleştirme henüz yoktur. İzinli gerçek akış, hareketli 30/60 FPS hedefleriyle otomatik denendi. 30 dakikalık karışık aktif/kilitli kaynak koşusu ve CPU/RSS örneklemesi tamamlandı; sürekli hareketli içerik ve kontrollü pil karşılaştırması henüz tamamlanmadı. Ölçüm sınırları doğrulama kaydındadır.
 
 Öncelik sırası: güvenli ve doğru çalışma, düşük enerji tüketimi, sınırlı bellek kullanımı, okunaklı görüntü ve düşük gecikme. Bunların birbiriyle çatıştığı yerlerde ölçümle karar verilir. Güvenlik performans uğruna kapatılmaz.
 
@@ -23,6 +23,7 @@ MacBridge/
 │   ├── development.md
 │   ├── roadmap.md
 │   └── sources.md
+├── windows/                    # WPF alıcı iskeleti
 ├── macOS/
 │   ├── Package.swift
 │   ├── Resources/Info.plist
@@ -34,7 +35,7 @@ MacBridge/
     └── measure-process.py
 ```
 
-Şimdilik tek depoda yalnızca Mac uygulaması var. Windows alıcısı, Mac deneyleri tamamlandıktan sonra aynı depoya eklenecek. Şimdilik ortak kütüphane, sunucu projesi, paket yöneticisi bağımlılığı ve mimari katman şablonları yoktur. Gerçek ihtiyaç oluştuğunda ilgili uygulamanın içine sorumluluğu belli dosyalar eklenir.
+Mac gönderici ve ilk Windows alıcı iskeleti aynı depodadır. Windows tarafında bağlantı, eşleştirme ve decoder henüz yoktur. Şimdilik ortak kütüphane, sunucu projesi, paket yöneticisi bağımlılığı ve mimari katman şablonları yoktur. Gerçek ihtiyaç oluştuğunda ilgili uygulamanın içine sorumluluğu belli dosyalar eklenir.
 
 ## Başlatma
 
@@ -49,7 +50,7 @@ open build/MacBridge.app
 
 Uygulama açılışta kontrol penceresini gösterir; menüdeki “MacBridge’i aç…” ile yeniden öne getirilebilir. Sonuç, sıfır kare durumunda da pencerenin üstünde kalır; hata ayrıca gösterilir. “Ekran kaydı izni iste…” ile izin akışını kullanıcı başlatır. İzin sonrası gerekirse uygulamayı yeniden aç. “Sanal ekran oluştur” ikinci masaüstünü ana ekranın sağına yerleştirir; “Sanal ekranı kaldır” ekranı kapatır. “Ekran ayarlarını aç…” ile düzeni kontrol edebilirsin. “30 FPS yerel deneyi başlat” veya 60 FPS seçeneği, yalnızca sanal ekranı en fazla 30 saniye işler. Görüntü kaydedilmez/gönderilmez; menüde kodlanan/atlanan kare sayıları görünür. “Deneyi durdur” sanal ekranı açık bırakır; “Sanal ekranı kaldır” önce yakalamayı kapatır. Henüz başka cihazda görüntü gösterilmez. Derleme script’i varsa yerel Apple Development kimliğini kullanır; bu Mac’te yeniden derleme sonrası ekran izninin korunduğu doğrulandı. Kimlik yoksa ad-hoc imzaya döner ve uyarır. Sertifika/özel anahtar depoya konmaz; bu paket notarize edilmiş dağıtım sürümü değildir.
 
-Windows tarafında şimdilik kurulum veya çalıştırma adımı yoktur. Alıcı geliştirildiğinde derleme ve gerçek donanım testi Windows bilgisayarda yapılacak.
+Windows kurulum/çalıştırma ve ilk cihaz kontrolleri: [Windows alıcısı](windows/README.md). İlk WPF penceresi ve tam ekran kontrolleri eklendi; henüz Mac görüntüsü alınmaz. Gerçek donanım testi Windows bilgisayarda yapılacak.
 
 Güncel çalışma sırası: [Altı adımlı kalan işler](docs/next-steps.md).
 

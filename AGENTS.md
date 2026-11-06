@@ -2,7 +2,7 @@
 
 - Ürün bağlamı için önce README.md, sonra değişiklikle ilgili docs dosyasını oku.
 - Mac ana bilgisayar, Windows görüntü alıcısıdır. Akış yönünü tersine çevirme.
-- Aktif kapsam yalnızca Mac geliştirmesidir. Kullanıcı Windows aşamasını başlatana kadar Windows projesi, kaynakları veya SDK gereksinimi ekleme.
+- Kullanıcı Windows aşamasını 6 Kasım 2026 tarihinde başlattı. Mac gönderici ve Windows alıcısı aynı depoda geliştirilebilir. Windows derlemesini, gerçek Windows arayüz/decoder çalıştırmasıyla eşdeğer sayma.
 - Düşük pil, CPU ve bellek tüketimini temel gereksinim say. Performans değişikliğinde docs/performance.md içindeki karşılaştırma yöntemini kullan.
 - Apple/Microsoft sistem altyapılarını kullan. Kullanıcının yeni kararı olmadan üçüncü taraf runtime paketi, bulut, telemetri veya uzaktan güncelleme ekleme.
 - Basit tut: gereksiz protokol soyutlaması, DI container, repository katmanı, servis projesi veya ortak paket oluşturma. Somut kodu, gerçek sorumluluğa göre ayır.
