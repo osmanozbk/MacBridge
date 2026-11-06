@@ -1,4 +1,6 @@
 using System.ComponentModel;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Windows;
@@ -10,6 +12,9 @@ public partial class MainWindow : Window
 {
     private CancellationTokenSource? probeCancellation;
     private Task? probeTask;
+    private X509Certificate2? deviceIdentity;
+    private readonly TrustedMacStore trustStore = new();
+    private string? approvedMac;
     private bool isClosing;
     private bool isFullScreen;
     private WindowState previousState;
@@ -18,6 +23,52 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         RefreshAddresses();
+        try
+        {
+            deviceIdentity = DeviceIdentity.LoadOrCreateReceiver();
+            FingerprintBox.Text = deviceIdentity.GetCertHashString(HashAlgorithmName.SHA256);
+            approvedMac = trustStore.Load(FingerprintBox.Text);
+            MacFingerprintBox.Text = approvedMac ?? "";
+            StatusText.Text = approvedMac == null ? "Önce iki cihazın parmak izini karşılaştırıp Mac’i onaylayın." : "Kayıtlı Mac ile karşılıklı TLS deneyi hazır.";
+        }
+        catch (Exception error) { StatusText.Text = $"Kimlik veya eşleştirme yüklenemedi: {error.Message}"; }
+        UpdatePairingControls();
+    }
+
+    private void UpdatePairingControls()
+    {
+        var idle = probeCancellation == null && !isClosing;
+        StartProbeButton.IsEnabled = idle && deviceIdentity != null && approvedMac != null && InterfaceBox.SelectedItem is IPAddress;
+        PairButton.IsEnabled = idle && deviceIdentity != null;
+        ForgetButton.IsEnabled = idle && deviceIdentity != null;
+        MacFingerprintBox.IsEnabled = idle;
+    }
+
+    private void OnPair(object sender, RoutedEventArgs e)
+    {
+        if (deviceIdentity == null || probeCancellation != null) return;
+        try
+        {
+            var pin = CertificatePin.Normalize(MacFingerprintBox.Text);
+            if (MessageBox.Show(this, $"Mac ekranında aynı parmak izinin gösterildiğini doğrulayın:\n\n{pin}\n\nBu Mac’e güvenilsin mi?",
+                "Mac’i onayla", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            trustStore.Save(FingerprintBox.Text, pin);
+            approvedMac = pin;
+            MacFingerprintBox.Text = pin;
+            StatusText.Text = "Mac kaydedildi. Mac’te de Windows kimliğini onaylayın.";
+        }
+        catch (Exception error) { StatusText.Text = $"Eşleştirme kaydedilemedi: {error.Message}"; }
+        UpdatePairingControls();
+    }
+
+    private void OnForget(object sender, RoutedEventArgs e)
+    {
+        if (probeCancellation != null) return;
+        if (MessageBox.Show(this, "Kayıtlı Mac’e verilen güven kaldırılsın mı?", "Eşleştirmeyi unut",
+            MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        try { trustStore.Forget(); approvedMac = null; MacFingerprintBox.Clear(); StatusText.Text = "Eşleştirme unutuldu."; }
+        catch (Exception error) { StatusText.Text = $"Eşleştirme silinemedi: {error.Message}"; }
+        UpdatePairingControls();
     }
 
     private void OnRefreshAddresses(object sender, RoutedEventArgs e) => RefreshAddresses();
@@ -39,26 +90,26 @@ public partial class MainWindow : Window
             InterfaceBox.ItemsSource = null;
             StatusText.Text = "Yerel ağ adresleri okunamadı; adresleri yeniden yenileyin.";
         }
-        StartProbeButton.IsEnabled = InterfaceBox.SelectedItem is IPAddress;
+        UpdatePairingControls();
     }
 
     private async void OnStartProbe(object sender, RoutedEventArgs e)
     {
-        if (isClosing || probeCancellation != null || InterfaceBox.SelectedItem is not IPAddress address) return;
+        if (isClosing || probeCancellation != null || deviceIdentity == null || approvedMac == null || InterfaceBox.SelectedItem is not IPAddress address) return;
         var cancellation = new CancellationTokenSource();
         probeCancellation = cancellation;
         StartProbeButton.IsEnabled = false;
         InterfaceBox.IsEnabled = false;
         RefreshAddressesButton.IsEnabled = false;
         StopProbeButton.IsEnabled = true;
-        FingerprintBox.Text = "";
+        UpdatePairingControls();
         var progress = new Progress<ProbeUpdate>(update =>
         {
             if (isClosing || !ReferenceEquals(probeCancellation, cancellation)) return;
             StatusText.Text = update.Message;
             if (update.Fingerprint != null) FingerprintBox.Text = update.Fingerprint;
         });
-        probeTask = Task.Run(() => ReceiverProbeServer.RunAsync(address, progress, cancellation.Token));
+        probeTask = Task.Run(() => ReceiverProbeServer.RunPairedAsync(address, deviceIdentity, approvedMac, progress, cancellation.Token));
         try { await probeTask; }
         catch (OperationCanceledException) { if (!isClosing) StatusText.Text = "TLS deneyi durduruldu veya süresi doldu."; }
         catch (Exception error)
@@ -70,11 +121,10 @@ public partial class MainWindow : Window
             probeTask = null;
             if (!isClosing)
             {
-                StartProbeButton.IsEnabled = InterfaceBox.SelectedItem is IPAddress;
+                UpdatePairingControls();
                 InterfaceBox.IsEnabled = true;
                 RefreshAddressesButton.IsEnabled = true;
                 StopProbeButton.IsEnabled = false;
-                FingerprintBox.Text = "";
             }
         }
     }
@@ -108,6 +158,7 @@ public partial class MainWindow : Window
     {
         isClosing = true;
         probeCancellation?.Cancel();
+        deviceIdentity?.Dispose();
         base.OnClosed(e);
     }
 

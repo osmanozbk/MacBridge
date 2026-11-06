@@ -28,6 +28,7 @@ struct ControlView: View {
                         .accessibilityElement(children: .combine)
                     }
                 }
+                PairingView()
                 GroupBox("Sanal ekran") {
                     VStack(alignment: .leading, spacing: 12) {
                         Text(session.isBusy ? "İşlem sürüyor…" :

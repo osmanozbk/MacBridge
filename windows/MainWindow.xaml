@@ -1,8 +1,8 @@
 <Window x:Class="MacBridge.Receiver.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="MacBridge Alıcı" Width="960" Height="600"
-        MinWidth="480" MinHeight="540"
+        Title="MacBridge Alıcı" Width="960" Height="820"
+        MinWidth="480" MinHeight="720"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}"
         Foreground="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}"
@@ -19,7 +19,7 @@
             <TextBlock Text="Mac’in ikinci ekranı için Windows alıcısı"
                        Margin="0,6,0,0" TextWrapping="Wrap" />
         </StackPanel>
-        <GroupBox Grid.Row="1" Header="TLS bağlantı deneyi" Margin="0,0,0,16">
+        <GroupBox Grid.Row="1" Header="Cihaz eşleştirme ve TLS deneyi" Margin="0,0,0,16">
             <StackPanel Margin="12">
                 <WrapPanel>
                     <TextBlock Text="Yerel IPv4:" VerticalAlignment="Center" Margin="0,0,8,0" />
@@ -36,8 +36,16 @@
                 <TextBox x:Name="FingerprintBox" IsReadOnly="True" TextWrapping="Wrap"
                          Margin="0,6,0,6" FontFamily="Consolas" MinHeight="40"
                          AutomationProperties.Name="Alıcı sertifikasının SHA-256 parmak izi" />
-                <Button Content="Parmak izini kopyala" HorizontalAlignment="Left"
+                <Button Content="Windows parmak izini kopyala" HorizontalAlignment="Left"
                         Padding="10,5" Click="OnCopyFingerprint" />
+                <TextBlock Text="Mac’te gösterilen SHA-256 parmak izi:" Margin="0,12,0,0" />
+                <TextBox x:Name="MacFingerprintBox" MaxLength="256" TextWrapping="Wrap"
+                         FontFamily="Consolas" Margin="0,6,0,6" MinHeight="40"
+                         AutomationProperties.Name="Onaylanacak Mac parmak izi" />
+                <WrapPanel>
+                    <Button x:Name="PairButton" Content="Mac’i onayla…" Padding="10,5" Margin="0,0,8,0" Click="OnPair" />
+                    <Button x:Name="ForgetButton" Content="Eşleştirmeyi unut" Padding="10,5" Click="OnForget" />
+                </WrapPanel>
             </StackPanel>
         </GroupBox>
         <Border Grid.Row="2" Background="Black" CornerRadius="6" Padding="24">

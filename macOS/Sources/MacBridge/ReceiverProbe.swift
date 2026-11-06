@@ -11,7 +11,7 @@ struct ReceiverProbeOptions: Sendable {
     init(arguments: [String]) throws {
         let prefixes = ["--host=", "--fingerprint=", "--port="]
         guard !arguments.contains(where: {
-            $0.hasPrefix("--") && $0 != "--probe-receiver" && !prefixes.contains(where: $0.hasPrefix)
+            $0.hasPrefix("--") && $0 != "--probe-receiver" && $0 != "--mutual" && !prefixes.contains(where: $0.hasPrefix)
         }) else { throw ProbeFailure("Bilinmeyen bağlantı deneyi seçeneği.") }
         func value(_ prefix: String) throws -> String? {
             let matches = arguments.filter { $0.hasPrefix(prefix) }
@@ -58,8 +58,8 @@ struct ProbeFailure: LocalizedError {
 }
 
 /// One-shot diagnostic. All mutable state is confined to queue, including timeout.
-/// No pixels, capture session, stored trust, retries or background discovery.
-private final class ReceiverProbe: @unchecked Sendable {
+/// No pixels, capture session, retries or background discovery.
+final class ReceiverProbe: @unchecked Sendable {
     private let queue = DispatchQueue(label: "local.macbridge.tls-probe")
     private var connection: NWConnection?
     private var completion: CheckedContinuation<Void, any Error>?
@@ -67,15 +67,20 @@ private final class ReceiverProbe: @unchecked Sendable {
     private var waitingError: NWError?
     private var verificationFailure: ProbeFailure?
     private var identityVerified = false
-    private static let reply = Data("MBP1".utf8)
+    private let reply: Data
 
-    init(options: ReceiverProbeOptions) {
+    init(options: ReceiverProbeOptions, clientIdentity: SecIdentity? = nil) throws {
+        reply = Data((clientIdentity == nil ? "MBP1" : "MBP2").utf8)
         let tls = NWProtocolTLS.Options()
         sec_protocol_options_set_tls_resumption_enabled(tls.securityProtocolOptions, false)
         sec_protocol_options_set_min_tls_protocol_version(tls.securityProtocolOptions, .TLSv12)
         sec_protocol_options_set_tls_server_name(tls.securityProtocolOptions, "macbridge.receiver.local")
         let expected = options.fingerprint
-        let expectedHost = options.host
+        let expectedHost = clientIdentity == nil ? options.host : "macbridge.receiver.local"
+        if let clientIdentity {
+            guard let identity = sec_identity_create(clientIdentity) else { throw ProbeFailure("Mac TLS kimliği kullanılamadı.") }
+            sec_protocol_options_set_local_identity(tls.securityProtocolOptions, identity)
+        }
         sec_protocol_options_set_verify_block(tls.securityProtocolOptions, { [weak self] _, trust, done in
             guard let self else { done(false); return }
             func reject(_ message: String) {
@@ -142,13 +147,13 @@ private final class ReceiverProbe: @unchecked Sendable {
 
     private func receiveReply() {
         guard completion != nil else { return }
-        let remaining = Self.reply.count - received.count
+        let remaining = reply.count - received.count
         connection?.receive(minimumIncompleteLength: 1, maximumLength: remaining) { [weak self] data, _, ended, error in
             guard let self, completion != nil else { return }
             if let data { received.append(data) }
             if let error { finish(.failure(error)) }
-            else if received.count == Self.reply.count {
-                finish(received == Self.reply ? .success(()) : .failure(ProbeFailure("Beklenmeyen TLS deney yanıtı.")))
+            else if received.count == reply.count {
+                finish(received == reply ? .success(()) : .failure(ProbeFailure("Beklenmeyen TLS deney yanıtı.")))
             } else if ended { finish(.failure(ProbeFailure("TLS deneyi eksik yanıtla kapandı."))) }
             else { receiveReply() }
         }
@@ -175,7 +180,10 @@ enum ReceiverProbeRun {
         var failure: String?
         do {
             let options = try ReceiverProbeOptions(arguments: arguments)
-            try await ReceiverProbe(options: options).run()
+            if arguments.contains("--mutual") {
+                guard let identity = try PairingStore.identity() else { throw ProbeFailure("Mac kimliği henüz hazırlanmadı.") }
+                try await ReceiverProbe(options: options, clientIdentity: identity).run()
+            } else { try await ReceiverProbe(options: options).run() }
         } catch { failure = error.localizedDescription }
         struct Report: Encodable {
             let type = "receiver-probe"

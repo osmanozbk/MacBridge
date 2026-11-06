@@ -2,7 +2,7 @@
 
 Native WPF alıcı başlangıcı: .NET 10, C#, bir pencere, F11 ile tam ekran geçişi ve Esc ile tam ekrandan çıkış. İlk gerçek cihaz hedefi Windows 11 x64; farklı mimari/sistemler doğrulanmadı.
 
-**Bu sürüm henüz Mac görüntüsü almaz.** 0.1.1 sürümünde süreli TLS bağlantı deneyi eklendi; karşılıklı eşleştirme, H.264 çözme ve GPU sunumu sonraki geliştirmelerdir. Pencere durum metni bunu açıkça belirtir. Başlangıçta port açmaz; kullanıcı TLS deneyi başlatırsa seçilen yerel IP üzerinde 54433 en fazla 15 dakika dinlenir. Firewall kuralı eklemez, görüntü kaydetmez veya telemetri çalıştırmaz. Üçüncü taraf NuGet paketi yoktur. WPF pencere göstermek içindir; donanım decoder uygulanmış sayılmaz.
+**Bu sürüm henüz Mac görüntüsü almaz.** 0.1.3 sürümünde kalıcı kimlik, manuel iki taraflı eşleştirme ve mTLS tanılaması eklendi; H.264 çözme ve GPU sunumu sonraki geliştirmelerdir. Pencere durum metni bunu açıkça belirtir. Başlangıçta port açmaz; kullanıcı TLS deneyi başlatırsa seçilen yerel IP üzerinde 54433 en fazla 15 dakika dinlenir. Firewall kuralı eklemez, görüntü kaydetmez veya telemetri çalıştırmaz. Üçüncü taraf NuGet paketi yoktur. WPF pencere göstermek içindir; donanım decoder uygulanmış sayılmaz.
 
 ## Windows bilgisayarda geliştirme
 
@@ -26,7 +26,7 @@ Depo private olduğu için GitHub hesabınla erişim gerekir; token veya parolay
 
 ## Sadece hazırlanan paketi açma
 
-Mac'te `build/MacBridge.Receiver-0.1.2-win-x64.zip` geliştirme paketi üretildi. Windows'a kopyalayıp ZIP'in tamamını çıkar; yalnızca EXE'yi ayırma. .NET 10 SDK yoksa x64 Desktop Runtime gerekir:
+Mac'te `build/MacBridge.Receiver-0.1.3-win-x64.zip` geliştirme paketi üretildi. Windows'a kopyalayıp ZIP'in tamamını çıkar; yalnızca EXE'yi ayırma. .NET 10 SDK yoksa x64 Desktop Runtime gerekir:
 
 ```powershell
 winget install --id Microsoft.DotNet.DesktopRuntime.10 --exact
@@ -86,7 +86,7 @@ git pull --ff-only
 dotnet run --project windows/MacBridge.Receiver.csproj -c Release
 ```
 
-Çalışan eski uygulamayı önce kapat. Yerel değişiklik varsa pull hatasını zorla reset ile geçme. Hazır x64 paketinin güncel adı build/MacBridge.Receiver-0.1.2-win-x64.zip; kaynak koddan denemede ZIP gerekmez.
+Çalışan eski uygulamayı önce kapat. Yerel değişiklik varsa pull hatasını zorla reset ile geçme. Hazır x64 paketinin güncel adı build/MacBridge.Receiver-0.1.3-win-x64.zip; kaynak koddan denemede ZIP gerekmez.
 
 Bu sürüm Mac'te win-x64 Release olarak derlendi; gerçek Windows arayüzünde yeni yenileme/kapanış davranışı henüz denenmedi. Yerel .NET testinde doğru/yanlış pin, açık bir TCP istemcisi varken iptal, 3 saniyede sunucunun durması, portun yeniden bağlanabilmesi ve yeni kimlikle tekrar başlatma kontrol edilir. 15 dakika boyunca bekleyen süre testi yapılmaz.
 
@@ -94,3 +94,8 @@ Bu sürüm Mac'te win-x64 Release olarak derlendi; gerçek Windows arayüzünde 
 ### İki cihaz bağlantı sonucu — 6 Kasım 2026
 
 Kullanıcının Wi-Fi bağlı Windows laptopunda çalışan alıcıya Mac uygulamasından pin doğrulamalı TLS deneyi yapıldı; passed=true ve beklenen sabit test yanıtı alındı. Bu, gerçek TLS yolu için başarıdır; görüntü aktarımı, karşılıklı eşleştirme veya bütün Windows UI kontrolleri tamamlanmış sayılmaz. Ayrıntı: [TLS kaydı](../docs/tls-probe.md).
+
+
+## Güncel 0.1.3 — kalıcı eşleştirme
+
+Yukarıdaki 0.1.1/0.1.2 bölümleri eski davranışın tarihçesidir. Güncel uygulama Windows kimliğini CurrentUser sertifika deposunda korur; her deneyde pin değişmez. Başlat düğmesi, Mac parmak izi açıkça onaylanana kadar kapalıdır. Mac’te de Windows parmak izi onaylanmalıdır. Eski geçici Windows pinini kullanma. Adımlar, saklama sınırları ve test kanıtları: [Eşleştirme rehberi](../docs/pairing.md). Yeni Windows UI, CNG kalıcılığı ve Schannel mTLS kabulü kullanıcı cihazında doğrulanacak.

@@ -16,6 +16,20 @@ foreach (var address in new[] { "10.0.0.1", "172.16.0.1", "172.31.255.254", "192
 foreach (var address in new[] { "0.0.0.0", "127.0.0.1", "172.15.0.1", "172.32.0.1", "8.8.8.8", "::1" })
     Require(!ReceiverProbeServer.IsPrivateIPv4(IPAddress.Parse(address)), address);
 
+if (args.FirstOrDefault(a => a.StartsWith("--serve-paired=")) is { } pairedArgument)
+{
+    using var pairedIdentity = DeviceIdentity.CreateServer();
+    using var pairedCancellation = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+    var approved = CertificatePin.Normalize(pairedArgument["--serve-paired=".Length..]);
+    var pairedProgress = new Progress<ProbeUpdate>(update =>
+    {
+        if (update.Fingerprint != null) Console.WriteLine(JsonSerializer.Serialize(new { fingerprint = update.Fingerprint, port = 54434 }));
+    });
+    try { await ReceiverProbeServer.RunPairedAsync(IPAddress.Loopback, pairedIdentity, approved, pairedProgress, pairedCancellation.Token, 54434); }
+    catch (OperationCanceledException) { }
+    return;
+}
+
 const int port = 54434;
 using var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(90));
 var identity = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -103,3 +117,4 @@ finally
     catch (OperationCanceledException) { }
 }
 Console.WriteLine("PASS: private IPv4 boundaries, TLS reply, wrong pin, cancellation, port release and restart");
+await MutualTlsChecks.RunAsync();
