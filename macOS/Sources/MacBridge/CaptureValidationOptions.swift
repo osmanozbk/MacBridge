@@ -5,20 +5,25 @@ struct CaptureValidationOptions: Sendable {
     let durationSeconds: Int
     let interruptAfterSeconds: Int?
     let changeDisplayMode: Bool
+    let expectSystemPause: Bool
 
     init(arguments: [String]) throws {
         let prefixes = ["--fps=", "--duration=", "--interrupt-after="]
         if let unknown = arguments.first(where: {
-            $0.hasPrefix("--") && $0 != "--validate-capture" && $0 != "--change-display-mode" && !prefixes.contains(where: $0.hasPrefix)
+            $0.hasPrefix("--") && $0 != "--validate-capture" && $0 != "--change-display-mode" && $0 != "--expect-system-pause" && !prefixes.contains(where: $0.hasPrefix)
         }) {
             throw MediaPipelineError.invalidValidationOptions("Bilinmeyen doğrulama seçeneği: \(unknown)")
         }
+        expectSystemPause = arguments.contains("--expect-system-pause")
         changeDisplayMode = arguments.contains("--change-display-mode")
         frameRate = try Self.integer("--fps=", in: arguments, default: 30)
         durationSeconds = try Self.integer("--duration=", in: arguments, default: 30)
         interruptAfterSeconds = try Self.optionalInteger("--interrupt-after=", in: arguments)
         guard frameRate == 30 || frameRate == 60 else { throw MediaPipelineError.invalidFrameRate }
         guard (1...1800).contains(durationSeconds) else { throw MediaPipelineError.invalidDuration }
+        guard !expectSystemPause || (interruptAfterSeconds == nil && !changeDisplayMode) else {
+            throw MediaPipelineError.invalidValidationOptions("Gerçek sistem olayı testi sentetik kesintiyle birleştirilemez.")
+        }
         guard !changeDisplayMode || interruptAfterSeconds != nil else {
             throw MediaPipelineError.invalidValidationOptions("Ekran değişikliği testi bir kesinti zamanı gerektirir.")
         }

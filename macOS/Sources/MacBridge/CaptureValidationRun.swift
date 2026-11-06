@@ -80,7 +80,7 @@ enum CaptureValidationRun {
             guard session.experiment.statistics.encodedFrames > 0 else {
                 throw ValidationFailure(message: "Kodlanmış görüntü alınamadı.")
             }
-            if configuration.interruptAfterSeconds != nil {
+            if configuration.interruptAfterSeconds != nil || configuration.expectSystemPause {
                 let observed = configuration.changeDisplayMode
                     ? session.displayChangeStopCount > initialDisplayChangeCount
                     : session.systemPauseCount > initialPauseCount

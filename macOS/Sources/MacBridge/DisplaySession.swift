@@ -16,10 +16,26 @@ final class DisplaySession {
     private var isStopping: Bool { stopOperation != nil }
     @ObservationIgnored private var operation: Task<Void, Never>?
 
+    private(set) var isScreenLocked = false
+    private(set) var isSystemSleeping = false
+    private(set) var isDisplaySleeping = false
+    private(set) var isSessionInactive = false
+    var canStartSession: Bool {
+        !isScreenLocked && !isSystemSleeping && !isDisplaySleeping && !isSessionInactive
+    }
+
     var hasDisplay: Bool { displayID != 0 }
 
+    init() {
+        experiment.onRuntimeFailure = { [weak self] in
+            guard let self else { return }
+            self.experiment.suspendImmediately()
+            Task { await self.stop() }
+        }
+    }
+
     func start() {
-        guard !isBusy, !isStopping, !hasDisplay else { return }
+        guard canStartSession, !isBusy, !isStopping, !hasDisplay else { return }
         errorMessage = nil
         isBusy = true
         operation = Task { [self] in
@@ -60,7 +76,7 @@ final class DisplaySession {
     }
 
     func startExperiment(frameRate: Int, durationSeconds: Int = 30) {
-        guard !isBusy, !isStopping, hasDisplay, !experiment.isRunning, !experiment.isTransitioning else { return }
+        guard canStartSession, !isBusy, !isStopping, hasDisplay, !experiment.isRunning, !experiment.isTransitioning else { return }
         guard bridge.displayID == displayID else {
             errorMessage = "MacBridge ekranının kimliği doğrulanamadı."
             return
@@ -81,11 +97,29 @@ final class DisplaySession {
         await experiment.stop()
     }
 
+    func handleSystemEvent(_ event: SystemSessionEvent) {
+        switch event {
+        case .locked: isScreenLocked = true
+        case .unlocked: isScreenLocked = false; return
+        case .willSleep: isSystemSleeping = true
+        case .didWake: isSystemSleeping = false; return
+        case .displaySleep: isDisplaySleeping = true
+        case .displayWake: isDisplaySleeping = false; return
+        case .inactive: isSessionInactive = true
+        case .active: isSessionInactive = false; return
+        }
+        suspendForSystemEvent()
+    }
+
     func suspendForSystemEvent() {
         // Gate new frames synchronously, before returning from the OS notification.
         systemPauseCount += 1
         experiment.suspendImmediately()
-        Task { await stop() }
+        operation?.cancel()
+        Task {
+            await stop()
+            errorMessage = "Sistem olayı nedeniyle oturum durduruldu. Devam etmek için yeniden başlatın."
+        }
     }
 
     func handleDisplayChange() {
