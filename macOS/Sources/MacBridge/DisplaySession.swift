@@ -1,0 +1,105 @@
+import CoreGraphics
+import Observation
+import VirtualDisplayBridge
+
+@MainActor
+@Observable
+final class DisplaySession {
+    private(set) var displayID: CGDirectDisplayID = 0
+    private(set) var isBusy = false
+    private(set) var errorMessage: String?
+    @ObservationIgnored private let bridge = MBVirtualDisplay()
+    @ObservationIgnored private var isStopping = false
+    @ObservationIgnored private var operation: Task<Void, Never>?
+
+    var hasDisplay: Bool { displayID != 0 }
+
+    func start() {
+        guard !isBusy, !hasDisplay else { return }
+        errorMessage = nil
+        isBusy = true
+        operation = Task { [self] in
+            defer { if !isStopping { isBusy = false } }
+            guard !Task.isCancelled else { return }
+            guard bridge.createDisplay() else {
+                errorMessage = bridge.lastError ?? "Sanal ekran oluşturulamadı."
+                return
+            }
+            displayID = bridge.displayID
+            do {
+                guard try await waitForDisplay(displayID, online: true),
+                      try await extendDisplay(),
+                      CGDisplayIsInMirrorSet(displayID) == 0,
+                      CGDisplayPixelsWide(displayID) == 1920,
+                      CGDisplayPixelsHigh(displayID) == 1080 else {
+                    bridge.removeDisplay()
+                    if try await waitForDisplay(displayID, online: false) { displayID = 0 }
+                    errorMessage = "1920 × 1080 genişletilmiş ekran doğrulanamadı."
+                    return
+                }
+            } catch is CancellationError {
+                bridge.removeDisplay()
+            } catch {
+                bridge.removeDisplay()
+                if (try? await waitForDisplay(displayID, online: false)) == true { displayID = 0 }
+                errorMessage = "Ekran durumu okunamadı; ekran kaldırıldı veya kaldırılması bekleniyor."
+            }
+        }
+    }
+
+    func stop() async {
+        guard !isStopping else { return }
+        isStopping = true
+        isBusy = true
+        defer {
+            isStopping = false
+            isBusy = false
+        }
+        let pending = operation
+        operation = nil
+        pending?.cancel()
+        await pending?.value
+        let previousID = displayID
+        bridge.removeDisplay()
+        guard previousID != 0 else { return }
+        do {
+            if try await waitForDisplay(previousID, online: false) {
+                displayID = 0
+                errorMessage = nil
+            } else {
+                errorMessage = "Ekran henüz kaldırılmadı. Yeniden deneyin veya uygulamadan çıkın."
+            }
+        } catch {
+            errorMessage = "Ekranın kaldırılması doğrulanamadı."
+        }
+    }
+
+    private func extendDisplay() async throws -> Bool {
+        for _ in 0..<60 {
+            try Task.checkCancellation()
+            if bridge.extendDisplay() { return true }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        return false
+    }
+
+    private func isOnline(_ id: CGDirectDisplayID) throws -> Bool {
+        var displays = [CGDirectDisplayID](repeating: 0, count: 32)
+        var count: UInt32 = 0
+        guard CGGetOnlineDisplayList(UInt32(displays.count), &displays, &count) == .success else {
+            throw CocoaError(.featureUnsupported)
+        }
+        return displays.prefix(Int(count)).contains(id)
+    }
+
+    // Bounded readiness checks during transitions only; no timer runs while idle.
+    private func waitForDisplay(_ id: CGDirectDisplayID, online: Bool) async throws -> Bool {
+        for _ in 0..<60 {
+            try Task.checkCancellation()
+            if try isOnline(id) == online { return true }
+            _ = bridge.synchronizeDisplayList()
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        return try isOnline(id) == online
+    }
+}
