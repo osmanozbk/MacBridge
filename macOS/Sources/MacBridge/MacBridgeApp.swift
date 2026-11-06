@@ -5,6 +5,10 @@ struct MacBridgeApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
+        Window("MacBridge", id: "control") {
+            ControlView(session: appDelegate.session)
+        }
+        .defaultSize(width: 460, height: 680)
         MenuBarExtra("MacBridge", systemImage: "display.2") {
             StatusMenu(session: appDelegate.session)
         }
