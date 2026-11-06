@@ -61,3 +61,8 @@ EnableWindowsTargeting, Microsoft Windows hedef paketlerinin Mac'e indirilmesini
 - [Windows .NET kurulumu](https://learn.microsoft.com/en-us/dotnet/core/install/windows): resmi .NET 10 SDK/DesktopRuntime WinGet kimlikleri; SDK ayrıca runtime içerir.
 
 Yerel .NET SDK 10.0.301 ile win-x64 Release build ve framework-dependent publish geçti: 0 uyarı, 0 hata. Windows PE x64 apphost ve gerekli yönetilen dosyalar üretildi. Gerçek Windows açılışı, tam ekran, DPI, decoder ve ağ testi yapılmadı. .NET SDK zaten Mac'te vardı; Windows kurulumları bu oturumda yapılmadı.
+
+
+### Kullanıcı cihaz doğrulaması — 6 Kasım 2026
+
+Kullanıcı Windows üzerinde uygulamayı açtı ve pencere/F11 ile tam ekran/Esc ile çıkış kontrolüne “çalışıyor” yanıtını verdi. Bu sonuç kullanıcı beyanına dayanır; ajan Windows masaüstünü görmedi. Kesin Windows sürümü, GPU ve ölçek henüz kaydedilmedi. DPI/yüksek kontrast, büyütülmüş pencereden dönüş, decoder ve ağ testleri açık kalır. Önceki paragraftaki “yapılmadı” kaydı yerel Mac oturumunun sınırıdır; açılış ve temel tam ekran artık kullanıcı tarafından doğrulandı.

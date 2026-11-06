@@ -43,7 +43,8 @@ Kabul: gerçek sistem olayında kaynaklar bırakılır, kendiliğinden yakalama 
 ## 5. Windows alıcısı — kullanıcı başlattı, ilk iskelet hazır
 
 - [x] Sade WPF alıcı projesi, F11/Esc kontrolleri, Windows kurulum rehberi ve Mac üzerinde win-x64 çapraz derleme.
-- [ ] Gerçek Windows bilgisayarda açılış, tam ekran ve DPI testi.
+- [x] Gerçek Windows açılışı ve F11/Esc tam ekran kontrolü kullanıcı tarafından doğrulandı.
+- [ ] DPI/yüksek kontrast ve farklı pencere durumları.
 - [ ] Güvenli eşleştirme ve şifreli bağlantı.
 - [ ] Donanım çözme ve monitörde görüntüleme.
 - [ ] İki cihazla netlik, gecikme, kopma ve tüketim testleri.
