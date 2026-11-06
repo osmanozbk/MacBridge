@@ -11,7 +11,7 @@ namespace MacBridge.Receiver;
 
 internal sealed record ProbeUpdate(string Message, string? Fingerprint = null);
 
-/// Bounded diagnostic listener. No client authorization or video transport.
+/// Bounded diagnostic listener; paired mode authorizes the client. No video transport.
 internal static class ReceiverProbeServer
 {
     internal const int Port = 54433;
@@ -33,13 +33,23 @@ internal static class ReceiverProbeServer
     internal static async Task RunAsync(IPAddress address, IProgress<ProbeUpdate> progress,
                                        CancellationToken cancellation, int port = Port)
     {
+        using var certificate = CreateIdentity(address);
+        await RunLoopAsync(address, certificate, null, progress, cancellation, port).ConfigureAwait(false);
+    }
+
+    internal static Task RunPairedAsync(IPAddress address, X509Certificate2 identity, string approvedMac,
+                                       IProgress<ProbeUpdate> progress, CancellationToken cancellation, int port = Port)
+        => RunLoopAsync(address, identity, CertificatePin.Normalize(approvedMac), progress, cancellation, port);
+
+    private static async Task RunLoopAsync(IPAddress address, X509Certificate2 certificate, string? approvedMac,
+                                           IProgress<ProbeUpdate> progress, CancellationToken cancellation, int port)
+    {
         if (!IsPrivateIPv4(address) && !IPAddress.IsLoopback(address))
             throw new ArgumentException("Özel bir yerel IPv4 adresi seçin.");
         cancellation.ThrowIfCancellationRequested();
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
         deadline.CancelAfter(ListenDuration);
         var token = deadline.Token;
-        using var certificate = CreateIdentity(address);
         var listener = new TcpListener(address, port);
         token.ThrowIfCancellationRequested();
         listener.Start(1);
@@ -53,20 +63,31 @@ internal static class ReceiverProbeServer
                 using var client = await listener.AcceptTcpClientAsync(token).ConfigureAwait(false);
                 using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
                 timeout.CancelAfter(TimeSpan.FromSeconds(5));
-                using var tls = new SslStream(client.GetStream(), leaveInnerStreamOpen: false);
+                var clientAccepted = 0;
+                using var tls = approvedMac == null
+                    ? new SslStream(client.GetStream(), leaveInnerStreamOpen: false)
+                    : new SslStream(client.GetStream(), false, (_, presented, _, _) =>
+                    {
+                        var accepted = CertificatePin.AcceptClient(presented, approvedMac);
+                        if (accepted) Interlocked.Exchange(ref clientAccepted, 1);
+                        return accepted;
+                    });
                 try
                 {
                     await tls.AuthenticateAsServerAsync(new SslServerAuthenticationOptions
                     {
                         ServerCertificate = certificate,
-                        ClientCertificateRequired = false,
+                        ClientCertificateRequired = approvedMac != null,
+                        AllowTlsResume = false,
                         EnabledSslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13,
                         AllowRenegotiation = false
                     }, timeout.Token).ConfigureAwait(false);
+                    if (approvedMac != null && (Volatile.Read(ref clientAccepted) != 1 || tls.RemoteCertificate == null))
+                        throw new AuthenticationException("Eşleştirilmiş Mac kimliği gerekli.");
                     // A fixed four-byte diagnostic reply only; never reads video or commands.
-                    await tls.WriteAsync(Reply, timeout.Token).ConfigureAwait(false);
+                    await tls.WriteAsync(approvedMac == null ? Reply : "MBP2"u8.ToArray(), timeout.Token).ConfigureAwait(false);
                     await tls.FlushAsync(timeout.Token).ConfigureAwait(false);
-                    progress.Report(new($"TLS deneyi tamamlandı · {tls.SslProtocol} · görüntü gönderilmedi"));
+                    progress.Report(new($"{(approvedMac == null ? "TLS" : "Karşılıklı TLS")} deneyi tamamlandı · {tls.SslProtocol} · görüntü gönderilmedi"));
                 }
                 catch (Exception error) when (error is AuthenticationException or IOException or OperationCanceledException)
                 {

@@ -6,7 +6,7 @@ Mac ana bilgisayardır. İkinci ekrandaki uygulamalar da Mac'te çalışır. Win
 
 ## Mevcut durum
 
-Mac uygulaması küçük bir kontrol penceresi ve menü çubuğu kontrolleriyle çalışır. Windows aşaması başlatıldı; windows klasöründe sade .NET 10/WPF alıcı iskeleti var. Mac üzerinde çapraz derlendi; gerçek Windows açılışı henüz doğrulanmadı. Mac menüsünden 1920 × 1080 sanal ekran oluşturma, genişletilmiş masaüstüne alma ve kaldırma uygulanmıştır. Sanal ekranı ScreenCaptureKit ile yakalayıp VideoToolbox ile donanım H.264 kodlayan 30 saniyelik yerel deney eklendi. Süreli TLS bağlantı tanılaması eklendi; eşleştirme ve ağdan görüntü aktarımı henüz yoktur. İzinli gerçek akış, hareketli 30/60 FPS hedefleriyle otomatik denendi. 30 dakikalık karışık aktif/kilitli kaynak koşusu ve CPU/RSS örneklemesi tamamlandı; sürekli hareketli içerik ve kontrollü pil karşılaştırması henüz tamamlanmadı. Ölçüm sınırları doğrulama kaydındadır.
+Mac uygulaması küçük bir kontrol penceresi ve menü çubuğu kontrolleriyle çalışır. Windows aşaması başlatıldı; windows klasöründe sade .NET 10/WPF alıcı iskeleti var. Mac üzerinde çapraz derlendi; ilk Windows açılışı/tam ekran ve iki cihaz arasında tek taraflı TLS kullanıcı cihazında doğrulandı. Mac menüsünden 1920 × 1080 sanal ekran oluşturma, genişletilmiş masaüstüne alma ve kaldırma uygulanmıştır. Sanal ekranı ScreenCaptureKit ile yakalayıp VideoToolbox ile donanım H.264 kodlayan 30 saniyelik yerel deney eklendi. Kalıcı kimlik, manuel eşleştirme ve mTLS tanılaması eklendi; yeni akışın iki cihaz kabulü bekliyor. Ağdan görüntü aktarımı henüz yoktur. İzinli gerçek akış, hareketli 30/60 FPS hedefleriyle otomatik denendi. 30 dakikalık karışık aktif/kilitli kaynak koşusu ve CPU/RSS örneklemesi tamamlandı; sürekli hareketli içerik ve kontrollü pil karşılaştırması henüz tamamlanmadı. Ölçüm sınırları doğrulama kaydındadır.
 
 Öncelik sırası: güvenli ve doğru çalışma, düşük enerji tüketimi, sınırlı bellek kullanımı, okunaklı görüntü ve düşük gecikme. Bunların birbiriyle çatıştığı yerlerde ölçümle karar verilir. Güvenlik performans uğruna kapatılmaz.
 
@@ -35,7 +35,7 @@ MacBridge/
     └── measure-process.py
 ```
 
-Mac gönderici ve ilk Windows alıcı iskeleti aynı depodadır. Windows tarafında bağlantı, eşleştirme ve decoder henüz yoktur. Şimdilik ortak kütüphane, sunucu projesi, paket yöneticisi bağımlılığı ve mimari katman şablonları yoktur. Gerçek ihtiyaç oluştuğunda ilgili uygulamanın içine sorumluluğu belli dosyalar eklenir.
+Mac gönderici ve ilk Windows alıcı iskeleti aynı depodadır. Windows tarafında eşleştirme ve TLS tanılaması vardır; decoder henüz yoktur. Şimdilik ortak kütüphane, sunucu projesi, paket yöneticisi bağımlılığı ve mimari katman şablonları yoktur. Gerçek ihtiyaç oluştuğunda ilgili uygulamanın içine sorumluluğu belli dosyalar eklenir.
 
 ## Başlatma
 
@@ -71,3 +71,5 @@ GitHub: [osmanozbk/MacBridge](https://github.com/osmanozbk/MacBridge) — privat
 
 
 Windows 0.1.1 ve Mac geliştirici modunda sertifika parmak iziyle doğrulanan [TLS bağlantı deneyi](docs/tls-probe.md) vardır. Bu, karşılıklı eşleştirme veya görüntü aktarımı değildir.
+
+Güncel iki cihaz akışı ve doğrulama sınırları: [Kalıcı eşleştirme / mTLS](docs/pairing.md).
