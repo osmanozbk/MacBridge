@@ -51,6 +51,8 @@ Uygulama açılışta kontrol penceresini gösterir; menüdeki “MacBridge’i 
 
 Windows tarafında şimdilik kurulum veya çalıştırma adımı yoktur. Alıcı geliştirildiğinde derleme ve gerçek donanım testi Windows bilgisayarda yapılacak.
 
+Güncel çalışma sırası: [Altı adımlı kalan işler](docs/next-steps.md).
+
 ## Okuma sırası
 
 1. [Mimari ve kapsam](docs/architecture.md)

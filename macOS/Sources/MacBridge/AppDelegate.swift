@@ -6,23 +6,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var isTerminating = false
     private var validationTask: Task<Void, Never>?
 
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        NotificationCenter.default.addObserver(self, selector: #selector(screenConfigurationChanged),
+                                               name: NSApplication.didChangeScreenParametersNotification, object: nil)
+        for name in SystemSessionEvent.workspaceNotifications {
+            NSWorkspace.shared.notificationCenter.addObserver(
+                self, selector: #selector(systemSessionChanged), name: name, object: nil)
+        }
+        for name in [SystemSessionEvent.lockNotification, SystemSessionEvent.unlockNotification] {
+            DistributedNotificationCenter.default().addObserver(
+                self, selector: #selector(systemSessionChanged), name: name, object: nil,
+                suspensionBehavior: .deliverImmediately)
+        }
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApplication.shared.activate()
         let arguments = ProcessInfo.processInfo.arguments
         if arguments.contains("--validate-capture") {
             validationTask = Task { await CaptureValidationRun.run(session: session, arguments: arguments) }
         }
-        NotificationCenter.default.addObserver(self, selector: #selector(screenConfigurationChanged),
-                                               name: NSApplication.didChangeScreenParametersNotification, object: nil)
-        for name in [NSWorkspace.willSleepNotification, NSWorkspace.screensDidSleepNotification,
-                     NSWorkspace.sessionDidResignActiveNotification] {
-            NSWorkspace.shared.notificationCenter.addObserver(
-                self, selector: #selector(pauseForSystemEvent), name: name, object: nil)
-        }
     }
 
-    @objc private func pauseForSystemEvent(_ notification: Notification) {
-        session.suspendForSystemEvent()
+    @objc private func systemSessionChanged(_ notification: Notification) {
+        guard let event = SystemSessionEvent(notification.name) else { return }
+        session.handleSystemEvent(event)
     }
 
     @objc private func screenConfigurationChanged(_ notification: Notification) {
