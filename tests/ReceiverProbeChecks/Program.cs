@@ -40,6 +40,7 @@ if (args.FirstOrDefault(a => a.StartsWith("--serve-paired=") || a.StartsWith("--
         {
             if (frame.Payload.Length == 0) throw new InvalidOperationException("Empty access unit");
             videoFrames++;
+            if (args.Contains("--delay-ack")) await Task.Delay(80, token);
             if (args.Contains("--disconnect")) break;
             if (args.Contains("--stall")) continue;
             var ack = new byte[12]; "MBA1"u8.CopyTo(ack);

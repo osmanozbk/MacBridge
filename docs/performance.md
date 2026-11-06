@@ -115,3 +115,9 @@ Bu araç GPU, medya donanımı, VideoToolbox yardımcı süreçleri, WindowServe
 ## Test kaynağındaki profil düzeltmesi
 
 Hareketli fixture’ın sabit metni kare başına Canvas renderer’ından çıkarıldı. [Kısa önce/sonra kaydı](optimization-validation.md). Yeni test kaynağının CPU sonuçlarını eski fixture ile doğrudan ürün kazancı sayma.
+
+## 0.1.4 video deneyindeki somut sınırlar
+
+Aktarımda tek kredi vardır: Windows decoder girdisini onaylamadan yeni ham kare kodlanmaz. Kodlanmış kare atılmaz; ham kare atlama sayaçta görünür. SCK yüzey kuyruğu 3 olarak korundu; encoder’ın yerel iki işlem sınırına ek olarak streaming kredisi aynı anda bir kareyi geçirir. UI piksel taşımadan native GPU yüzeyini sunar. İlk karede 2 sn, devamında 250 ms onay deadline’ı kullanılır; bunlar henüz gerçek Windows/Wi-Fi performans kabulüyle seçilmiş nihai değerler değildir. 5 saniyelik yerel sentetik koşuda 142 onay, başarı/ret/kopma temizliğini gösterir; pil, sürekli 30 FPS ve uçtan uca gecikme ölçümü değildir. [Ayrıntılar](video-stream.md).
+
+Kredi doluyken son statik güncellemenin kaybolmaması için tek en güncel ham yüzey tutulur; bu ek yüzey toplam bellek hesabına dahildir. Bekleyen eski ham yüzey yenisiyle değiştirilir. Kredi gelince yalnızca alan doluysa bir media işi planlanır; sağlıklı akışta her kare için ayrı Task/Dispatch işi eklenmez. İki uçta TCP_NODELAY, küçük decoder onaylarının Nagle beklemesine takılmasını önler.

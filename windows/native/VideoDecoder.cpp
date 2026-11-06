@@ -58,7 +58,8 @@ class VideoDecoder {
             if (subtype != MFVideoFormat_NV12) continue;
             UINT32 w = 0, h = 0;
             Check(MFGetAttributeSize(type.Get(), MF_MT_FRAME_SIZE, &w, &h));
-            if (w != 1920 || h != 1080) continue;
+            // H.264 surfaces may include eight coded padding rows; presentation crops to 1080.
+            if (w != 1920 || (h != 1080 && h != 1088)) continue;
             Check(decoder->SetOutputType(0, type.Get(), 0));
             MFT_OUTPUT_STREAM_INFO info{};
             Check(decoder->GetOutputStreamInfo(0, &info));

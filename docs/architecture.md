@@ -1,6 +1,6 @@
 # Mimari ve kapsam
 
-Durum: Mac sanal ekran oluşturma/kaldırma ve genişletilmiş masaüstü yapılandırması uygulandı. ScreenCaptureKit → donanım H.264 yerel deneyi kodlandı ve sentetik encoder testleri geçti. Gerçek yakalama, izinli uygulama kimliğiyle 30 saniyelik hareketli kaynak testlerinde doğrulandı; süreli TLS tanılaması vardır, görüntü taşıma kodu yoktur.
+Durum: Mac sanal ekran oluşturma/kaldırma ve genişletilmiş masaüstü yapılandırması uygulandı. ScreenCaptureKit → donanım H.264 yerel deneyi kodlandı ve sentetik encoder testleri geçti. Gerçek yakalama, izinli uygulama kimliğiyle 30 saniyelik hareketli kaynak testlerinde doğrulandı; karşılıklı TLS ve 0.1.4 video deneyi uygulanmıştır. Windows GPU/monitör kabulü ayrı doğrulanacaktır.
 
 ## Kullanım
 
@@ -19,7 +19,7 @@ Mac'te ikinci masaüstü alanı oluşturulur. Kullanıcı pencereyi bu alana ta�
 | Yerel taşıma | Network.framework, TLS/TCP | İlk tercih; gecikme ölçümüyle değerlendirilecek |
 | Windows arayüzü | C# + WPF, .NET | windows klasöründe .NET 10/WPF pencere iskeleti; Mac çapraz derleme geçti, Windows açılışı bekliyor |
 | Windows bağlantısı | .NET SslStream | Eşleştirilmiş kimlik doğrulaması gerekli |
-| Windows çözme/gösterim | Media Foundation + Direct3D/DXGI | Native interop deneyi gerekli; WPF tek başına decoder değildir |
+| Windows çözme/gösterim | Media Foundation + Direct3D/DXGI | Native C++ DLL ile MF/D3D11 yolu eklendi; gerçek GPU kabulü bekliyor |
 | Anahtar saklama | Keychain / Windows korumalı depolama | Henüz uygulanmadı |
 
 SwiftPM ve Info.plist alt sınırı macOS 14 olarak birlikte güncellendi: oturum durumu için Observation kullanılıyor. İlk iskeletteki macOS 13 desteği korunmuyor. Gerçek sanal ekran testi bu makinenin macOS 27.2 grafik oturumunda geçti; bu sonuç macOS 14–26 uyumluluk doğrulaması değildir. Full ürün desteği yakalama ve izin deneyleri sonrası belirlenecek.
@@ -36,9 +36,9 @@ Mac sanal ekranı
   → GPU üzerinde sunum
 ```
 
-Yukarıdaki akış gelecekteki ağ sürümüdür. Mevcut yerel deney encoder çıktısını yalnızca sayıp bırakır; gönderim kuyruğu, alıcı veya dosya çıkışı yoktur. Görüntü ileride ancak eşleştirme ve oturum yetkilendirmesi tamamlandıktan sonra ağa aktarılabilir. UI bu akışı yönetir; karelerin taşındığı katman olmaz. Ağ işlemleri olay güdümlü çalışır. Kaynakların sahibi oturumdur; bağlantı kapanınca ilgili işler iptal edilir.
+Yerel deney encoder çıktısını sayıp bırakır; 0.1.4 ayrı video eylemi aynı donanım encoder’ını tek kredili mTLS video bağlantısına bağlar. Dosya çıkışı yoktur. Görüntü ileride ancak eşleştirme ve oturum yetkilendirmesi tamamlandıktan sonra ağa aktarılabilir. UI bu akışı yönetir; karelerin taşındığı katman olmaz. Ağ işlemleri olay güdümlü çalışır. Kaynakların sahibi oturumdur; bağlantı kapanınca ilgili işler iptal edilir.
 
-Swift tarafında AppDelegate uygulama ömrünü, DisplaySession sanal ekran oturumunu, StatusMenu arayüzü yönetir. Private sistem seçicileri VirtualDisplayBridge hedefinde tutulur; sınıflar dinamik bulunur, kullanılan metotların ABI imzaları kontrol edilir. Bu kontrol private API desteği garantisi değildir. CaptureExperiment akış yaşam döngüsünü, CaptureOutput framework callback’lerini, HardwareEncoder VideoToolbox oturumunu yönetir. EncodingStatistics yalnızca sınırlı sayaç ve süre özeti tutar. ReceiverProbe Mac geliştirici bağlantı deneyini, Windows ReceiverProbeServer süreli TLS dinleyicisini içerir; video hattına bağlı değillerdir.
+Swift tarafında AppDelegate uygulama ömrünü, DisplaySession sanal ekran oturumunu, StatusMenu arayüzü yönetir. Private sistem seçicileri VirtualDisplayBridge hedefinde tutulur; sınıflar dinamik bulunur, kullanılan metotların ABI imzaları kontrol edilir. Bu kontrol private API desteği garantisi değildir. CaptureExperiment akış yaşam döngüsünü, CaptureOutput framework callback’lerini, HardwareEncoder VideoToolbox oturumunu yönetir. EncodingStatistics yalnızca sınırlı sayaç ve süre özeti tutar. ReceiverProbe Mac geliştirici bağlantı deneyini, Windows ReceiverProbeServer süreli TLS dinleyicisini içerir; tanılama yoludur. Ayrı VideoLink ve Windows VideoReceiver, video başlangıç/decoder onayını kullanır.
 
 ## Yaşam döngüsü
 
@@ -72,3 +72,5 @@ UI yalnızca aktif deneyde saniyede bir sayaç özeti alır. Deney 30 saniye son
 Kontrol penceresi SwiftUI Window sahnesidir; menü çubuğu aynı oturumu yönetmeye devam eder. Sonuç kartı pencerenin üstünde kalır ve sıfır kareyi gizlemez. HasFinished yalnızca gerçek bir akış/encoder oluşturulduysa set edilir; izin/başlatma hatası ayrıca gösterilir. Sonuçlar uygulama yeniden başlatılınca sıfırlanır.
 
 --validate-capture bayrağı yalnızca geliştirme doğrulamasını başlatır. DiagnosticPatternView sanal ekranda uygulamaya ait hareketli bir pencere üretir. CaptureValidationRun normal DisplaySession/CaptureExperiment kod yolunu kullanır, varsayılan 30 saniye, açık seçenekle en fazla 1800 saniye çalışır ve kapanışta başlangıç ekran kümesinin geri geldiğini kontrol eder. Erken duran normal deney tamamlanmış sayılmaz. İsteğe bağlı kesinti modları sistem bildirimi veya yalnızca kendi sanal ekranının modu üzerinden yaşam döngüsünü sınar. Yalnızca sayısal JSON stdout'a yazılır. Bayrak verilmezse bu pencere, hareketli çizim ve doğrulama görevi hiç oluşturulmaz.
+
+0.1.4 tel sözleşmesi, native MSVC gereksinimi ve doğrulama sınırları: [video-stream.md](video-stream.md).

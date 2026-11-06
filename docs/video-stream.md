@@ -32,7 +32,7 @@ Tüm alanlar network byte order (big-endian), bütün mesajlar doğrulanmış ay
 
 ## Optimizasyon ve duruş
 
-Mac tek kredi kullanır: aynı anda yalnızca bir ham/kodlanmakta/onay bekleyen kare rezervasyonu vardır. Kredi doluyken yeni ham kare kodlanmadan atlanır. Bağımlı kodlanmış H.264 kareleri rastgele atılmaz; başlıklarda sıra deliği oluşmaz. Uygulama TCP'ye sınırsız kare teslim etmez. Kodlanmış gövde en fazla 2 MiB, geçici dönüştürme kopyaları da bu sınır içindedir. Bu, ScreenCaptureKit/VideoToolbox/OS/GPU tamponları dahil toplam bellek bütçesi değildir.
+Mac tek kredi kullanır: aynı anda yalnızca bir kodlanmakta/onay bekleyen kare rezervasyonu vardır. Kredi doluyken yalnızca en güncel ham CVPixelBuffer ayrı tek alanda tutulur; daha eski bekleyen ham kare üzerine yazılır. Decoder onayında yalnızca bu alan doluysa en fazla bir media işi planlanır. Böylece son statik değişiklik de kredi boşalınca kodlanabilir. Bağımlı kodlanmış H.264 kareleri rastgele atılmaz; başlıklarda sıra deliği oluşmaz. Uygulama TCP'ye sınırsız kare teslim etmez. Kodlanmış gövde en fazla 2 MiB, geçici dönüştürme kopyaları da bu sınır içindedir. Bu, ScreenCaptureKit/VideoToolbox/OS/GPU tamponları dahil toplam bellek bütçesi değildir.
 
 İlk decoder ısınması için kare onayı en fazla 2 saniye; sonraki karelerde 250 ms üst sınırı vardır. Tek DispatchSourceTimer yeniden zamanlanır; kare başına Task veya sürekli ağ polling'i yoktur. Bu mühendislik sınırları henüz Windows/Wi-Fi kabul ölçümüyle seçilmiş ürün değerleri değildir; önceki 100 ms önerisinin uygulanmış kabulü olarak sunulmaz.
 
@@ -40,14 +40,14 @@ Windows'ta bir ağ okuyucu ve bir MTA decoder thread'i vardır. İki elemanlı b
 
 Kilit/uyku/ekran değişikliği kapısında yeni capture girdisi durur ve bağlantı kapatılır. Ağ/decoder hatası aktif deneyin mevcut en fazla saniyelik monitor kontrolünde ortak temizlemeye gider. Normal sürede son decoder onayı beklenip bağlantı kapanır; kullanıcı/sistem durdurmasında beklenmez. Windows'ta 5 saniyelik başlangıç okuması, 35 saniyelik video oturumu, kullanıcı dinleyicisinde 15 dakika/16 bağlantı sınırı korunur. Native GPU/sürücü API'sinin işletim sistemi içinde takılmasına kesin zaman sınırı garantisi verilmez.
 
-Sürekli kullanım, otomatik bitrate, 60 FPS video, minimize/occlusion halinde aktarımı askıya alma, yeniden bağlantı, video oturumu sırasında eşleştirme unutmanın eşgüdümü, gerçek uyku ve tam enerji kabulü sonraki işlerdir. Yerel fixture testi çizim maliyetini de içerir; ürün CPU/pil kazancı sayılmaz.
+Sürekli kullanım, otomatik bitrate, 60 FPS video, minimize/occlusion halinde aktarımı askıya alma, yeniden bağlantı, ayrı geliştirici süreçleri arasında eşleştirme iptalinin eşgüdümü, gerçek uyku ve tam enerji kabulü sonraki işlerdir. Yerel fixture testi çizim maliyetini de içerir; ürün CPU/pil kazancı sayılmaz.
 
 ## Doğrulama kaydı
 
 Aşağıdaki sonuçlar tamamlandıkça yazılır; derleme gerçek Windows görüntüsü yerine geçmez.
 
 - .NET çerçeve testleri: parçalı okuma, temiz/yarım EOF, büyük uzunluk, sıra/zaman/reserved sınırları ve SPS/PPS/IDR reddi geçti.
-- Swift Release ve Windows .NET win-x64 çapraz derleme geçti. Native MSVC/Windows CI ve gerçek GPU cihazı kontrolü bekleniyor.
+- Swift Release ve Windows .NET win-x64 çapraz derleme geçti. İlk native CI eski v100 varsayılanında durdu; kurulu VS 2022/v143 veya VS 2026/v145 seçimi eklendi. Windows CI ff198d0 için protokol, MSVC native DLL, WPF publish ve DLL yükleme/geçersiz pencere testi geçti. Son sürümün CI sonucu aşağıya kaydedilir; gerçek GPU cihazı kontrolü hâlâ bekliyor.
 - İmzalı Mac ile sentetik görüntü → donanım H.264 → mTLS → .NET ayrıştırıcı 5 saniyelik koşuda 142 kodlanan/142 onaylanan kare verdi. Yanlış onay, onay vermeyen alıcı, kopma ve yanlış hazır cevabı beklendiği gibi başarısız oldu; beş koşunun tamamında sanal ekran kaldırıldı. Yanlış hazır cevabında sıfır kare kodlandı. Bu alıcı gerçek Windows decoder değildir.
 
 ## Teknik dayanaklar — 6 Kasım 2026
@@ -57,3 +57,11 @@ Aşağıdaki sonuçlar tamamlandıkça yazılır; derleme gerçek Windows görü
 - [D3D11 decoding](https://learn.microsoft.com/en-us/windows/win32/medfound/supporting-direct3d-11-video-decoding-in-media-foundation) ve [D3D manager mesajı](https://learn.microsoft.com/en-us/windows/win32/medfound/mft-message-set-d3d-manager): D3D11-aware MFT'ye device manager verilir; CPU fallback müzakeresi yapılmaz.
 - [ProcessOutput](https://learn.microsoft.com/en-us/windows/win32/api/mftransform/nf-mftransform-imftransform-processoutput): output sample ve event referansları hata/format değişimi dahil ComPtr ile bırakılır; çıktı döngüsü sınırlıdır.
 - [AVDecVideoAcceleration_H264](https://learn.microsoft.com/en-us/windows/win32/codecapi/avdecvideoacceleration-h264-property): bu property IMFTransform yolunda etkili değildir; donanım kanıtı olarak kullanılmadı. GPU manager + DXGI yüzeyi yolu istenir, gerçek cihaz ölçümü açık kalır.
+
+Mac tam doğrulaması: MACBRIDGE_MEDIA_TEST=1 ve MACBRIDGE_DISPLAY_TEST=1 ile 23 test/8 suite geçti; donanım 30/60 yerel kodlama, bozuk AVCC uzunluğunun reddi, negatif timestamp, 20 oluşturma/kaldırma döngüsü ve yansıtma sonrası yeniden başlatma dahil. İlk koşuda kapanış task’ı bitmeden isBusy’nin açılması görüldü; bayrak dış cleanup tamamlanmasına taşındı ve tam koşu yeniden geçti. Bu kare sayıları eş koşullu performans karşılaştırması değildir. [HIG Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons) resmi Markdown okundu; aktarım eylemleri native ve açık metinle sunuldu.
+
+Normal Mac arayüzünde bağlantı/aktarım sırasında eşleştirme düzenleme kapalıdır; önce aktarım durdurulmalıdır. Windows da dinleyici açıkken eşleştirmeyi değiştirmez. Ayrı CLI geliştirme süreçleri üretim çoklu oturum modeli değildir.
+
+Son yerel sentetik koşu: 5 saniye normal alıcıda 144 kodlanan/144 onay, 80 ms gecikmeli onay veren alıcıyla 4 saniyede 46/46. Yanlış onay, tıkanma, kopma ve yanlış hazır cevabı reddedildi; altı koşuda da sanal ekran kaldırıldı. Tek ham alan eklendikten sonra donanım/pause/AVCC testlerinin dördü tekrar geçti. Bu sayılar gerçek Windows video/enerji performansı değildir.
+
+[Apple TCP noDelay](https://developer.apple.com/documentation/network/nwprotocoltcp/options/nodelay) resmi Markdown/DocC okundu (macOS 10.14+). Küçük decoder onaylarında Nagle gecikmesini önlemek için her iki uçta TCP_NODELAY açıldı. [SwiftUI Button](https://developer.apple.com/documentation/swiftui/button) ve HIG Buttons okundu; mevcut macOS 14 alt sınırı korunuyor.
