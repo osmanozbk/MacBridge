@@ -61,7 +61,7 @@ internal static class ReceiverProbeServer
         listener.Start(1);
         try
         {
-            progress.Report(new($"TLS deneyi hazır · {address}:{port} · en fazla {ListenDuration.TotalMinutes:0} dakika",
+            progress.Report(new($"{(receive == null ? "TLS deneyi" : "Görüntü alıcısı")} hazır · {address}:{port} · en fazla {ListenDuration.TotalMinutes:0} dakika",
                 certificate.GetCertHashString(HashAlgorithmName.SHA256)));
             // One active connection, one pending socket, bounded total attempts.
             for (var attempt = 0; attempt < 16; attempt++)

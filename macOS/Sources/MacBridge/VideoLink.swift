@@ -18,6 +18,7 @@ final class VideoLink: @unchecked Sendable {
     private var failure: String?
     private var reservation: UInt64?
     private var nextReservation: UInt64 = 0
+    private var deadlineNanoseconds: UInt64 = 0
     private var pending: (sequence: UInt64, bytes: Int)?
     private var sequence: UInt64 = 0
     private var origin = CMTime.invalid
@@ -43,7 +44,10 @@ final class VideoLink: @unchecked Sendable {
         connection = NWConnection(host: NWEndpoint.Host(options.host), port: NWEndpoint.Port(rawValue: options.port)!,
                                   using: NWParameters(tls: tls, tcp: NWProtocolTCP.Options()))
         deadline.schedule(deadline: .distantFuture)
-        deadline.setEventHandler { [weak self] in self?.fail("Windows kareyi zamanında onaylamadı; aktarım durduruldu.") }
+        deadline.setEventHandler { [weak self] in
+            guard let self, lock.withLock({ !closed && pending != nil && DispatchTime.now().uptimeNanoseconds >= deadlineNanoseconds }) else { return }
+            fail("Windows kareyi zamanında onaylamadı; aktarım durduruldu.")
+        }
         deadline.resume()
     }
 
@@ -107,7 +111,9 @@ final class VideoLink: @unchecked Sendable {
                 let packet = try VideoPacket.encode(sample, sequence: sequence, origin: origin)
                 pending = (sequence, packet.count)
                 // First decode can warm up the driver. Subsequent frames are bounded.
-                deadline.schedule(deadline: .now() + (sequence == 0 ? .seconds(2) : .milliseconds(250)))
+                let due = DispatchTime.now() + (sequence == 0 ? DispatchTimeInterval.seconds(2) : .milliseconds(250))
+                deadlineNanoseconds = due.uptimeNanoseconds
+                deadline.schedule(deadline: due)
                 sequence += 1
                 return packet
             }
@@ -129,7 +135,7 @@ final class VideoLink: @unchecked Sendable {
             let accepted = lock.withLock {
                 guard let pending, pending.sequence == acknowledged else { return false }
                 sent += 1; sentBytes += pending.bytes
-                self.pending = nil; reservation = nil
+                self.pending = nil; reservation = nil; deadlineNanoseconds = 0
                 deadline.schedule(deadline: .distantFuture)
                 return true
             }
@@ -152,7 +158,7 @@ final class VideoLink: @unchecked Sendable {
         close()
     }
     func close() {
-        lock.withLock { closed = true; ready = false; reservation = nil; pending = nil; deadline.schedule(deadline: .distantFuture) }
+        lock.withLock { closed = true; ready = false; reservation = nil; pending = nil; deadlineNanoseconds = 0; deadline.schedule(deadline: .distantFuture) }
         connection?.cancel()
         queue.async { [weak self] in
             guard let self else { return }
