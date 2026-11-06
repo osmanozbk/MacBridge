@@ -42,3 +42,10 @@ Bu yerel karşılaştırmalar Windows Schannel veya iki fiziksel cihaz arasında
 - [Microsoft SslStream sorun giderme](https://learn.microsoft.com/en-us/dotnet/core/extensions/sslstream-troubleshooting): Windows Schannel ephemeral key sınırlaması.
 - [X509KeyStorageFlags](https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.x509certificates.x509keystorageflags?view=net-10.0): UserKeySet, PersistKeySet ve EphemeralKeySet ayrımı.
 - [X509CertificateLoader](https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.x509certificates.x509certificateloader.loadpkcs12?view=net-10.0): standart PFX yükleme; .NET 10 SDK ile derleme doğrulandı, preview API gerekmiyor.
+
+
+## İlk gerçek ağ denemesi ve bekleme düzeltmesi
+
+Mac uygulaması ilk gerçek hedef denemesinde Network is down döndürdü; TLS başarı sayılmadı. Aynı hedef portuna ayrı TCP kontrolü başarılıydı, Mac yerel rotası aktifti. Sistem Ayarları’nda MacBridge Local Network anahtarı açık görüldü; izin değiştirilmedi. Bu bulgular ağ/port erişimini gösterir, uygulama TLS başarısını kanıtlamaz.
+
+NWConnection.waiting geçici durumu artık anında başarısızlık olarak sonuçlanmaz; mevcut tek bağlantı 10 saniyelik üst sınır içinde bekler. Hazır olduğunda eski bekleme hatası temizlenir. Failed durumunda veya son sürede bağlantı kapatılır. Sürekli yeniden deneme eklenmedi. Kullanıcı Windows iki dakikalık dinlemenin dolduğunu bildirdi; yeniden başlatılmış dinleyicinin yeni parmak izi olmadan gerçek TLS testi tamamlanmış sayılmaz. Düzeltme Release olarak derlendi ve aynı kimlikle imzalandı.
