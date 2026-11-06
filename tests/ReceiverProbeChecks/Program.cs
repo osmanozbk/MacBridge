@@ -37,6 +37,7 @@ if (args.Contains("--serve"))
     catch (OperationCanceledException) { }
     return;
 }
+using var stalledClient = new TcpClient();
 try
 {
     using (var client = new TcpClient())
@@ -67,11 +68,38 @@ try
         catch (AuthenticationException) { rejected = true; }
         Require(rejected, "Wrong fingerprint must fail");
     }
-    Console.WriteLine("PASS: private IPv4 boundaries, encrypted fixed reply, wrong fingerprint rejected");
+    await stalledClient.ConnectAsync(IPAddress.Loopback, port, cancellation.Token);
+    await Task.Delay(350, cancellation.Token);
+    Require(!server.IsCompleted, "Server must remain available before cancellation");
 }
 finally
 {
     cancellation.Cancel();
-    try { await server; }
+    try { await server.WaitAsync(TimeSpan.FromSeconds(3)); }
     catch (OperationCanceledException) { }
 }
+
+var rebound = new TcpListener(IPAddress.Loopback, port);
+try { rebound.Start(1); }
+finally { rebound.Stop(); }
+using var restartCancellation = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+var restartedIdentity = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+var restarted = ReceiverProbeServer.RunAsync(IPAddress.Loopback,
+    new Progress<ProbeUpdate>(update =>
+    {
+        if (update.Fingerprint is { } value) restartedIdentity.TrySetResult(value);
+    }), restartCancellation.Token, port);
+try
+{
+    var readyAgain = await Task.WhenAny(restarted, restartedIdentity.Task);
+    if (readyAgain == restarted) await restarted;
+    var newPin = await restartedIdentity.Task.WaitAsync(TimeSpan.FromSeconds(5));
+    Require(newPin != Convert.ToHexString(pin), "Restart must create a fresh identity");
+}
+finally
+{
+    restartCancellation.Cancel();
+    try { await restarted.WaitAsync(TimeSpan.FromSeconds(3)); }
+    catch (OperationCanceledException) { }
+}
+Console.WriteLine("PASS: private IPv4 boundaries, TLS reply, wrong pin, cancellation, port release and restart");

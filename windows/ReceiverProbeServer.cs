@@ -11,10 +11,11 @@ namespace MacBridge.Receiver;
 
 internal sealed record ProbeUpdate(string Message, string? Fingerprint = null);
 
-/// Two-minute diagnostic listener. No client authorization or video transport.
+/// Bounded diagnostic listener. No client authorization or video transport.
 internal static class ReceiverProbeServer
 {
     internal const int Port = 54433;
+    internal static readonly TimeSpan ListenDuration = TimeSpan.FromMinutes(15);
     private static readonly byte[] Reply = "MBP1"u8.ToArray();
 
     internal static bool IsPrivateIPv4(IPAddress address)
@@ -34,15 +35,17 @@ internal static class ReceiverProbeServer
     {
         if (!IsPrivateIPv4(address) && !IPAddress.IsLoopback(address))
             throw new ArgumentException("Özel bir yerel IPv4 adresi seçin.");
+        cancellation.ThrowIfCancellationRequested();
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
-        deadline.CancelAfter(TimeSpan.FromMinutes(2));
+        deadline.CancelAfter(ListenDuration);
         var token = deadline.Token;
         using var certificate = CreateIdentity(address);
         var listener = new TcpListener(address, port);
+        token.ThrowIfCancellationRequested();
         listener.Start(1);
         try
         {
-            progress.Report(new($"TLS deneyi hazır · {address}:{port} · en fazla 2 dakika",
+            progress.Report(new($"TLS deneyi hazır · {address}:{port} · en fazla {ListenDuration.TotalMinutes:0} dakika",
                 certificate.GetCertHashString(HashAlgorithmName.SHA256)));
             // One active connection, one pending socket, bounded total attempts.
             for (var attempt = 0; attempt < 16; attempt++)
@@ -68,7 +71,9 @@ internal static class ReceiverProbeServer
                 catch (Exception error) when (error is AuthenticationException or IOException or OperationCanceledException)
                 {
                     token.ThrowIfCancellationRequested();
-                    progress.Report(new("Bağlantı reddedildi veya zaman aşımına uğradı."));
+                    progress.Report(new(error is OperationCanceledException
+                        ? "Bağlantı 5 saniyede doğrulanamadı; yeni bağlantı bekleniyor."
+                        : $"TLS bağlantısı başarısız: {error.GetBaseException().Message}"));
                 }
                 await Task.Delay(250, token).ConfigureAwait(false);
             }
