@@ -2,13 +2,14 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="MacBridge Alıcı" Width="960" Height="600"
-        MinWidth="480" MinHeight="320"
+        MinWidth="480" MinHeight="540"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}"
         Foreground="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}"
         PreviewKeyDown="OnPreviewKeyDown">
     <Grid Margin="24">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
@@ -18,7 +19,26 @@
             <TextBlock Text="Mac’in ikinci ekranı için Windows alıcısı"
                        Margin="0,6,0,0" TextWrapping="Wrap" />
         </StackPanel>
-        <Border Grid.Row="1" Background="Black" CornerRadius="6" Padding="24">
+        <GroupBox Grid.Row="1" Header="TLS bağlantı deneyi" Margin="0,0,0,16">
+            <StackPanel Margin="12">
+                <WrapPanel>
+                    <TextBlock Text="Yerel IPv4:" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <ComboBox x:Name="InterfaceBox" Width="160" Margin="0,0,8,8"
+                              AutomationProperties.Name="Dinlenecek yerel IPv4 adresi" />
+                    <Button x:Name="StartProbeButton" Content="TLS deneyi başlat" Padding="10,5"
+                            Margin="0,0,8,8" Click="OnStartProbe" />
+                    <Button x:Name="StopProbeButton" Content="Durdur" Padding="10,5"
+                            Margin="0,0,0,8" IsEnabled="False" Click="OnStopProbe" />
+                </WrapPanel>
+                <TextBlock Text="SHA-256 parmak izini Mac’te doğrulamak için kopyala:" TextWrapping="Wrap" />
+                <TextBox x:Name="FingerprintBox" IsReadOnly="True" TextWrapping="Wrap"
+                         Margin="0,6,0,6" FontFamily="Consolas" MinHeight="40"
+                         AutomationProperties.Name="Alıcı sertifikasının SHA-256 parmak izi" />
+                <Button Content="Parmak izini kopyala" HorizontalAlignment="Left"
+                        Padding="10,5" Click="OnCopyFingerprint" />
+            </StackPanel>
+        </GroupBox>
+        <Border Grid.Row="2" Background="Black" CornerRadius="6" Padding="24">
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                 <TextBlock Text="Henüz görüntü yok" FontSize="22" Foreground="White"
                            TextAlignment="Center" TextWrapping="Wrap" />
@@ -27,11 +47,11 @@
                            TextAlignment="Center" TextWrapping="Wrap" />
             </StackPanel>
         </Border>
-        <DockPanel Grid.Row="2" Margin="0,20,0,0" LastChildFill="True">
+        <DockPanel Grid.Row="3" Margin="0,20,0,0" LastChildFill="True">
             <Button x:Name="FullScreenButton" DockPanel.Dock="Right"
                     Content="Tam ekran (F11)" Padding="14,8" Margin="12,0,0,0"
                     Click="OnToggleFullScreen" AutomationProperties.Name="Tam ekranı aç veya kapat" />
-            <TextBlock Text="Alıcı başlatılmadı" VerticalAlignment="Center" TextWrapping="Wrap" />
+            <TextBlock x:Name="StatusText" Text="TLS deneyi başlatılmadı" VerticalAlignment="Center" TextWrapping="Wrap" />
         </DockPanel>
     </Grid>
 </Window>
