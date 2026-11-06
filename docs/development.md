@@ -4,7 +4,7 @@
 
 6 Kasım 2026 tarihinde yerel komut çıktıları: Xcode 27.2 (27B52), Swift 6.4.2, arm64 macOS 27.2 hedefi, .NET SDK 10.0.301. Bunlar bu makinede gözlenen değerlerdir; tümü için ayrıca stable/beta yayın kanalı doğrulanmadı. Proje herhangi bir beta özelliği gerektirecek şekilde tasarlanmadı.
 
-Mac uygulaması Swift tools 6.2 ve macOS 14+ derleme hedefi kullanır; Observation nedeniyle ilk iskeletin 13.0 alt sınırı yükseltildi. Full ürün desteği private sanal ekran deneyi sonrası kesinleşecek. Windows uygulaması ertelendi; şu an .NET kurulumu gerekmez. Windows sürümü, GPU modeli/sürücüsü ve monitör bilgisi alıcı aşamasında kaydedilecek.
+Mac uygulaması Swift tools 6.2 ve macOS 14+ derleme hedefi kullanır; Observation nedeniyle ilk iskeletin 13.0 alt sınırı yükseltildi. Full ürün desteği private sanal ekran deneyi sonrası kesinleşecek. Windows aşaması kullanıcı tarafından başlatıldı; windows klasöründeki WPF projesi .NET 10 SDK kullanır. Windows sürümü, GPU modeli/sürücüsü ve monitör bilgisi alıcı aşamasında kaydedilecek.
 
 ## Mac
 
@@ -20,9 +20,9 @@ Swift paketi Xcode'da macOS/Package.swift ile de açılabilir. Script, Release b
 
 Şimdiki Info.plist yalnızca başlangıç kimliğini ve menü uygulaması davranışını içerir. Bundle kimliği local.macbridge.sender olarak sabittir. Script’in seçtiği yerel Apple Development imzası bu makinede kullanıldı; aynı kimlikle yeniden derleme sonrasında izin korundu. Yakalama izni menüde kullanıcı tarafından başlatılır. İmza kimliği değişirse veya ad-hoc fallback kullanılırsa macOS yeniden izin isteyebilir. Birden çok kimlikte seçimi sabitlemek için MACBRIDGE_SIGNING_IDENTITY ortam değişkeniyle yerel kimlik adı veya SHA-1 verilebilir. Özel anahtar Keychain içinde kalır; dağıtım/notarization yapılmadı. SwiftPM iskeleti dağıtım paketi veya kalıcı izin yönetimi çözümü olarak sunulmaz. Gerektiğinde sade bir Xcode app target'a geçilir; proje üretim aracı bağımlılığı sırf bu amaçla eklenmez.
 
-## Windows — sonraki aşama
+## Windows — ilk alıcı iskeleti
 
-Şu anda Windows projesi yoktur. Mac'teki sanal ekran, yakalama ve donanım kodlama deneyleri tamamlandıktan sonra alıcı geliştirilecek. WPF, TLS ve donanım decoder entegrasyonunun gerçek çalıştırma testi Windows bilgisayarda yapılır. Bu Mac üzerinde Windows uygulamasını çalıştırabildiğimiz varsayılmaz.
+windows/MacBridge.Receiver.csproj oluşturuldu. .NET 10/WPF penceresi ve tam ekran geçişi kodlandı; bağlantı ve decoder henüz yoktur. Kurulum ve çalıştırma [Windows rehberinde](../windows/README.md). Mac üzerinde win-x64 Release çapraz build/publish geçti. WPF, TLS ve donanım decoder entegrasyonunun gerçek çalıştırma testi Windows bilgisayarda yapılır. Bu Mac üzerinde Windows uygulamasını çalıştırabildiğimiz varsayılmaz.
 
 İlk Mac deneyleri için Windows gerekmez: ikinci ekran oluşturma/kaldırma, pencere taşıma, yakalama, donanım encoder seçimi ve yerel kaynak tüketimi burada sınanabilir. Windows olmadan uçtan uca gecikme, alıcıdaki netlik ve toplam sistem davranışı doğrulanmış sayılmaz.
 

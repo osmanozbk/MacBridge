@@ -52,9 +52,10 @@ Geçiş koşulu: ağ eklenmeden Mac pipeline'ı kararlı ve maliyeti biliniyor. 
 
 ## 3 — Windows alıcısı ve güvenli bağlantının başlangıcı
 
-Bu aşama kullanıcı Windows geliştirmesini başlattığında açılır.
+Kullanıcı bu aşamayı 6 Kasım 2026 tarihinde başlattı. İlk uygulama iskeleti windows klasöründedir.
 
-- [ ] Sade WPF alıcı projesi oluşturulur; ilk derleme ve açılış Windows bilgisayarda doğrulanır.
+- [x] Sade .NET 10/WPF alıcı projesi, tam ekran kontrolleri ve Windows kurulum adımları; Mac win-x64 çapraz derleme/publish.
+- [ ] İlk derleme, açılış ve arayüz davranışı gerçek Windows bilgisayarda doğrulanır.
 
 - [ ] TLS iki platformda kurulur; peer doğrulaması ve yetkilendirme tanımlanır.
 - [ ] Manuel ilk kimlik onayı, kayıtlı cihaza yeniden bağlantı ve güven kaydını silme çalışır.

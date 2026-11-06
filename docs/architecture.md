@@ -17,7 +17,7 @@ Mac'te ikinci masaüstü alanı oluşturulur. Kullanıcı pencereyi bu alana ta�
 | Görüntü yakalama | ScreenCaptureKit | Yalnızca oturumun sanal ekran kimliği; izinli gerçek akış doğrulandı |
 | Sıkıştırma | VideoToolbox, donanım H.264 | Hardware-required oturum oluşturma ve sentetik 30/60 profil testleri geçti |
 | Yerel taşıma | Network.framework, TLS/TCP | İlk tercih; gecikme ölçümüyle değerlendirilecek |
-| Windows arayüzü | C# + WPF, .NET | Sonraki aşama için tercih; proje henüz oluşturulmadı |
+| Windows arayüzü | C# + WPF, .NET | windows klasöründe .NET 10/WPF pencere iskeleti; Mac çapraz derleme geçti, Windows açılışı bekliyor |
 | Windows bağlantısı | .NET SslStream | Eşleştirilmiş kimlik doğrulaması gerekli |
 | Windows çözme/gösterim | Media Foundation + Direct3D/DXGI | Native interop deneyi gerekli; WPF tek başına decoder değildir |
 | Anahtar saklama | Keychain / Windows korumalı depolama | Henüz uygulanmadı |

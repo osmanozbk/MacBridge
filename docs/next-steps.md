@@ -40,9 +40,10 @@ Kabul: gerçek sistem olayında kaynaklar bırakılır, kendiliğinden yakalama 
 - [ ] Sistem Ayarları üzerinden elle, aktif yakalama sırasında değişiklikler.
 - [x] Tekrarlı oluşturma/kaldırma, yinelenen çağrılar ve ekran yapılandırma hatasından sonra aynı oturumda tekrar başlatma.
 
-## 5. Windows alıcısı — kullanıcı başlattığında
+## 5. Windows alıcısı — kullanıcı başlattı, ilk iskelet hazır
 
-- [ ] Sade Windows uygulaması ve gerçek Windows açılış testi.
+- [x] Sade WPF alıcı projesi, F11/Esc kontrolleri, Windows kurulum rehberi ve Mac üzerinde win-x64 çapraz derleme.
+- [ ] Gerçek Windows bilgisayarda açılış, tam ekran ve DPI testi.
 - [ ] Güvenli eşleştirme ve şifreli bağlantı.
 - [ ] Donanım çözme ve monitörde görüntüleme.
 - [ ] İki cihazla netlik, gecikme, kopma ve tüketim testleri.
@@ -59,3 +60,5 @@ Kabul: gerçek sistem olayında kaynaklar bırakılır, kendiliğinden yakalama 
 3. adımın ilk bulgusu ve kısa karşılaştırması: [optimization-validation.md](optimization-validation.md). Test kaynağı kazancı üretim aktarım kazancı sayılmaz.
 
 4. adımın yöntem ve sınırları: [usage-validation.md](usage-validation.md).
+
+Windows aşaması 6 Kasım 2026 tarihinde kullanıcı tarafından başlatıldı. [Kurulum ve doğrulama](../windows/README.md).
