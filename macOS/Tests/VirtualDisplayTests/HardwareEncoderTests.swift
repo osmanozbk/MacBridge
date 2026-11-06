@@ -71,6 +71,26 @@ struct HardwareEncoderTests {
         #expect(encoder.counters.snapshot().submittedFrames == 0)
     }
 
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["MACBRIDGE_MEDIA_TEST"] == "1"))
+    func annexBPacketAndMalformedLength() throws {
+        let box = EncodedSampleBox()
+        let encoder = try HardwareEncoder(frameRate: 30, onSample: { box.save($0) })
+        let pixels = try makePixels()
+        #expect(encoder.encode(pixels, at: .zero))
+        encoder.shutdown()
+        let sample = try #require(box.load())
+        let packet = try VideoPacket.encode(sample, sequence: 0, origin: .zero)
+        #expect(packet.prefix(4) == Data("MBF1".utf8))
+        #expect(packet[24] == 1)
+        #expect(packet.count > 32 && packet.count <= VideoPacket.maximumPayload + 32)
+        #expect(packet[32..<36] == Data([0, 0, 0, 1]))
+        #expect(throws: (any Error).self) { try VideoPacket.encode(sample, sequence: 0, origin: CMTime(value: 1, timescale: 1)) }
+        let block = try #require(sample.dataBuffer)
+        let corrupt: [UInt8] = [255, 255, 255, 255]
+        #expect(corrupt.withUnsafeBytes { CMBlockBufferReplaceDataBytes(with: $0.baseAddress!, blockBuffer: block, offsetIntoDestination: 0, dataLength: 4) } == noErr)
+        #expect(throws: (any Error).self) { try VideoPacket.encode(sample, sequence: 0, origin: .zero) }
+    }
+
     private func makePixels(width: Int = 1920, height: Int = 1080) throws -> CVPixelBuffer {
         var pixels: CVPixelBuffer?
         let attributes = [kCVPixelBufferIOSurfacePropertiesKey: [:]] as CFDictionary
@@ -86,4 +106,11 @@ struct HardwareEncoderTests {
         }
         return result
     }
+}
+
+private final class EncodedSampleBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value: CMSampleBuffer?
+    func save(_ sample: CMSampleBuffer) { lock.withLock { value = sample } }
+    func load() -> CMSampleBuffer? { lock.withLock { value } }
 }
