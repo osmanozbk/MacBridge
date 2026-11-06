@@ -61,42 +61,64 @@ struct ProbeFailure: LocalizedError {
 /// No pixels, capture session, stored trust, retries or background discovery.
 private final class ReceiverProbe: @unchecked Sendable {
     private let queue = DispatchQueue(label: "local.macbridge.tls-probe")
-    private let connection: NWConnection
+    private var connection: NWConnection?
     private var completion: CheckedContinuation<Void, any Error>?
     private var received = Data()
     private var waitingError: NWError?
+    private var verificationFailure: ProbeFailure?
+    private var identityVerified = false
     private static let reply = Data("MBP1".utf8)
 
     init(options: ReceiverProbeOptions) {
         let tls = NWProtocolTLS.Options()
+        sec_protocol_options_set_tls_resumption_enabled(tls.securityProtocolOptions, false)
         sec_protocol_options_set_min_tls_protocol_version(tls.securityProtocolOptions, .TLSv12)
         sec_protocol_options_set_tls_server_name(tls.securityProtocolOptions, "macbridge.receiver.local")
         let expected = options.fingerprint
         let expectedHost = options.host
-        sec_protocol_options_set_verify_block(tls.securityProtocolOptions, { _, trust, done in
+        sec_protocol_options_set_verify_block(tls.securityProtocolOptions, { [weak self] _, trust, done in
+            guard let self else { done(false); return }
+            func reject(_ message: String) {
+                identityVerified = false
+                verificationFailure = ProbeFailure(message)
+                done(false)
+            }
             let reference = sec_trust_copy_ref(trust).takeRetainedValue()
             guard SecTrustSetNetworkFetchAllowed(reference, false) == errSecSuccess,
                   let certificates = SecTrustCopyCertificateChain(reference) as? [SecCertificate],
-                  let leaf = certificates.first,
-                  Data(SHA256.hash(data: SecCertificateCopyData(leaf) as Data)) == expected,
-                  SecTrustSetPolicies(reference, SecPolicyCreateSSL(true, expectedHost as CFString)) == errSecSuccess,
+                  let leaf = certificates.first else {
+                reject("Alıcının sertifikası okunamadı.")
+                return
+            }
+            guard Data(SHA256.hash(data: SecCertificateCopyData(leaf) as Data)) == expected else {
+                reject("Alıcının sertifika parmak izi verilen parmak iziyle eşleşmedi.")
+                return
+            }
+            guard SecTrustSetPolicies(reference, SecPolicyCreateSSL(true, expectedHost as CFString)) == errSecSuccess,
                   SecTrustSetAnchorCertificates(reference, [leaf] as CFArray) == errSecSuccess,
                   SecTrustSetAnchorCertificatesOnly(reference, true) == errSecSuccess else {
-                done(false)
+                reject("Sertifika doğrulama politikası kurulamadı.")
                 return
             }
             var error: CFError?
-            done(SecTrustEvaluateWithError(reference, &error))
+            let trusted = SecTrustEvaluateWithError(reference, &error)
+            if !trusted {
+                let detail = error.map { ($0 as Error).localizedDescription } ?? "Bilinmeyen trust hatası."
+                verificationFailure = ProbeFailure("Sertifika kimliği eşleşti, ancak macOS doğrulaması reddetti: \(detail)")
+            }
+            identityVerified = trusted
+            done(trusted)
         }, queue)
         connection = NWConnection(host: NWEndpoint.Host(options.host), port: NWEndpoint.Port(rawValue: options.port)!,
                                   using: NWParameters(tls: tls, tcp: NWProtocolTCP.Options()))
     }
 
     func run() async throws {
+        defer { withExtendedLifetime(self) {} }
         try await withCheckedThrowingContinuation { continuation in
             queue.async { [self] in
                 completion = continuation
-                connection.stateUpdateHandler = { [weak self] state in
+                connection?.stateUpdateHandler = { [weak self] state in
                     guard let self else { return }
                     switch state {
                     case .ready:
@@ -108,7 +130,7 @@ private final class ReceiverProbe: @unchecked Sendable {
                     default: break
                     }
                 }
-                connection.start(queue: queue)
+                connection?.start(queue: queue)
                 queue.asyncAfter(deadline: .now() + 10) { [weak self] in
                     guard let self else { return }
                     if let waitingError { finish(.failure(waitingError)) }
@@ -121,7 +143,7 @@ private final class ReceiverProbe: @unchecked Sendable {
     private func receiveReply() {
         guard completion != nil else { return }
         let remaining = Self.reply.count - received.count
-        connection.receive(minimumIncompleteLength: 1, maximumLength: remaining) { [weak self] data, _, ended, error in
+        connection?.receive(minimumIncompleteLength: 1, maximumLength: remaining) { [weak self] data, _, ended, error in
             guard let self, completion != nil else { return }
             if let data { received.append(data) }
             if let error { finish(.failure(error)) }
@@ -135,9 +157,15 @@ private final class ReceiverProbe: @unchecked Sendable {
     private func finish(_ result: Result<Void, any Error>) {
         guard let completion else { return }
         self.completion = nil
-        connection.stateUpdateHandler = nil
-        connection.cancel()
-        completion.resume(with: result)
+        connection?.stateUpdateHandler = nil
+        connection?.cancel()
+        if let verificationFailure {
+            completion.resume(throwing: verificationFailure)
+        } else if case .success = result, !identityVerified {
+            completion.resume(throwing: ProbeFailure("Alıcı kimliği doğrulanmadan başarı kabul edilmedi."))
+        } else {
+            completion.resume(with: result)
+        }
     }
 }
 
