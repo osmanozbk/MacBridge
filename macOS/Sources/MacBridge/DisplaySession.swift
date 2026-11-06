@@ -206,7 +206,6 @@ final class DisplaySession {
         operation = nil
         pending?.cancel()
         let cleanup = Task { [self] in
-            defer { isBusy = false }
             await pending?.value
             await experiment.stop()
             let previousID = displayID
@@ -226,6 +225,7 @@ final class DisplaySession {
         stopOperation = cleanup
         await cleanup.value
         stopOperation = nil
+        isBusy = false
     }
 
     private func extendDisplay() async throws -> Bool {
