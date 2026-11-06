@@ -1,3 +1,5 @@
+import CoreMedia
+import CoreVideo
 import Foundation
 import ScreenCaptureKit
 
@@ -8,16 +10,38 @@ final class CaptureOutput: NSObject, SCStreamOutput, SCStreamDelegate, @unchecke
     private let lock = NSLock()
     private var failure: String?
     private var acceptingSamples = true
+    private var latestPixels: CVPixelBuffer?
+    private var latestTime = CMTime.invalid
+    private var pendingResumeScheduled = false
 
     init(encoder: HardwareEncoder) { self.encoder = encoder }
 
     var failureMessage: String? { lock.withLock { failure } }
 
-    func suspend() { lock.withLock { acceptingSamples = false } }
+    func suspend() { lock.withLock { acceptingSamples = false; latestPixels = nil } }
+
+    func resumePending(on queue: DispatchQueue) {
+        // Schedule only when backpressure left a raw image. One callback per credit;
+        // the media queue checks the pause gate again before using this single slot.
+        guard lock.withLock({
+            guard acceptingSamples, latestPixels != nil, !pendingResumeScheduled else { return false }
+            pendingResumeScheduled = true
+            return true
+        }) else { return }
+        queue.async { [weak self] in
+            guard let self else { return }
+            lock.withLock {
+                pendingResumeScheduled = false
+                guard acceptingSamples, let pixels = latestPixels else { return }
+                if encoder.encode(pixels, at: latestTime) { latestPixels = nil }
+            }
+        }
+    }
 
     func stream(_ stream: SCStream, didStopWithError error: any Error) {
         lock.withLock {
             acceptingSamples = false
+            latestPixels = nil
             failure = "Ekran yakalama durdu: \(error.localizedDescription)"
         }
     }
@@ -43,6 +67,7 @@ final class CaptureOutput: NSObject, SCStreamOutput, SCStreamDelegate, @unchecke
                 encoder.counters.recordIgnored()
                 if status == .blank || status == .suspended || status == .stopped {
                     acceptingSamples = false
+                    latestPixels = nil
                     failure = "Ekran içeriği kullanılamıyor; deney durduruldu."
                 }
                 return
@@ -51,7 +76,12 @@ final class CaptureOutput: NSObject, SCStreamOutput, SCStreamDelegate, @unchecke
                 encoder.counters.recordInvalid()
                 return
             }
-            encoder.encode(pixels, at: sample.presentationTimeStamp)
+            if encoder.encode(pixels, at: sample.presentationTimeStamp) { latestPixels = nil }
+            else if encoder.isBackpressured {
+                // Keep only the newest raw state so a final static change is not lost.
+                latestPixels = pixels
+                latestTime = sample.presentationTimeStamp
+            }
         }
     }
 }

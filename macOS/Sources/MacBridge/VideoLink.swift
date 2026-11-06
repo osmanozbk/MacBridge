@@ -16,6 +16,7 @@ final class VideoLink: @unchecked Sendable {
     private var ready = false
     private var closed = false
     private var failure: String?
+    private var creditHandler: (@Sendable () -> Void)?
     private var reservation: UInt64?
     private var nextReservation: UInt64 = 0
     private var deadlineNanoseconds: UInt64 = 0
@@ -24,6 +25,8 @@ final class VideoLink: @unchecked Sendable {
     private var origin = CMTime.invalid
     private var sent = 0
     private var sentBytes = 0
+    var hasReservedFrame: Bool { lock.withLock { reservation != nil && !closed } }
+    func setCreditHandler(_ handler: @escaping @Sendable () -> Void) { lock.withLock { creditHandler = handler } }
     var failureMessage: String? { lock.withLock { failure } }
     var statistics: (frames: Int, bytes: Int) { lock.withLock { (sent, sentBytes) } }
 
@@ -42,13 +45,19 @@ final class VideoLink: @unchecked Sendable {
             done(error == nil)
         }, queue)
         connection = NWConnection(host: NWEndpoint.Host(options.host), port: NWEndpoint.Port(rawValue: options.port)!,
-                                  using: NWParameters(tls: tls, tcp: NWProtocolTCP.Options()))
+                                  using: NWParameters(tls: tls, tcp: Self.tcpOptions()))
         deadline.schedule(deadline: .distantFuture)
         deadline.setEventHandler { [weak self] in
             guard let self, lock.withLock({ !closed && pending != nil && DispatchTime.now().uptimeNanoseconds >= deadlineNanoseconds }) else { return }
             fail("Windows kareyi zamanında onaylamadı; aktarım durduruldu.")
         }
         deadline.resume()
+    }
+
+    private static func tcpOptions() -> NWProtocolTCP.Options {
+        let tcp = NWProtocolTCP.Options()
+        tcp.noDelay = true
+        return tcp
     }
 
     func connect() async throws {
@@ -141,7 +150,11 @@ final class VideoLink: @unchecked Sendable {
             }
             guard accepted else { fail("Video kare onay sırası geçersiz."); return }
             if let drained { self.drained = nil; close(); drained.resume() }
-            else { receiveAcknowledgement() }
+            else {
+                receiveAcknowledgement()
+                let handler = lock.withLock { creditHandler }
+                handler?()
+            }
         }
     }
 
@@ -158,7 +171,7 @@ final class VideoLink: @unchecked Sendable {
         close()
     }
     func close() {
-        lock.withLock { closed = true; ready = false; reservation = nil; pending = nil; deadlineNanoseconds = 0; deadline.schedule(deadline: .distantFuture) }
+        lock.withLock { closed = true; ready = false; creditHandler = nil; reservation = nil; pending = nil; deadlineNanoseconds = 0; deadline.schedule(deadline: .distantFuture) }
         connection?.cancel()
         queue.async { [weak self] in
             guard let self else { return }
