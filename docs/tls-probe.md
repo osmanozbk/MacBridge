@@ -85,3 +85,12 @@ Kaynaklar 6 Kasım 2026'da kontrol edildi: [Window.Closing](https://learn.micros
 Yerel .NET kontrolüne iptal, portun bırakılması ve aynı portta yeni sertifikayla yeniden başlatma eklendi. Bunlar UI/Schannel testleri değildir; gerçek Windows kapanışı ve adres yenileme kullanıcı cihazında doğrulanmalıdır. Yeni laptop IP'si verilene kadar gerçek hedefe bağlantı denenmedi.
 
 Son 0.1.2 doğrulaması: win-x64 Release publish başarılı, uyarı/hata yok. .NET yerel kontrolü IP sınırları, şifreli cevap, yanlış pin, açık TCP istemcisiyle iptal, portu bırakma ve yeni kimlikle yeniden başlatma için PASS verdi. Mac imzalı uygulama yerel doğru/yanlış/yeniden doğru pin kontrolünde üç PASS verdi. ZIP bütünlüğü doğrulandı. 15 dakika boyunca gerçek süre bekleme ve yeni Windows UI kapanış/yenileme kontrolleri yapılmadı; Windows cihazında denenmelidir.
+
+
+## Gerçek Mac → Windows laptop TLS sonucu — 6 Kasım 2026
+
+Kullanıcı Windows laptopun Wi-Fi ile bağlı olduğunu, yeni yerel IPv4 adresini ve çalışan dinleyicinin SHA-256 parmak izini bu sohbet üzerinden bildirdi. Mac'in imzalı uygulaması yeni hedef 192.168.1.15:54433'e --probe-receiver ile bağlandı ve rapor {"passed":true,"type":"receiver-probe"} verdi. stderr boştu. Eski masaüstü hedefine ait başarısız denemeler bu sonuçla geriye dönük başarılı sayılmaz.
+
+Bu başarı Mac'in kullanıcı tarafından bildirilen tam alıcı sertifika pinini ve Apple SSL trust politikasını kabul ettiğini, TLS üzerinden beklenen dört bayt MBP1 cevabını aldığını gösterir. Windows laptopun gerçek TLS sunucu yolu da bu koşuda çalıştı. Şifrelenmemiş fallback yapılmadı. Pin loga/belgeye kopyalanmadı, sistem trust deposu değiştirilmedi.
+
+Ekran veya ses gönderilmedi; Mac sanal ekranı oluşturulmadı. Windows bu tanılamada Mac istemci kimliğini doğrulamaz: karşılıklı kimlik doğrulama, kalıcı eşleştirme, video framing/decoder ve uçtan uca gecikme/enerji kabulü açık kalır. Kullanıcının bildirmediği Windows sürümü/GPU/ölçek varsayılmadı. Tam TLS sürümü raporda kaydedilmedi; istemci/sunucu yapılandırması en az TLS 1.2 ister.

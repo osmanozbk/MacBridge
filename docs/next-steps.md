@@ -46,7 +46,8 @@ Kabul: gerçek sistem olayında kaynaklar bırakılır, kendiliğinden yakalama 
 - [x] Gerçek Windows açılışı ve F11/Esc tam ekran kontrolü kullanıcı tarafından doğrulandı.
 - [ ] DPI/yüksek kontrast ve farklı pencere durumları.
 - [x] Süreli, sertifika parmak izi doğrulamalı TLS tanılaması ve yerel doğru/yanlış pin kontrolleri.
-- [ ] İki gerçek cihazda TLS doğrulaması; karşılıklı kimlik doğrulama ve kalıcı eşleştirme.
+- [x] Mac → Wi-Fi bağlı Windows laptop arasında pin doğrulamalı gerçek TLS tanılaması geçti.
+- [ ] Karşılıklı kimlik doğrulama ve kalıcı eşleştirme.
 - [ ] Donanım çözme ve monitörde görüntüleme.
 - [ ] İki cihazla netlik, gecikme, kopma ve tüketim testleri.
 
