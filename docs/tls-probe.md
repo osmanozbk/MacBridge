@@ -49,3 +49,26 @@ Bu yerel karşılaştırmalar Windows Schannel veya iki fiziksel cihaz arasında
 Mac uygulaması ilk gerçek hedef denemesinde Network is down döndürdü; TLS başarı sayılmadı. Aynı hedef portuna ayrı TCP kontrolü başarılıydı, Mac yerel rotası aktifti. Sistem Ayarları’nda MacBridge Local Network anahtarı açık görüldü; izin değiştirilmedi. Bu bulgular ağ/port erişimini gösterir, uygulama TLS başarısını kanıtlamaz.
 
 NWConnection.waiting geçici durumu artık anında başarısızlık olarak sonuçlanmaz; mevcut tek bağlantı 10 saniyelik üst sınır içinde bekler. Hazır olduğunda eski bekleme hatası temizlenir. Failed durumunda veya son sürede bağlantı kapatılır. Sürekli yeniden deneme eklenmedi. Kullanıcı Windows iki dakikalık dinlemenin dolduğunu bildirdi; yeniden başlatılmış dinleyicinin yeni parmak izi olmadan gerçek TLS testi tamamlanmış sayılmaz. Düzeltme Release olarak derlendi ve aynı kimlikle imzalandı.
+
+
+## Mac tarafı yerel tanılama tamamlaması
+
+Kullanıcı Windows çalışmalarına ara verip Mac tarafının hazırlanmasını istedi. Bu bölümde gerçek Windows cihazına yeni bağlantı yapılmadı; Windows kaynaklarına/süresine dokunulmadı.
+
+- Doğrulama hatası yalnızca NWConnection.failed yolunda değil, receive/timeout dahil ortak sonuçlandırma yolunda korunur. Böylece generic SSL hatası özel pin/trust hatasının üstünü örtmez.
+- Parmak izi uyuşmazlığı ile pin eşleştiği halde Apple SSL trust politikasının reddi ayrı mesajlardır. Sertifika/özel anahtarın içeriği loga yazılmaz.
+- Başarı için yalnızca dört bayt cevap yeterli değildir; aynı bağlantıda pin ve SecTrust değerlendirmesinin gerçekten başarılı olması şarttır.
+- Tek seferlik tanılamada TLS session resumption kapatıldı; her denemede yeni sertifika doğrulaması istenir. Bunun önceki gerçek cihaz hatasının kesin nedeni olduğu iddia edilmez. [Resmi API](https://developer.apple.com/documentation/security/sec_protocol_options_set_tls_resumption_enabled(_:_:)) 6 Kasım 2026'da okunmuştur; macOS 10.14+, mevcut 14 hedefinde derlenir.
+- Asenkron deneme nesnesinin yaşamı sonuç dönene kadar açıkça korunur; callback ve süre sınırı aynı serial kuyruktadır.
+
+Tekrarlanabilir Mac kontrolü:
+
+```sh
+sh scripts/build-macos.sh
+python3 scripts/check-tls-probe.py
+swift test --package-path macOS --configuration release --filter ReceiverProbeOptionsTests
+```
+
+Geliştirme kontrolü Python 3 ve .NET 10 SDK kullanır; bunlar Mac uygulamasının runtime bağımlılığı değildir. .NET test sunucusu yalnızca 127.0.0.1:54434 üzerinde açılır. Script kendi açtığı sunucu sürecini sonuçta kapatır; başka uygulamaları veya gerçek Windows hedefini etkilemez. Ham raporlar ignored build/tls-probe-check-* altındadır.
+
+Son koşu: doğru pin PASS, yanlış pin PASS (beklenen açık uyuşmazlık hatası), ardından yeniden doğru pin PASS. Seçenek ayrıştırma testi geçti. Release derleme ve codesign --verify --strict geçti. Kontrol sonunda 54434 portunda dinleyici kalmadı. Gerçek Mac–Windows TLS bağlantısı hâlâ doğrulanmadı; kullanıcıdan haber bekleniyor.
