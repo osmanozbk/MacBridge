@@ -10,6 +10,7 @@ final class CaptureExperiment {
     private(set) var isTransitioning = false
     private(set) var frameRate = 30
     private(set) var elapsedSeconds = 0
+    private(set) var durationSeconds = 30
     private(set) var statistics = EncodingStatistics()
     private(set) var errorMessage: String?
     @ObservationIgnored private var stream: SCStream?
@@ -17,9 +18,9 @@ final class CaptureExperiment {
     @ObservationIgnored private var monitor: Task<Void, Never>?
     @ObservationIgnored private var stopOperation: Task<Void, Never>?
     // Required by SCStream's callback API. No new dispatch job or Task per frame.
-    @ObservationIgnored private let mediaQueue = DispatchQueue(label: "local.macbridge.media", qos: .userInitiated)
+    @ObservationIgnored private let mediaQueue = DispatchQueue(label: "local.macbridge.media", qos: .userInitiated, autoreleaseFrequency: .workItem)
 
-    func start(displayID: CGDirectDisplayID, frameRate: Int) async {
+    func start(displayID: CGDirectDisplayID, frameRate: Int, durationSeconds: Int = 30) async {
         guard !isRunning, !isTransitioning else { return }
         isTransitioning = true
         errorMessage = nil
@@ -29,6 +30,8 @@ final class CaptureExperiment {
         self.frameRate = frameRate
         defer { isTransitioning = false }
         do {
+            guard (1...1800).contains(durationSeconds) else { throw MediaPipelineError.invalidDuration }
+            self.durationSeconds = durationSeconds
             guard frameRate == 30 || frameRate == 60 else { throw MediaPipelineError.invalidFrameRate }
             guard displayID != 0, displayID != CGMainDisplayID(),
                   CGDisplayIsInMirrorSet(displayID) == 0 else { throw MediaPipelineError.invalidDisplay }
@@ -65,7 +68,7 @@ final class CaptureExperiment {
             try Task.checkCancellation()
             isRunning = true
             monitor = Task { [weak self] in
-                for second in 1...30 {
+                for second in 1...durationSeconds {
                     do { try await Task.sleep(for: .seconds(1)) }
                     catch { return }
                     guard let self, self.isRunning else { return }
@@ -92,6 +95,8 @@ final class CaptureExperiment {
         }
     }
 
+    func suspendImmediately() { output?.suspend() }
+
     func stop() async {
         if let stopOperation { await stopOperation.value; return }
         isTransitioning = true
@@ -99,6 +104,7 @@ final class CaptureExperiment {
         monitor = nil
         let pendingStream = stream
         let pendingOutput = output
+        pendingOutput?.suspend()
         stream = nil
         output = nil
         isRunning = false

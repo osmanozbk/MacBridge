@@ -1,0 +1,47 @@
+import Foundation
+
+struct CaptureValidationOptions: Sendable {
+    let frameRate: Int
+    let durationSeconds: Int
+    let interruptAfterSeconds: Int?
+    let changeDisplayMode: Bool
+
+    init(arguments: [String]) throws {
+        let prefixes = ["--fps=", "--duration=", "--interrupt-after="]
+        if let unknown = arguments.first(where: {
+            $0.hasPrefix("--") && $0 != "--validate-capture" && $0 != "--change-display-mode" && !prefixes.contains(where: $0.hasPrefix)
+        }) {
+            throw MediaPipelineError.invalidValidationOptions("Bilinmeyen doğrulama seçeneği: \(unknown)")
+        }
+        changeDisplayMode = arguments.contains("--change-display-mode")
+        frameRate = try Self.integer("--fps=", in: arguments, default: 30)
+        durationSeconds = try Self.integer("--duration=", in: arguments, default: 30)
+        interruptAfterSeconds = try Self.optionalInteger("--interrupt-after=", in: arguments)
+        guard frameRate == 30 || frameRate == 60 else { throw MediaPipelineError.invalidFrameRate }
+        guard (1...1800).contains(durationSeconds) else { throw MediaPipelineError.invalidDuration }
+        guard !changeDisplayMode || interruptAfterSeconds != nil else {
+            throw MediaPipelineError.invalidValidationOptions("Ekran değişikliği testi bir kesinti zamanı gerektirir.")
+        }
+        if let interruptAfterSeconds {
+            guard interruptAfterSeconds > 0, interruptAfterSeconds < durationSeconds else {
+                throw MediaPipelineError.invalidValidationOptions("Kesinti zamanı deney süresinin içinde olmalı.")
+            }
+        }
+    }
+
+    private static func integer(_ prefix: String, in arguments: [String], default fallback: Int) throws -> Int {
+        try optionalInteger(prefix, in: arguments) ?? fallback
+    }
+
+    private static func optionalInteger(_ prefix: String, in arguments: [String]) throws -> Int? {
+        let matches = arguments.filter { $0.hasPrefix(prefix) }
+        guard matches.count <= 1 else {
+            throw MediaPipelineError.invalidValidationOptions("Aynı doğrulama seçeneği birden çok kez verilemez.")
+        }
+        guard let value = matches.first else { return nil }
+        guard let number = Int(value.dropFirst(prefix.count)) else {
+            throw MediaPipelineError.invalidValidationOptions("Doğrulama seçeneği bir tam sayı olmalı.")
+        }
+        return number
+    }
+}
