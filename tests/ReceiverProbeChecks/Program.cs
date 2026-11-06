@@ -11,21 +11,51 @@ static void Require(bool condition, string message)
     if (!condition) throw new InvalidOperationException(message);
 }
 
+if (args.Contains("--video-protocol")) { await VideoProtocolChecks.RunAsync(); return; }
+
 foreach (var address in new[] { "10.0.0.1", "172.16.0.1", "172.31.255.254", "192.168.1.33" })
     Require(ReceiverProbeServer.IsPrivateIPv4(IPAddress.Parse(address)), address);
 foreach (var address in new[] { "0.0.0.0", "127.0.0.1", "172.15.0.1", "172.32.0.1", "8.8.8.8", "::1" })
     Require(!ReceiverProbeServer.IsPrivateIPv4(IPAddress.Parse(address)), address);
 
-if (args.FirstOrDefault(a => a.StartsWith("--serve-paired=")) is { } pairedArgument)
+if (args.FirstOrDefault(a => a.StartsWith("--serve-paired=") || a.StartsWith("--serve-video=")) is { } pairedArgument)
 {
     using var pairedIdentity = DeviceIdentity.CreateServer();
     using var pairedCancellation = new CancellationTokenSource(TimeSpan.FromSeconds(90));
-    var approved = CertificatePin.Normalize(pairedArgument["--serve-paired=".Length..]);
+    var video = pairedArgument.StartsWith("--serve-video=");
+    var approved = CertificatePin.Normalize(pairedArgument[(pairedArgument.IndexOf('=') + 1)..]);
     var pairedProgress = new Progress<ProbeUpdate>(update =>
     {
         if (update.Fingerprint != null) Console.WriteLine(JsonSerializer.Serialize(new { fingerprint = update.Fingerprint, port = 54434 }));
     });
-    try { await ReceiverProbeServer.RunPairedAsync(IPAddress.Loopback, pairedIdentity, approved, pairedProgress, pairedCancellation.Token, 54434); }
+    var videoFrames = 0;
+    async Task ReceiveVideo(SslStream tls, CancellationToken token)
+    {
+        var hello = new byte[16];
+        await tls.ReadExactlyAsync(hello, token);
+        VideoProtocol.ValidateHello(hello);
+        await tls.WriteAsync(args.Contains("--wrong-ready") ? "MBP2"u8.ToArray() : "MBV1"u8.ToArray(), token);
+        var reader = new VideoProtocol.Reader();
+        while (await reader.ReadAsync(tls, token) is { } frame)
+        {
+            if (frame.Payload.Length == 0) throw new InvalidOperationException("Empty access unit");
+            videoFrames++;
+            if (args.Contains("--disconnect")) break;
+            if (args.Contains("--stall")) continue;
+            var ack = new byte[12]; "MBA1"u8.CopyTo(ack);
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt64BigEndian(ack.AsSpan(4),
+                args.Contains("--wrong-ack") ? (ulong)videoFrames : (ulong)(videoFrames - 1));
+            await tls.WriteAsync(ack, token);
+        }
+        Console.WriteLine(JsonSerializer.Serialize(new { videoFrames }));
+        pairedCancellation.Cancel();
+    }
+    try
+    {
+        if (video) await ReceiverProbeServer.RunVideoAsync(IPAddress.Loopback, pairedIdentity, approved, pairedProgress,
+            pairedCancellation.Token, ReceiveVideo, 54434);
+        else await ReceiverProbeServer.RunPairedAsync(IPAddress.Loopback, pairedIdentity, approved, pairedProgress, pairedCancellation.Token, 54434);
+    }
     catch (OperationCanceledException) { }
     return;
 }
@@ -118,3 +148,5 @@ finally
 }
 Console.WriteLine("PASS: private IPv4 boundaries, TLS reply, wrong pin, cancellation, port release and restart");
 await MutualTlsChecks.RunAsync();
+
+await VideoProtocolChecks.RunAsync();

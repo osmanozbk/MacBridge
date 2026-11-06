@@ -23,7 +23,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApplication.shared.activate()
         let arguments = ProcessInfo.processInfo.arguments
-        if arguments.contains("--install-tls-identity") || arguments.contains("--tls-identity") || arguments.contains("--probe-paired") {
+        if arguments.contains("--stream-paired") || arguments.contains("--validate-video") {
+            validationTask = Task { await VideoValidationRun.run(session: session, arguments: arguments) }
+        } else if arguments.contains("--install-tls-identity") || arguments.contains("--tls-identity") || arguments.contains("--probe-paired") {
             validationTask = Task { await PairingRun.run(arguments: arguments) }
         } else if arguments.contains("--probe-receiver") {
             validationTask = Task { await ReceiverProbeRun.run(arguments: arguments) }

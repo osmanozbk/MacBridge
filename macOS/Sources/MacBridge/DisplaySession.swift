@@ -10,6 +10,10 @@ final class DisplaySession {
     @ObservationIgnored private(set) var displayChangeStopCount = 0
     private(set) var displayID: CGDirectDisplayID = 0
     private(set) var isBusy = false
+    private(set) var isStreaming = false
+    private(set) var streamError: String?
+    private(set) var streamedFrames = 0
+    @ObservationIgnored private var videoLink: VideoLink?
     private(set) var errorMessage: String?
     @ObservationIgnored private let bridge = MBVirtualDisplay()
     @ObservationIgnored private var stopOperation: Task<Void, Never>?
@@ -27,9 +31,18 @@ final class DisplaySession {
     var hasDisplay: Bool { displayID != 0 }
 
     init() {
+        experiment.onStopped = { [weak self] in
+            guard let self, self.isStreaming, let link = self.videoLink else { return }
+            Task {
+                await link.finish()
+                self.streamedFrames = link.statistics.frames
+                await self.stop()
+            }
+        }
         experiment.onRuntimeFailure = { [weak self] in
             guard let self else { return }
             self.experiment.suspendImmediately()
+            self.videoLink?.close()
             Task { await self.stop() }
         }
     }
@@ -40,29 +53,70 @@ final class DisplaySession {
         isBusy = true
         operation = Task { [self] in
             defer { if !isStopping { isBusy = false } }
-            guard !Task.isCancelled else { return }
-            guard bridge.createDisplay() else {
-                errorMessage = bridge.lastError ?? "Sanal ekran oluşturulamadı."
-                return
+            do { try await createOwnedDisplay() }
+            catch is CancellationError { }
+            catch { errorMessage = error.localizedDescription }
+        }
+    }
+
+    private func createOwnedDisplay() async throws {
+        try Task.checkCancellation()
+        guard bridge.createDisplay() else { throw ProbeFailure(bridge.lastError ?? "Sanal ekran oluşturulamadı.") }
+        displayID = bridge.displayID
+        do {
+            guard try await waitForDisplay(displayID, online: true), try await extendDisplay(),
+                  CGDisplayIsInMirrorSet(displayID) == 0,
+                  CGDisplayPixelsWide(displayID) == 1920, CGDisplayPixelsHigh(displayID) == 1080 else {
+                throw ProbeFailure("1920 × 1080 genişletilmiş ekran doğrulanamadı.")
             }
-            displayID = bridge.displayID
+        } catch {
+            bridge.removeDisplay()
+            if (try? await waitForDisplay(displayID, online: false)) == true { displayID = 0 }
+            throw error
+        }
+    }
+
+    func startStreaming(host: String, port: UInt16 = 54433, durationSeconds: Int = 30,
+                        diagnosticFingerprint: String? = nil,
+                        prepareDisplay: (@MainActor (CGDirectDisplayID) throws -> Void)? = nil) {
+        guard canStartSession, !isBusy, !isStopping, !experiment.isRunning, !experiment.isTransitioning else { return }
+        streamError = nil
+        streamedFrames = 0
+        isBusy = true
+        operation = Task { [self] in
+            defer { if !isStopping { isBusy = false } }
             do {
-                guard try await waitForDisplay(displayID, online: true),
-                      try await extendDisplay(),
-                      CGDisplayIsInMirrorSet(displayID) == 0,
-                      CGDisplayPixelsWide(displayID) == 1920,
-                      CGDisplayPixelsHigh(displayID) == 1080 else {
-                    bridge.removeDisplay()
-                    if try await waitForDisplay(displayID, online: false) { displayID = 0 }
-                    errorMessage = "1920 × 1080 genişletilmiş ekran doğrulanamadı."
-                    return
+                guard (1...30).contains(durationSeconds) else { throw MediaPipelineError.invalidDuration }
+                guard CGPreflightScreenCaptureAccess() else { throw MediaPipelineError.permissionRequired }
+                guard let identity = try PairingStore.identity() else { throw ProbeFailure("Mac kimliği henüz hazırlanmadı.") }
+                let pin: String
+                if let diagnosticFingerprint {
+                    guard host == "127.0.0.1", prepareDisplay != nil, !hasDisplay else {
+                        throw ProbeFailure("Açık tanılama pini yalnızca yerel sentetik test içindir.")
+                    }
+                    pin = diagnosticFingerprint
+                } else {
+                    guard let approved = try PairingStore.receiver() else { throw ProbeFailure("Önce Windows kimliğini onaylayın.") }
+                    pin = approved
                 }
-            } catch is CancellationError {
-                bridge.removeDisplay()
+                let options = try ReceiverProbeOptions(arguments: ["--probe-receiver", "--host=\(host)", "--port=\(port)", "--fingerprint=\(pin)"])
+                let link = try VideoLink(options: options, identity: identity)
+                videoLink = link
+                try await link.connect()
+                try Task.checkCancellation()
+                guard canStartSession else { throw ProbeFailure("Oturum şu anda etkin değil.") }
+                if !hasDisplay { try await createOwnedDisplay() }
+                guard bridge.displayID == displayID else { throw MediaPipelineError.invalidDisplay }
+                try prepareDisplay?(displayID)
+                await experiment.start(displayID: displayID, frameRate: 30, durationSeconds: durationSeconds,
+                                       videoLink: link, externalFailure: { link.failureMessage })
+                guard experiment.isRunning else { throw ProbeFailure(experiment.errorMessage ?? "Görüntü aktarımı başlatılamadı.") }
+                isStreaming = true
             } catch {
-                bridge.removeDisplay()
-                if (try? await waitForDisplay(displayID, online: false)) == true { displayID = 0 }
-                errorMessage = "Ekran durumu okunamadı; ekran kaldırıldı veya kaldırılması bekleniyor."
+                if !(error is CancellationError) { streamError = error.localizedDescription }
+                videoLink?.close()
+                // Run cleanup after this operation has returned; never await ourselves.
+                Task { await self.stop() }
             }
         }
     }
@@ -91,6 +145,7 @@ final class DisplaySession {
     }
 
     func stopExperiment() async {
+        if isStreaming { await stop(); return }
         guard !isBusy else { return }
         isBusy = true
         defer { isBusy = false }
@@ -115,6 +170,7 @@ final class DisplaySession {
         // Gate new frames synchronously, before returning from the OS notification.
         systemPauseCount += 1
         experiment.suspendImmediately()
+        videoLink?.close()
         operation?.cancel()
         Task {
             await stop()
@@ -129,6 +185,7 @@ final class DisplaySession {
                 CGDisplayPixelsWide(displayID) != 1920 || CGDisplayPixelsHigh(displayID) != 1080 else { return }
         displayChangeStopCount += 1
         experiment.suspendImmediately()
+        videoLink?.close()
         Task {
             await stop()
             errorMessage = "Sanal ekran yapılandırması değişti; oturum durduruldu."
@@ -136,6 +193,13 @@ final class DisplaySession {
     }
 
     func stop() async {
+        if let videoLink {
+            if let failure = videoLink.failureMessage { streamError = failure }
+            streamedFrames = videoLink.statistics.frames
+            videoLink.close()
+            self.videoLink = nil
+        }
+        isStreaming = false
         if let stopOperation { await stopOperation.value; return }
         isBusy = true
         let pending = operation
