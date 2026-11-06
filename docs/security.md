@@ -1,0 +1,41 @@
+# Güvenlik ve gizlilik
+
+Durum: gereksinimler ve tasarım sınırları. İskelette ağ veya görüntü yakalama kodu yoktur; güvenli aktarımın uygulandığı iddia edilmez.
+
+## Korunacak veriler ve tehditler
+
+Sanal ekrandaki içerik, cihaz kimlikleri ve uzun ömürlü anahtarlar korunur. Aynı yerel ağ güvenilir kabul edilmez. Yetkisiz alıcı, araya giren ağ cihazı, yanlış IP'ye bağlantı ve bozuk/büyük veri gönderen eş olası tehditlerdir. Ele geçirilmiş işletim sistemi veya ekranın fiziksel olarak başkalarınca görülmesi bu uygulamayla çözülemez.
+
+## Bağımlılık ve çalışma sınırı
+
+Uygulama Apple/Microsoft sistem framework'leriyle geliştirilir. Harici WebRTC, Electron, WebView2, üçüncü taraf NuGet/Swift paketi, bulut, telemetri, reklam ve harici sunucu eklenmez. Derleme araçlarının resmi SDK bileşenleri indirmesi, uygulamanın kullanıcı verisini internete göndermesiyle aynı şey değildir.
+
+Yerel IP aralığı kontrolü tek başına güvenlik değildir. Yalnızca eşleştirilmiş alıcı oturum açabilir. UPnP, otomatik port açma ve yönlendiricide dış erişim kurulmaz. Dinleyici yalnızca kullanıcı bağlantıyı başlatınca açılır; uygun yerel arayüz seçilir. Windows güvenlik duvarı gerekiyorsa uygulama/port ve özel ağ kapsamıyla sınırlandırılır.
+
+## Eşleştirme ve TLS
+
+- Şifreleme işletim sisteminin TLS uygulamasına bırakılır; özel şifreleme algoritması yazılmaz.
+- İlk cihaz güveni otomatik TOFU kabulüyle sessiz kurulmaz. Kullanıcı iki cihazın kimliğini doğrular. İlk prototip için Mac sertifikasının SHA-256 parmak izinin Windows'ta güvenilir başka yoldan karşılaştırılması değerlendirilecek; bu tek başına Mac'in alıcıyı yetkilendirmesi değildir.
+- Görüntüden önce Windows kimliği de Mac'te açıkça yetkilendirilir. Karşılıklı kimlik doğrulama/mTLS ve sertifika kaydı, API uygulanabilirlik deneyiyle netleştirilecek.
+- Kısa PIN kullanılacaksa PIN'i doğrudan TLS anahtarı veya tahmine açık token yapma. Standart, incelenmiş yöntem bulunmadan özel PIN protokolü tasarlama. İlk sürümde manuel kimlik onayı daha uygundur.
+- Sertifika doğrulamasını her zaman true döndüren callback kullanma. Yerel self-signed kimlik için platformun trust/pinning mekanizmasıyla tam olarak kaydedilmiş kimliği doğrula; değişen kimlikte bağlantıyı reddet ve yeniden onay iste.
+- Parola, token veya kimlik bilgisi düz metin ağ üzerinden taşınmaz. Kimlikler Keychain ve Windows'ta DPAPI veya uygun sertifika/anahtar deposunda tutulur; repoya/loga yazılmaz.
+- Eşleştirme kaldırılabilmeli; güven kaydı silinince eski cihaz erişememeli. Yeniden bağlantı yalnızca kayıtlı ve yeniden doğrulanan kimliğe yapılır.
+
+Bu eşleştirme akışı henüz eksiksiz protokol spesifikasyonu değildir. İki platformda doğrulama ve anahtar saklama deneyi tamamlanmadan gerçek ekran verisi aktarılamaz.
+
+## Protokolün savunmaları
+
+TLS mesaj sınırları sağlamaz. Uygulama çerçevelemesinde sürüm, mesaj tipi ve uzunluk alanı gerekir. Kesin wire format, endian seçimi, SPS/PPS ve H.264 paketleme biçimi iki uç birlikte uygulanırken kısa bir sözleşmeye yazılacak.
+
+Gövde tahsisinden önce boyut kontrol edilir. Başlık, video frame, bağlantı sayısı, çözünürlük/FPS, kuyruk ve zaman aşımı sınırları açık olur. Parçalı okuma, kapanan bağlantı, taşan uzunluk hesabı, bilinmeyen mesaj ve desteklenmeyen codec reddedilir. Yetkilendirme öncesinde video verisi kabul edilmez. Ayrıştırıcıya sınır ve bozuk veri testleri yazılır.
+
+## İzinler ve yaşam döngüsü
+
+Ekran kaydı izni yalnızca yakalama özelliği kullanılırken istenir. Gerçek ekran yanlışlıkla seçilmez; sanal ekran kimliği doğrulanmadan capture başlatılmaz. Yerel ağ izinleri ve açıklamaları hedef OS/SDK ve erişim yöntemine göre eklenip denenir. Henüz kullanılmayan izinler başlangıç iskeletine eklenmez.
+
+İlk sürüm uzaktan giriş göndermediği için Accessibility izni ve Windows giriş enjeksiyonu gerekmez. Yönetici yetkisi ve sistem servisi de varsayılan gereksinim değildir.
+
+Mac kilitlendiğinde aktarım durdurulmalı; açılışta kimliği doğrulanmış oturum ve izin durumu yeniden kontrol edilmeli. Uyku, izin iptali ve uygulama çıkışı güvenli duruşla sonuçlanır. Crash sonrası kalıntı davranışı deneyle doğrulanır.
+
+Varsayılan loglarda ekran görüntüsü, anahtar, token, sertifika özel anahtarı veya ayrıntılı kullanıcı içeriği bulunmaz. Tanılama yereldir ve sınırlıdır. Üretim kullanımı için kararlı imza/uygulama kimliği gerekir; ad-hoc geliştirme paketi buna eşdeğer değildir.
