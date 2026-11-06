@@ -67,6 +67,7 @@ internal static class ReceiverProbeServer
             for (var attempt = 0; attempt < 16; attempt++)
             {
                 using var client = await listener.AcceptTcpClientAsync(token).ConfigureAwait(false);
+                client.NoDelay = true;
                 using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
                 timeout.CancelAfter(TimeSpan.FromSeconds(5));
                 var clientAccepted = 0;

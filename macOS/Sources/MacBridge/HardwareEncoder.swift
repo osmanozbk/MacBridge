@@ -81,6 +81,8 @@ final class HardwareEncoder: @unchecked Sendable {
         }
     }
 
+    var isBackpressured: Bool { videoLink?.hasReservedFrame == true }
+
     @discardableResult
     func encode(_ pixelBuffer: CVPixelBuffer, at timestamp: CMTime) -> Bool {
         sessionLock.withLock {

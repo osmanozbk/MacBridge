@@ -53,6 +53,8 @@ final class CaptureExperiment {
             }
             try Task.checkCancellation()
             let newOutput = CaptureOutput(encoder: encoder)
+            let deliveryQueue = mediaQueue
+            videoLink?.setCreditHandler { [weak newOutput] in newOutput?.resumePending(on: deliveryQueue) }
             let configuration = SCStreamConfiguration()
             configuration.width = 1920
             configuration.height = 1080

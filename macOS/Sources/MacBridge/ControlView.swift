@@ -30,6 +30,7 @@ struct ControlView: View {
                     }
                 }
                 PairingView()
+                    .disabled(session.isBusy || session.isStreaming)
                 GroupBox("Windows’a görüntü aktar") {
                     VStack(alignment: .leading, spacing: 12) {
                         TextField("Windows’un yerel IPv4 adresi", text: $receiverHost)

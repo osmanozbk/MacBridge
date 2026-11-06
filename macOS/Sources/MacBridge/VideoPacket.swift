@@ -55,7 +55,9 @@ enum VideoPacket {
             guard length > 0, length <= source.count - offset, nalCount <= 1016,
                   result.count + 4 + length <= maximumPayload + 32 else { throw ProbeFailure("H.264 NAL sınırı aşıldı.") }
             result.append(start)
-            result.append(source.subdata(in: offset..<(offset + length)))
+            source.withUnsafeBytes { buffer in
+                result.append(buffer.bindMemory(to: UInt8.self).baseAddress!.advanced(by: offset), count: length)
+            }
             offset += length
         }
         let time = CMTimeConvertScale(CMTimeSubtract(sample.presentationTimeStamp, origin), timescale: 1_000_000, method: .roundTowardZero)
