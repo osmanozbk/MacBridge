@@ -6,7 +6,7 @@ Mac ana bilgisayardır. İkinci ekrandaki uygulamalar da Mac'te çalışır. Win
 
 ## Mevcut durum
 
-Mac uygulaması küçük bir kontrol penceresi ve menü çubuğu kontrolleriyle çalışır. Windows aşaması başlatıldı; windows klasöründe sade .NET 10/WPF alıcı iskeleti var. Mac üzerinde çapraz derlendi; gerçek Windows açılışı henüz doğrulanmadı. Mac menüsünden 1920 × 1080 sanal ekran oluşturma, genişletilmiş masaüstüne alma ve kaldırma uygulanmıştır. Sanal ekranı ScreenCaptureKit ile yakalayıp VideoToolbox ile donanım H.264 kodlayan 30 saniyelik yerel deney eklendi. Ağ ve eşleştirme henüz yoktur. İzinli gerçek akış, hareketli 30/60 FPS hedefleriyle otomatik denendi. 30 dakikalık karışık aktif/kilitli kaynak koşusu ve CPU/RSS örneklemesi tamamlandı; sürekli hareketli içerik ve kontrollü pil karşılaştırması henüz tamamlanmadı. Ölçüm sınırları doğrulama kaydındadır.
+Mac uygulaması küçük bir kontrol penceresi ve menü çubuğu kontrolleriyle çalışır. Windows aşaması başlatıldı; windows klasöründe sade .NET 10/WPF alıcı iskeleti var. Mac üzerinde çapraz derlendi; gerçek Windows açılışı henüz doğrulanmadı. Mac menüsünden 1920 × 1080 sanal ekran oluşturma, genişletilmiş masaüstüne alma ve kaldırma uygulanmıştır. Sanal ekranı ScreenCaptureKit ile yakalayıp VideoToolbox ile donanım H.264 kodlayan 30 saniyelik yerel deney eklendi. Süreli TLS bağlantı tanılaması eklendi; eşleştirme ve ağdan görüntü aktarımı henüz yoktur. İzinli gerçek akış, hareketli 30/60 FPS hedefleriyle otomatik denendi. 30 dakikalık karışık aktif/kilitli kaynak koşusu ve CPU/RSS örneklemesi tamamlandı; sürekli hareketli içerik ve kontrollü pil karşılaştırması henüz tamamlanmadı. Ölçüm sınırları doğrulama kaydındadır.
 
 Öncelik sırası: güvenli ve doğru çalışma, düşük enerji tüketimi, sınırlı bellek kullanımı, okunaklı görüntü ve düşük gecikme. Bunların birbiriyle çatıştığı yerlerde ölçümle karar verilir. Güvenlik performans uğruna kapatılmaz.
 
@@ -68,3 +68,6 @@ Güncel çalışma sırası: [Altı adımlı kalan işler](docs/next-steps.md).
 Sanal ekran oluşturma/kaldırma, Sistem Ayarları’nda 1080p genişletilmiş ekran, hareketli test penceresi, normal deney sonucu ve çıkış/yeniden açılış doğrulandı. Kendi test penceresinin görünür ekrana dönüşü, ani süreç sonlandırmada ekran temizliği, süreç içi sistem bildirimi ve sanal ekran modu değişikliği de doğrulandı. Diğer uygulama pencereleri, gerçek kilitte tam kapanış, uyku/uyanma, sürekli hareketli uzun koşu ve enerji testleri açık kalıyor. [Sanal ekran kaydı](docs/virtual-display-validation.md) ve [medya kaydı](docs/capture-validation.md) gerçek sonuçları ayırır.
 
 GitHub: [osmanozbk/MacBridge](https://github.com/osmanozbk/MacBridge) — private depo. Derleme çıktıları ve geçici deney dosyaları yüklenmez.
+
+
+Windows 0.1.1 ve Mac geliştirici modunda sertifika parmak iziyle doğrulanan [TLS bağlantı deneyi](docs/tls-probe.md) vardır. Bu, karşılıklı eşleştirme veya görüntü aktarımı değildir.

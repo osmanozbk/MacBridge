@@ -1,0 +1,44 @@
+# TLS bağlantı deneyi — 6 Kasım 2026
+
+Bu sürüm yalnızca bağlantı tanılamasıdır. Gerçek ekran, ses, komut veya kullanıcı verisi göndermez; karşılıklı cihaz yetkilendirmesi/eşleştirme tamamlanmış sayılmaz.
+
+## Kullanım
+
+Windows alıcısı 0.1.1'de yerel IPv4 seçilir ve TLS deneyi başlatılır. Seçilen tek IP'de TCP 54433 açılır; tüm arayüzlerde dinlenmez. En fazla iki dakika, 16 bağlantı denemesi, aynı anda bir bağlantı ve her handshake için 5 saniye sınırı vardır. Durdur veya pencere kapanışı iptal ister. Firewall kuralı kodla eklenmez; Windows sorarsa yalnızca kullanılan özel ağ kapsamında izin kullanıcı tarafından değerlendirilir. Firewall kapatılmaz.
+
+Windows ekrandaki SHA-256 sertifika parmak izi güvenilir bu sohbetten Mac'e aktarılır. Her dinleyici başlangıcında yeni sertifika/parmak izi üretilir. İlk güven sessiz TOFU ile kurulmaz. Bu geçici tanılama kimliği kalıcı eşleştirme kaydı değildir.
+
+Mac geliştirici modu:
+
+```sh
+open -W -n -a "$PWD/build/MacBridge.app" --stdout "$PWD/build/receiver-probe.jsonl" --args --probe-receiver --host=ALICI_YEREL_IPV4 --fingerprint=64_HEX_KARAKTER
+```
+
+Yer tutucular gerçek değerlerle değiştirilir. Yalnızca RFC1918 IPv4 veya test için loopback kabul edilir; varsayılan port 54433. Tam parmak izi eşleşmeden bağlantı onaylanmaz. Apple SecTrust ayrıca SSL hostname/IP politikasıyla değerlendirilir; yalnızca bu bağlantıya ait tam eşleşen sertifika anchor olarak verilir. Sistemin trusted-root deposu değiştirilmez, ağdan issuer indirme kapalıdır. TLS minimum 1.2. Beklenen yanıt tam dört bayt MBP1; tampon üst sınırı 4 bayt ve tüm deney 10 saniyeyle sınırlıdır. Başarı/başarısızlık JSON'dan okunur; uygulama sonra çıkar. Ekran oturumu oluşturulmaz.
+
+Mac'te NSLocalNetworkUsageDescription eklendi. OS yerel ağ izni isterse kullanıcı görür; TCC veritabanı değiştirilmez. İzin sonrası gerekirse deney yeniden çalıştırılır.
+
+## Kimlik ve kapsam
+
+Windows BCL CertificateRequest ile ECDSA P-256/SHA-256 self-signed kimlik üretir; SAN sabit yerel DNS adı ve seçilen IP, kullanım serverAuth/digitalSignature, süre bir gündür. Windows Schannel ephemeral private key sorununa karşı bellekteki PFX, UserKeySet ile yüklenir; PersistKeySet/Exportable veya makine deposu kullanılmaz. PFX dosyası yazılmaz, import tamponu temizlenir. Windows kullanıcı anahtar deposunun normal süreç sonlandırması/çökme sonrası davranışı ayrıca gerçek cihazda doğrulanmalıdır; sıfır disk izi iddiası yoktur. Mac üzerindeki test sunucusu Schannel kullanmadığından üretilmiş anahtarı doğrudan kullanır.
+
+Windows bu tanılama sırasında Mac istemci kimliğini doğrulamaz. Herhangi bir TLS istemcisi yalnızca sabit tanılama cevabını alabilir; yetkilendirilmiş ekran oturumu açamaz. Bu yolu video aktarımına dönüştürmeden önce iki cihazın kimliği, kalıcı güven kaydı/silme, framing/kuyruklar ve yaşam döngüsü tamamlanmalıdır. Özel şifreleme/PIN protokolü eklenmedi.
+
+## Çalıştırılan doğrulama
+
+- Windows win-x64 Release build/publish: 0 hata, 0 uyarı; WPF'nin yeni ağ arayüzü Windows'ta henüz görsel olarak doğrulanmadı.
+- Swift seçenek testi: eksik/yanlış/Unicode parmak izi, yinelenen host, public IP, port 0 ve capture ile karışık mod reddedildi.
+- `dotnet run --project tests/ReceiverProbeChecks/ReceiverProbeChecks.csproj -c Release`: özel IPv4 sınırları, gerçek şifreli sabit cevap ve yanlış parmak izi reddi geçti. Ek test paketi yok; ürünün sunucu kaynak dosyası doğrudan derlenir.
+- Aynı imzalı gerçek Mac uygulamasının Network.framework yolu, yerel .NET sunucuya doğru pin ile passed=true, tek hanesi yanlış pin ile passed=false verdi. Test sunucusu kapatıldı.
+- İmzalı Mac paketi codesign --verify --strict kontrolünden geçti.
+
+Bu yerel karşılaştırmalar Windows Schannel veya iki fiziksel cihaz arasında başarılı bağlantı anlamına gelmez. Gerçek Windows cihazından yeni pin bekleniyor. Hostname/son kullanma tarihi olumsuz senaryoları ve kötü/eksik cevap/timeout için ayrı entegrasyon testleri henüz eklenmedi.
+
+## Resmi kaynaklar
+
+6 Kasım 2026'da okundu:
+
+- [Apple yerel ağ TLS kimliği](https://developer.apple.com/documentation/network/creating-an-identity-for-local-network-tls): SAN, hostname/IP ve trust değerlendirmesi. Belgedeki örneğin yerine pin + her hata dalında tek completion kullanan fail-closed değerlendirme uygulandı. Public API'ler mevcut macOS 14 hedefinde derlendi; hedef yükseltilmedi.
+- [Microsoft SslStream sorun giderme](https://learn.microsoft.com/en-us/dotnet/core/extensions/sslstream-troubleshooting): Windows Schannel ephemeral key sınırlaması.
+- [X509KeyStorageFlags](https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.x509certificates.x509keystorageflags?view=net-10.0): UserKeySet, PersistKeySet ve EphemeralKeySet ayrımı.
+- [X509CertificateLoader](https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.x509certificates.x509certificateloader.loadpkcs12?view=net-10.0): standart PFX yükleme; .NET 10 SDK ile derleme doğrulandı, preview API gerekmiyor.

@@ -45,7 +45,8 @@ Kabul: gerçek sistem olayında kaynaklar bırakılır, kendiliğinden yakalama 
 - [x] Sade WPF alıcı projesi, F11/Esc kontrolleri, Windows kurulum rehberi ve Mac üzerinde win-x64 çapraz derleme.
 - [x] Gerçek Windows açılışı ve F11/Esc tam ekran kontrolü kullanıcı tarafından doğrulandı.
 - [ ] DPI/yüksek kontrast ve farklı pencere durumları.
-- [ ] Güvenli eşleştirme ve şifreli bağlantı.
+- [x] Süreli, sertifika parmak izi doğrulamalı TLS tanılaması ve yerel doğru/yanlış pin kontrolleri.
+- [ ] İki gerçek cihazda TLS doğrulaması; karşılıklı kimlik doğrulama ve kalıcı eşleştirme.
 - [ ] Donanım çözme ve monitörde görüntüleme.
 - [ ] İki cihazla netlik, gecikme, kopma ve tüketim testleri.
 

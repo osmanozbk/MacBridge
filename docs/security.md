@@ -1,6 +1,6 @@
 # Güvenlik ve gizlilik
 
-Durum: gereksinimler ve tasarım sınırları. Yerel yakalama/kodlama deneyi vardır; görüntü dosyaya yazılmaz ve ağdan gönderilmez. Güvenli aktarım henüz uygulanmamıştır.
+Durum: gereksinimler ve tasarım sınırları. Yerel yakalama/kodlama deneyi vardır; görüntü dosyaya yazılmaz ve ağdan gönderilmez. Pin ve platform trust değerlendirmeli süreli TLS tanılaması vardır; güvenli görüntü aktarımı henüz uygulanmamıştır.
 
 ## Korunacak veriler ve tehditler
 
@@ -49,3 +49,8 @@ Otomatik yakalama testi açık --validate-capture bayrağı olmadan çalışmaz.
 
 
 Kilit/uyku işleyicisinin ilk düzeltmesi eklendi; otomatik yeniden başlatma yoktur. Dağıtılmış kilit bildirimleri garantili veya authenticated API değildir; gerçek kilit kabulü ve başlangıçta kilitli oturum sınırı [yaşam döngüsü kaydında](session-lifecycle.md) açık tutulur.
+
+
+## TLS tanılama istisnası
+
+Kullanıcının başlattığı süreli Windows dinleyicisi yalnızca sabit dört bayt cevap verir; istemci yetkilendirmesi veya görüntü oturumu açmaz. Mac tam alıcı sertifika pinini ve SSL trust politikasını doğrular. Geçici kimlik, kullanıcı anahtar deposu ve sınırlar [TLS kaydında](tls-probe.md). Bu kod yolu karşılıklı güven/oturum yetkilendirmesi tamamlanmadan video taşıyamaz.

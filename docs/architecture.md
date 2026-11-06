@@ -1,6 +1,6 @@
 # Mimari ve kapsam
 
-Durum: Mac sanal ekran oluşturma/kaldırma ve genişletilmiş masaüstü yapılandırması uygulandı. ScreenCaptureKit → donanım H.264 yerel deneyi kodlandı ve sentetik encoder testleri geçti. Gerçek yakalama, izinli uygulama kimliğiyle 30 saniyelik hareketli kaynak testlerinde doğrulandı; ağ kodu yoktur.
+Durum: Mac sanal ekran oluşturma/kaldırma ve genişletilmiş masaüstü yapılandırması uygulandı. ScreenCaptureKit → donanım H.264 yerel deneyi kodlandı ve sentetik encoder testleri geçti. Gerçek yakalama, izinli uygulama kimliğiyle 30 saniyelik hareketli kaynak testlerinde doğrulandı; süreli TLS tanılaması vardır, görüntü taşıma kodu yoktur.
 
 ## Kullanım
 
@@ -38,7 +38,7 @@ Mac sanal ekranı
 
 Yukarıdaki akış gelecekteki ağ sürümüdür. Mevcut yerel deney encoder çıktısını yalnızca sayıp bırakır; gönderim kuyruğu, alıcı veya dosya çıkışı yoktur. Görüntü ileride ancak eşleştirme ve oturum yetkilendirmesi tamamlandıktan sonra ağa aktarılabilir. UI bu akışı yönetir; karelerin taşındığı katman olmaz. Ağ işlemleri olay güdümlü çalışır. Kaynakların sahibi oturumdur; bağlantı kapanınca ilgili işler iptal edilir.
 
-Swift tarafında AppDelegate uygulama ömrünü, DisplaySession sanal ekran oturumunu, StatusMenu arayüzü yönetir. Private sistem seçicileri VirtualDisplayBridge hedefinde tutulur; sınıflar dinamik bulunur, kullanılan metotların ABI imzaları kontrol edilir. Bu kontrol private API desteği garantisi değildir. CaptureExperiment akış yaşam döngüsünü, CaptureOutput framework callback’lerini, HardwareEncoder VideoToolbox oturumunu yönetir. EncodingStatistics yalnızca sınırlı sayaç ve süre özeti tutar. Bağlantı dosyaları henüz yoktur.
+Swift tarafında AppDelegate uygulama ömrünü, DisplaySession sanal ekran oturumunu, StatusMenu arayüzü yönetir. Private sistem seçicileri VirtualDisplayBridge hedefinde tutulur; sınıflar dinamik bulunur, kullanılan metotların ABI imzaları kontrol edilir. Bu kontrol private API desteği garantisi değildir. CaptureExperiment akış yaşam döngüsünü, CaptureOutput framework callback’lerini, HardwareEncoder VideoToolbox oturumunu yönetir. EncodingStatistics yalnızca sınırlı sayaç ve süre özeti tutar. ReceiverProbe Mac geliştirici bağlantı deneyini, Windows ReceiverProbeServer süreli TLS dinleyicisini içerir; video hattına bağlı değillerdir.
 
 ## Yaşam döngüsü
 
