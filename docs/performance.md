@@ -110,3 +110,8 @@ Bu araç GPU, medya donanımı, VideoToolbox yardımcı süreçleri, WindowServe
 ## Kullanım limiti gözetilerek kısa ön karşılaştırma
 
 6 Kasım 2026 tarihinde kullanıcı uzun koşuyu erteledi. Boşta, yalnızca ekran, statik ve hareketli senaryolarında yaklaşık 15 saniyelik karşılaştırma pencereleri alındı. Bu süre yukarıdaki standart kabulün yerine geçmez. [Sonuçlar ve güç/WindowServer sınırları](performance-short-validation.md).
+
+
+## Test kaynağındaki profil düzeltmesi
+
+Hareketli fixture’ın sabit metni kare başına Canvas renderer’ından çıkarıldı. [Kısa önce/sonra kaydı](optimization-validation.md). Yeni test kaynağının CPU sonuçlarını eski fixture ile doğrudan ürün kazancı sayma.

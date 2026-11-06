@@ -23,9 +23,10 @@ Kabul: gerçek sistem olayında kaynaklar bırakılır, kendiliğinden yakalama 
 - [ ] Uygulama ile WindowServer etkisini ayrı karşılaştırma.
 - [ ] Kontrollü pil/enerji ölçümü.
 
-## 3. Ölçümün gösterdiği noktaları optimize etme
+## 3. Ölçümün gösterdiği noktaları optimize etme — ilk profil/düzeltme yapıldı
 
-- [ ] Gereksiz CPU işi ve tahsisleri izlerle belirleme.
+- [x] Kısa CPU iziyle test kaynağındaki gereksiz sabit metin çizimi bulundu ve ayrıldı.
+- [ ] Tahsis kaynaklarını Allocations ile inceleme.
 - [ ] Statik içerikte tüketimin düştüğünü doğrulama.
 - [ ] 30/60 FPS akıcılığını iyileştirme; netlik/tüketim dengesi seçme.
 
@@ -52,3 +53,5 @@ Kabul: gerçek sistem olayında kaynaklar bırakılır, kendiliğinden yakalama 
 
 
 2. adımın kısa sonuçları: [performance-short-validation.md](performance-short-validation.md). Süre/kullanım limiti nedeniyle uzun ve tekrarlı kabul ile pil ölçümü açık tutuldu.
+
+3. adımın ilk bulgusu ve kısa karşılaştırması: [optimization-validation.md](optimization-validation.md). Test kaynağı kazancı üretim aktarım kazancı sayılmaz.
