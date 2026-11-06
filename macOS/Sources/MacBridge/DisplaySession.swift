@@ -5,6 +5,7 @@ import VirtualDisplayBridge
 @MainActor
 @Observable
 final class DisplaySession {
+    let experiment = CaptureExperiment()
     private(set) var displayID: CGDirectDisplayID = 0
     private(set) var isBusy = false
     private(set) var errorMessage: String?
@@ -47,6 +48,35 @@ final class DisplaySession {
         }
     }
 
+    func requestScreenPermission() {
+        if !CGRequestScreenCaptureAccess() {
+            errorMessage = "Sistem Ayarları > Gizlilik ve Güvenlik > Ekran Kaydı bölümünden izin verip uygulamayı yeniden açın."
+        } else {
+            errorMessage = nil
+        }
+    }
+
+    func startExperiment(frameRate: Int) {
+        guard !isBusy, hasDisplay, !experiment.isRunning, !experiment.isTransitioning else { return }
+        guard bridge.displayID == displayID else {
+            errorMessage = "MacBridge ekranının kimliği doğrulanamadı."
+            return
+        }
+        isBusy = true
+        operation = Task { [self] in
+            defer { if !isStopping { isBusy = false } }
+            guard !Task.isCancelled else { return }
+            await experiment.start(displayID: displayID, frameRate: frameRate)
+        }
+    }
+
+    func stopExperiment() async {
+        guard !isBusy else { return }
+        isBusy = true
+        defer { isBusy = false }
+        await experiment.stop()
+    }
+
     func stop() async {
         guard !isStopping else { return }
         isStopping = true
@@ -59,6 +89,7 @@ final class DisplaySession {
         operation = nil
         pending?.cancel()
         await pending?.value
+        await experiment.stop()
         let previousID = displayID
         bridge.removeDisplay()
         guard previousID != 0 else { return }
