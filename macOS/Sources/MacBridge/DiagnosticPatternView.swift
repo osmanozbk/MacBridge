@@ -11,9 +11,14 @@ struct DiagnosticPatternView: View {
                 let fraction = timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 2) / 2
                 let bar = CGRect(x: fraction * max(0, size.width - 120), y: 100, width: 120, height: max(40, size.height - 200))
                 context.fill(Path(bar), with: .color(.white))
-                context.draw(Text("MacBridge · \(frameRate) FPS doğrulama").font(.largeTitle).foregroundStyle(.cyan),
-                             at: CGPoint(x: size.width / 2, y: 48))
             }
+        }
+        // Keep constant text outside the per-frame immediate-mode renderer.
+        .overlay(alignment: .top) {
+            Text("MacBridge · \(frameRate) FPS doğrulama")
+                .font(.largeTitle)
+                .foregroundStyle(.cyan)
+                .padding(.top, 28)
         }
     }
 }
