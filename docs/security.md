@@ -46,3 +46,6 @@ Normal arayüzde yerel deney 30 saniyelik kullanıcı eylemiyle çalışır; aç
 Bu makinede geliştirme imzası Apple Development sertifikasıyla atılır. Sertifika bulunmazsa ad-hoc fallback uyarılır; bu durumda izin kimliği kararlılığı garanti edilmez. İzin kaydı yenilenirken yalnızca System Settings UI kullanıldı ve Touch ID doğrulamasını kullanıcı tamamladı. TCC veritabanına, güvenlik korumalarına veya başka uygulamaların izinlerine müdahale edilmedi.
 
 Otomatik yakalama testi açık --validate-capture bayrağı olmadan çalışmaz. Test kendi ürettiği hareketli pencereyi sanal ekrana koyar; yalnızca sayısal rapor stdout'a gider. Kaynak kodu ve belgeler dışındaki sertifika/anahtar, ekran verisi, stdout/ölçüm ham dosyaları Git'e yüklenmez.
+
+
+Kilit/uyku işleyicisinin ilk düzeltmesi eklendi; otomatik yeniden başlatma yoktur. Dağıtılmış kilit bildirimleri garantili veya authenticated API değildir; gerçek kilit kabulü ve başlangıçta kilitli oturum sınırı [yaşam döngüsü kaydında](session-lifecycle.md) açık tutulur.

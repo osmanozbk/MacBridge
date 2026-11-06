@@ -84,3 +84,8 @@ open -W -n -a "$PWD/build/MacBridge.app" --stdout "$PWD/build/long-30.jsonl" --s
 Kaynak örnekleyicide `--progress-every=60` dakikalık sayısal özet basar. Tam örnekler `--output` dosyasına yalnızca ölçüm sonunda yazılır. Aynı sürecin kapanışıyla `status=process_unavailable` oluşabilir; başarılı uygulama raporuyla birlikte yorumla. PID yeniden kullanımı kontrol edilir. Örnekleyici uygulamaya debugger bağlamaz ve kare okumaz.
 
 30 dakikalık deney sırasında sistemin boşta uyumasını engellemek gerekiyorsa, ayrı geliştirme oturumunda `caffeinate -i -w UYGULAMA_PID -t 1860` kullanılabilir. Bu uygulamanın üretim davranışı değildir; süreç veya süre bitince bırakılır. Ekran kilidi ve ekran uyuması engellenmez, kalıcı güç ayarı yazılmaz. Gerçek uyku/kilit testi ayrı kullanıcı oturumunda yapılmalıdır.
+
+
+### Kullanıcı tarafından oluşturulan gerçek kilit testi
+
+`--validate-capture --fps=30 --duration=120 --expect-system-pause` kendi başına kilit/uyku oluşturmaz. Başlangıç `type=progress` satırı geldikten sonra kullanıcı Mac’i kilitler; sistem olayı temizliği tetiklerse rapor erken başarıyla biter. Olay sürede gelmezse başarısız olur. Bu seçenek sentetik kesinti/mod değişikliğiyle birleştirilmez. Kimlik doğrulamasını yalnızca kullanıcı macOS üzerinde tamamlar. Sonuç ve API sınırları [yaşam döngüsü kaydında](session-lifecycle.md).

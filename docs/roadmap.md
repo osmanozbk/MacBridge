@@ -85,3 +85,8 @@ Geçiş koşulu: gerçek Windows makinede okunaklı ve kararlı ikinci ekran. Sa
 - [ ] Eşleştirme sonrası tekrar bağlanma sınırlı geri çekilme ve iptalle çalışır.
 
 Otomatik cihaz bulma, HEVC, daha yüksek çözünürlük ve ses ancak gerçek ihtiyaç ve ölçümle sonraki kapsam olarak değerlendirilir. İlk sürümü tamamlamak için gerekli değillerdir.
+
+
+## Güncel çalışma — yaşam döngüsü
+
+[Altı adımlı plan](next-steps.md) uygulanıyor. 17 otomatik test ve kullanıcı tarafından oluşturulan gerçek kilitte bu Mac’in ekran/yakalama temizliği geçti. Uyku/uyanma, izin geri çekme ve kaçırılmış kilit bildirimi/başlangıçta kilitli oturum sınırı açık; üretim kabulü tamamlanmış sayılmaz. [Kanıt ve kararlar](session-lifecycle.md).

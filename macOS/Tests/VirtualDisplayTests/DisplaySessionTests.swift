@@ -62,3 +62,33 @@ extension VirtualDisplayLifecycleTests {
         #expect(!session.isBusy)
     }
 }
+
+
+extension VirtualDisplayLifecycleTests {
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["MACBRIDGE_DISPLAY_TEST"] == "1"))
+    func lockCleansDisplayWithoutAutomaticRestart() async throws {
+        let session = DisplaySession()
+        session.start()
+        for _ in 0..<300 {
+            if !session.isBusy { break }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        let ready = session.hasDisplay && !session.isBusy
+        session.handleSystemEvent(.locked)
+        for _ in 0..<300 {
+            if !session.hasDisplay && !session.isBusy { break }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        #expect(ready)
+        #expect(!session.hasDisplay)
+        #expect(!session.isBusy)
+        #expect(!session.canStartSession)
+        session.start()
+        #expect(!session.hasDisplay)
+        session.handleSystemEvent(.unlocked)
+        #expect(session.canStartSession)
+        #expect(!session.hasDisplay)
+        #expect(!session.experiment.isRunning)
+        await session.stop()
+    }
+}

@@ -1,0 +1,50 @@
+# Kalan işler — altı adım
+
+6 Kasım 2026. Ayrıntılı aşama geçmişi [roadmap.md](roadmap.md), mevcut ölçümler [stability-validation.md](stability-validation.md) içindedir. Buradaki sıra kullanıcının onayladığı çalışma planıdır; Windows aşaması ayrıca kullanıcı tarafından başlatılır.
+
+## 1. Kilit ve oturum yaşam döngüsü — çalışılıyor (gerçek kilit kontrolü geçti)
+
+- [x] Bu Mac üzerinde kullanıcı tarafından oluşturulan gerçek kilitte yakalama/kodlama ve sanal ekran kaynaklarını kapatma.
+- [ ] Uyku/uyanma, ekran uyuması ve oturum değişimini doğrulama.
+- [ ] Ekran kaydı izni geri çekildiğinde durdurma.
+- [x] Otomatik yeniden başlatmama ve yeni kullanıcı eyleminde izin kontrolü uygulandı/test edildi.
+- [ ] Aynı süreçte gerçek kilit açılması ve uyku/uyanma sonrası yeniden başlatma kabulü.
+- [x] Başlatma/kapanış sırasında gelen olaylar, bağımsız engeller ve birden fazla durdurma için otomatik testler.
+
+Uygulama ve doğrulama sınırları: [session-lifecycle.md](session-lifecycle.md).
+
+Kabul: gerçek sistem olayında kaynaklar bırakılır, kendiliğinden yakalama başlamaz. Sentetik bildirim testi tek başına gerçek kilit kabulü sayılmaz.
+
+## 2. Mac performansını doğru ölçme
+
+- [ ] Boşta, yalnızca sanal ekran, statik içerik ve hareketli içerik ölçümlerini ayırma.
+- [ ] Kesintisiz hareketli içerikle uzun koşu ve eş koşullu tekrarlar.
+- [ ] Uygulama ile WindowServer etkisini ayrı karşılaştırma.
+- [ ] Kontrollü pil/enerji ölçümü.
+
+## 3. Ölçümün gösterdiği noktaları optimize etme
+
+- [ ] Gereksiz CPU işi ve tahsisleri izlerle belirleme.
+- [ ] Statik içerikte tüketimin düştüğünü doğrulama.
+- [ ] 30/60 FPS akıcılığını iyileştirme; netlik/tüketim dengesi seçme.
+
+Ölçüm olmadan ek katman veya optimizasyon eklenmez.
+
+## 4. Mac kullanım senaryolarını tamamlama
+
+- [ ] Başka uygulama pencerelerini taşıma ve görünür ekrana geri dönüş.
+- [ ] Elle ekran düzeni/yansıtma değişiklikleri.
+- [ ] Tekrarlı başlatma/durdurma ve hata sonrası toparlanma.
+
+## 5. Windows alıcısı — kullanıcı başlattığında
+
+- [ ] Sade Windows uygulaması ve gerçek Windows açılış testi.
+- [ ] Güvenli eşleştirme ve şifreli bağlantı.
+- [ ] Donanım çözme ve monitörde görüntüleme.
+- [ ] İki cihazla netlik, gecikme, kopma ve tüketim testleri.
+
+## 6. Günlük kullanım ve dağıtım
+
+- [ ] Son kaynak bütçelerini belirleme.
+- [ ] Kurulum, imzalama ve sürümleme.
+- [ ] Ertelenen sohbet–proje bağlantısını düzenleme.

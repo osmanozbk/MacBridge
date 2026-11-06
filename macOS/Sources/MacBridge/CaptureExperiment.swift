@@ -13,6 +13,7 @@ final class CaptureExperiment {
     private(set) var durationSeconds = 30
     private(set) var statistics = EncodingStatistics()
     private(set) var errorMessage: String?
+    @ObservationIgnored var onRuntimeFailure: (@MainActor () -> Void)?
     @ObservationIgnored private var stream: SCStream?
     @ObservationIgnored private var output: CaptureOutput?
     @ObservationIgnored private var monitor: Task<Void, Never>?
@@ -74,6 +75,11 @@ final class CaptureExperiment {
                     guard let self, self.isRunning else { return }
                     self.elapsedSeconds = second
                     self.statistics = newOutput.encoder.counters.snapshot()
+                    if !CGPreflightScreenCaptureAccess() {
+                        newOutput.suspend()
+                        self.errorMessage = MediaPipelineError.permissionRequired.localizedDescription
+                        break
+                    }
                     if let failure = newOutput.failureMessage {
                         self.errorMessage = failure
                         break
@@ -87,6 +93,7 @@ final class CaptureExperiment {
                         break
                     }
                 }
+                if let self, self.errorMessage != nil { self.onRuntimeFailure?() }
                 await self?.stop()
             }
         } catch {
