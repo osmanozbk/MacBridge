@@ -10,9 +10,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApplication.shared.activate()
         let arguments = ProcessInfo.processInfo.arguments
         if arguments.contains("--validate-capture") {
-            let frameRate = arguments.contains("--fps=60") ? 60 : 30
-            validationTask = Task { await CaptureValidationRun.run(session: session, frameRate: frameRate) }
+            validationTask = Task { await CaptureValidationRun.run(session: session, arguments: arguments) }
         }
+        NotificationCenter.default.addObserver(self, selector: #selector(screenConfigurationChanged),
+                                               name: NSApplication.didChangeScreenParametersNotification, object: nil)
         for name in [NSWorkspace.willSleepNotification, NSWorkspace.screensDidSleepNotification,
                      NSWorkspace.sessionDidResignActiveNotification] {
             NSWorkspace.shared.notificationCenter.addObserver(
@@ -21,7 +22,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func pauseForSystemEvent(_ notification: Notification) {
-        Task { await session.stop() }
+        session.suspendForSystemEvent()
+    }
+
+    @objc private func screenConfigurationChanged(_ notification: Notification) {
+        session.handleDisplayChange()
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {

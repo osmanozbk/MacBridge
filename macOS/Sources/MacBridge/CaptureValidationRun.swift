@@ -2,16 +2,24 @@ import AppKit
 import CoreGraphics
 import SwiftUI
 
-/// Runs the real app pipeline using a generated moving window on the virtual
-/// display. It emits counters as JSON, never screenshots or compressed content.
+/// Explicit developer mode: real capture from an app-owned moving window.
+/// Output contains only counters. It never saves pixels or modifies sleep settings.
 @MainActor
 enum CaptureValidationRun {
-    static func run(session: DisplaySession, frameRate: Int) async {
+    static func run(session: DisplaySession, arguments: [String]) async {
         let originalDisplays = onlineDisplays()
+        let initialPauseCount = session.systemPauseCount
+        let initialDisplayChangeCount = session.displayChangeStopCount
+        var options: CaptureValidationOptions?
         var fixture: NSWindow?
-        var stage = "display"
+        var interruption: Task<Void, any Error>?
+        var stage = "options"
         var failure: String?
+        var maximumThermalState = ProcessInfo.processInfo.thermalState.rawValue
         do {
+            let configuration = try CaptureValidationOptions(arguments: arguments)
+            options = configuration
+            stage = "display"
             session.start()
             try await waitUntil { !session.isBusy }
             guard session.hasDisplay, session.errorMessage == nil else {
@@ -26,41 +34,91 @@ enum CaptureValidationRun {
             let window = NSWindow(contentRect: screen.frame, styleMask: [.borderless], backing: .buffered, defer: false)
             window.isReleasedWhenClosed = false
             window.ignoresMouseEvents = true
-            window.contentView = NSHostingView(rootView: DiagnosticPatternView(frameRate: frameRate))
+            window.contentView = NSHostingView(rootView: DiagnosticPatternView(frameRate: configuration.frameRate))
             window.setFrame(screen.frame, display: true)
             window.orderFrontRegardless()
             fixture = window
             stage = "capture"
-            session.startExperiment(frameRate: frameRate)
+            session.startExperiment(frameRate: configuration.frameRate, durationSeconds: configuration.durationSeconds)
             try await waitUntil { !session.isBusy }
             guard session.experiment.isRunning else {
                 throw ValidationFailure(message: session.experiment.errorMessage ?? "Deney başlamadı.")
             }
-            try await waitUntil(timeout: .seconds(40)) {
-                !session.experiment.isRunning && !session.experiment.isTransitioning
+            emit(Progress(elapsedSeconds: 0, statistics: session.experiment.statistics,
+                          thermalState: thermalLabel(ProcessInfo.processInfo.thermalState)))
+            if let seconds = configuration.interruptAfterSeconds {
+                interruption = Task {
+                    do { try await Task.sleep(for: .seconds(seconds)) }
+                    catch { return }
+                    // A process-local notification tests our handler. The Mac is not put to sleep.
+                    if configuration.changeDisplayMode {
+                        try changeOnlyOwnedDisplayMode(session.displayID)
+                    } else {
+                        NSWorkspace.shared.notificationCenter.post(name: NSWorkspace.willSleepNotification,
+                                                                   object: NSWorkspace.shared)
+                    }
+                }
             }
+            let deadline = ContinuousClock.now.advanced(by: .seconds(configuration.durationSeconds + 30))
+            var lastProgress = 0
+            while session.experiment.isRunning || session.experiment.isTransitioning {
+                guard ContinuousClock.now < deadline else {
+                    throw ValidationFailure(message: "Doğrulama zaman aşımına uğradı.")
+                }
+                maximumThermalState = max(maximumThermalState, ProcessInfo.processInfo.thermalState.rawValue)
+                let elapsed = session.experiment.elapsedSeconds
+                if elapsed >= lastProgress + 60 {
+                    lastProgress = elapsed
+                    emit(Progress(elapsedSeconds: elapsed, statistics: session.experiment.statistics,
+                                  thermalState: thermalLabel(ProcessInfo.processInfo.thermalState)))
+                }
+                try await Task.sleep(for: .seconds(1))
+            }
+            if let interruption { try await interruption.value }
+            try await waitUntil { !session.isBusy }
             if let error = session.experiment.errorMessage { throw ValidationFailure(message: error) }
             guard session.experiment.statistics.encodedFrames > 0 else {
                 throw ValidationFailure(message: "Kodlanmış görüntü alınamadı.")
+            }
+            if configuration.interruptAfterSeconds != nil {
+                let observed = configuration.changeDisplayMode
+                    ? session.displayChangeStopCount > initialDisplayChangeCount
+                    : session.systemPauseCount > initialPauseCount
+                guard observed, !session.hasDisplay else {
+                    throw ValidationFailure(message: "Sistem olayı oturumu tamamen durdurmadı.")
+                }
+            } else {
+                guard session.experiment.elapsedSeconds == configuration.durationSeconds else {
+                    throw ValidationFailure(message: "Deney süre dolmadan durdu; uzun test tamamlanmadı.")
+                }
             }
             stage = "complete"
         } catch {
             failure = error.localizedDescription
         }
+        interruption?.cancel()
         await session.stop()
-        fixture?.close()
+        var fixtureRecovered: Bool?
+        if let fixture {
+            for _ in 0..<20 {
+                if NSScreen.screens.contains(where: { $0.visibleFrame.intersects(fixture.frame) }) { break }
+                try? await Task.sleep(for: .milliseconds(50))
+            }
+            fixtureRecovered = NSScreen.screens.contains { $0.visibleFrame.intersects(fixture.frame) }
+            fixture.close()
+        }
         let restored = onlineDisplays() == originalDisplays
         let report = Report(stage: stage, passed: failure == nil && restored,
-                            frameRate: frameRate, elapsedSeconds: session.experiment.elapsedSeconds,
-                            restoredDisplays: restored, error: failure,
-                            statistics: session.experiment.statistics)
-        do {
-            let data = try JSONEncoder().encode(report)
-            FileHandle.standardOutput.write(data)
-            FileHandle.standardOutput.write(Data("\n".utf8))
-        } catch {
-            FileHandle.standardError.write(Data("Validation report encoding failed.\n".utf8))
-        }
+                            frameRate: options?.frameRate ?? 0,
+                            requestedDurationSeconds: options?.durationSeconds ?? 0,
+                            elapsedSeconds: session.experiment.elapsedSeconds,
+                            simulatedSleepNotification: options?.interruptAfterSeconds != nil && options?.changeDisplayMode == false,
+                            systemPauseObserved: session.systemPauseCount > initialPauseCount,
+                            displayModeChangeObserved: session.displayChangeStopCount > initialDisplayChangeCount,
+                            maximumThermalState: maximumThermalState,
+                            restoredDisplays: restored, fixtureRecoveredToVisibleScreen: fixtureRecovered,
+                            error: failure, statistics: session.experiment.statistics)
+        emit(report)
         NSApplication.shared.terminate(nil)
     }
 
@@ -81,12 +139,56 @@ enum CaptureValidationRun {
         return Set(ids.prefix(Int(count)))
     }
 
+    private static func changeOnlyOwnedDisplayMode(_ id: CGDirectDisplayID) throws {
+        guard id != 0, id != CGMainDisplayID(), CGDisplayIsInMirrorSet(id) == 0,
+              let modes = CGDisplayCopyAllDisplayModes(id, nil) as? [CGDisplayMode],
+              let mode = modes.first(where: { $0.width == 1280 && $0.height == 720 }) else {
+            throw ValidationFailure(message: "Test için sanal ekran modu bulunamadı.")
+        }
+        guard CGDisplaySetDisplayMode(id, mode, nil) == .success else {
+            throw ValidationFailure(message: "Sanal ekran modu değiştirilemedi.")
+        }
+    }
+
+    private static func thermalLabel(_ state: ProcessInfo.ThermalState) -> String {
+        switch state {
+        case .nominal: "nominal"
+        case .fair: "fair"
+        case .serious: "serious"
+        case .critical: "critical"
+        @unknown default: "unknown"
+        }
+    }
+
+    private static func emit(_ value: some Encodable) {
+        do {
+            FileHandle.standardOutput.write(try JSONEncoder().encode(value))
+            FileHandle.standardOutput.write(Data("\n".utf8))
+        } catch {
+            FileHandle.standardError.write(Data("Validation report encoding failed.\n".utf8))
+        }
+    }
+
+    private struct Progress: Encodable {
+        let type = "progress"
+        let elapsedSeconds: Int
+        let statistics: EncodingStatistics
+        let thermalState: String
+    }
+
     private struct Report: Encodable {
+        let type = "result"
         let stage: String
         let passed: Bool
         let frameRate: Int
+        let requestedDurationSeconds: Int
         let elapsedSeconds: Int
+        let simulatedSleepNotification: Bool
+        let systemPauseObserved: Bool
+        let displayModeChangeObserved: Bool
+        let maximumThermalState: Int
         let restoredDisplays: Bool
+        let fixtureRecoveredToVisibleScreen: Bool?
         let error: String?
         let statistics: EncodingStatistics
     }
