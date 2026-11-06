@@ -1,0 +1,43 @@
+name: Windows build
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  receiver:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Check video framing
+        run: dotnet run --project tests/ReceiverProbeChecks -c Release -- --video-protocol
+      - name: Build native decoder and WPF receiver
+        run: dotnet publish windows/MacBridge.Receiver.csproj -c Release -r win-x64 --self-contained false -o build/windows-x64
+      - name: Check native exports and rejected window
+        shell: pwsh
+        run: |
+          Add-Type -TypeDefinition @'
+          using System;
+          using System.Runtime.InteropServices;
+          public static class VideoBoundary {
+              [DllImport("MacBridge.Video.dll", ExactSpelling=true)]
+              public static extern int MBVideoCreate(IntPtr hwnd, out IntPtr decoder);
+          }
+          '@
+          $env:PATH = "$pwd\build\windows-x64;" + $env:PATH
+          for ($i = 0; $i -lt 10; $i++) {
+              $decoder = [IntPtr]::Zero
+              $result = [VideoBoundary]::MBVideoCreate([IntPtr]::Zero, [ref]$decoder)
+              if ($result -ge 0 -or $decoder -ne [IntPtr]::Zero) { throw 'Invalid window was accepted' }
+          }
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: MacBridge-Receiver-win-x64
+          path: build/windows-x64/
+          retention-days: 7
+          if-no-files-found: error

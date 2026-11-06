@@ -39,6 +39,7 @@ public partial class MainWindow : Window
     {
         var idle = probeCancellation == null && !isClosing;
         StartProbeButton.IsEnabled = idle && deviceIdentity != null && approvedMac != null && InterfaceBox.SelectedItem is IPAddress;
+        StartVideoButton.IsEnabled = StartProbeButton.IsEnabled;
         PairButton.IsEnabled = idle && deviceIdentity != null;
         ForgetButton.IsEnabled = idle && deviceIdentity != null;
         MacFingerprintBox.IsEnabled = idle;
@@ -93,9 +94,14 @@ public partial class MainWindow : Window
         UpdatePairingControls();
     }
 
-    private async void OnStartProbe(object sender, RoutedEventArgs e)
+    private async void OnStartProbe(object sender, RoutedEventArgs e) => await StartListenerAsync(false);
+    private async void OnStartVideo(object sender, RoutedEventArgs e) => await StartListenerAsync(true);
+
+    private async Task StartListenerAsync(bool video)
     {
         if (isClosing || probeCancellation != null || deviceIdentity == null || approvedMac == null || InterfaceBox.SelectedItem is not IPAddress address) return;
+        var window = VideoHost.WindowHandle;
+        if (video && window == IntPtr.Zero) { StatusText.Text = "Video penceresi hazır değil."; return; }
         var cancellation = new CancellationTokenSource();
         probeCancellation = cancellation;
         StartProbeButton.IsEnabled = false;
@@ -109,7 +115,13 @@ public partial class MainWindow : Window
             StatusText.Text = update.Message;
             if (update.Fingerprint != null) FingerprintBox.Text = update.Fingerprint;
         });
-        probeTask = Task.Run(() => ReceiverProbeServer.RunPairedAsync(address, deviceIdentity, approvedMac, progress, cancellation.Token));
+        probeTask = Task.Run(() => video
+            ? ReceiverProbeServer.RunVideoAsync(address, deviceIdentity, approvedMac, progress, cancellation.Token,
+                async (tls, token) => {
+                    try { await VideoReceiver.ReceiveAsync(tls, window, progress, token); }
+                    finally { await Dispatcher.InvokeAsync(VideoHost.ClearSurface); }
+                })
+            : ReceiverProbeServer.RunPairedAsync(address, deviceIdentity, approvedMac, progress, cancellation.Token));
         try { await probeTask; }
         catch (OperationCanceledException) { if (!isClosing) StatusText.Text = "TLS deneyi durduruldu veya süresi doldu."; }
         catch (Exception error)

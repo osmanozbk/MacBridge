@@ -11,11 +11,15 @@ final class HardwareEncoder: @unchecked Sendable {
     let usesHardware: Bool
     let hardwarePropertyAvailable: Bool
     let frameRate: Int
+    private let videoLink: VideoLink?
+    private let onSample: (@Sendable (CMSampleBuffer) -> Void)?
     private let sessionLock = NSLock()
     private var session: VTCompressionSession?
     private var lastTimestamp = CMTime.invalid
 
-    init(frameRate: Int) throws {
+    init(frameRate: Int, onSample: (@Sendable (CMSampleBuffer) -> Void)? = nil, videoLink: VideoLink? = nil) throws {
+        self.videoLink = videoLink
+        self.onSample = onSample
         guard frameRate == 30 || frameRate == 60 else { throw MediaPipelineError.invalidFrameRate }
         self.frameRate = frameRate
         let specification: [CFString: Any] = [
@@ -41,6 +45,7 @@ final class HardwareEncoder: @unchecked Sendable {
         do {
             let properties: [(CFString, CFTypeRef)] = [
                 (kVTCompressionPropertyKey_RealTime, kCFBooleanTrue),
+                (kVTCompressionPropertyKey_ProfileLevel, kVTProfileLevel_H264_Main_AutoLevel),
                 (kVTCompressionPropertyKey_AllowFrameReordering, kCFBooleanFalse),
                 (kVTCompressionPropertyKey_ExpectedFrameRate, NSNumber(value: frameRate)),
                 (kVTCompressionPropertyKey_AverageBitRate, NSNumber(value: 12_000_000)),
@@ -88,21 +93,33 @@ final class HardwareEncoder: @unchecked Sendable {
                 counters.recordInvalid()
                 return false
             }
-            guard let ticket = counters.reserve() else { return false }
+            let networkTicket = videoLink?.reserveFrame()
+            if videoLink != nil && networkTicket == nil { counters.recordSkipped(); return false }
+            guard let ticket = counters.reserve() else {
+                if let networkTicket { videoLink?.releaseFrame(networkTicket) }
+                return false
+            }
             lastTimestamp = timestamp
             let counters = counters
+            let onSample = onSample
+            let videoLink = videoLink
             var flags = VTEncodeInfoFlags()
             let result = VTCompressionSessionEncodeFrame(
                 session, imageBuffer: pixelBuffer, presentationTimeStamp: timestamp,
                 duration: CMTime(value: 1, timescale: Int32(frameRate)), frameProperties: nil, infoFlagsOut: &flags
             ) { status, _, sample in
                 let bytes = sample?.dataBuffer.map { CMBlockBufferGetDataLength($0) } ?? 0
-                // The compressed sample is deliberately discarded: no file or network sink yet.
+                if status == noErr, let sample, bytes > 0 {
+                    onSample?(sample)
+                    if let networkTicket { videoLink?.submit(sample, ticket: networkTicket) }
+                } else if let networkTicket { videoLink?.releaseFrame(networkTicket) }
                 counters.finish(ticket, status: status, bytes: bytes)
             }
             if result != noErr {
+                if let networkTicket { videoLink?.releaseFrame(networkTicket) }
                 counters.finish(ticket, status: result, bytes: 0)
             } else if flags.contains(.frameDropped) {
+                if let networkTicket { videoLink?.releaseFrame(networkTicket) }
                 counters.finish(ticket, status: noErr, bytes: 0)
             }
             return result == noErr

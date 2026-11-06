@@ -13,6 +13,7 @@ final class CaptureExperiment {
     private(set) var durationSeconds = 30
     private(set) var statistics = EncodingStatistics()
     private(set) var errorMessage: String?
+    @ObservationIgnored var onStopped: (@MainActor () -> Void)?
     @ObservationIgnored var onRuntimeFailure: (@MainActor () -> Void)?
     @ObservationIgnored private var stream: SCStream?
     @ObservationIgnored private var output: CaptureOutput?
@@ -21,7 +22,9 @@ final class CaptureExperiment {
     // Required by SCStream's callback API. No new dispatch job or Task per frame.
     @ObservationIgnored private let mediaQueue = DispatchQueue(label: "local.macbridge.media", qos: .userInitiated, autoreleaseFrequency: .workItem)
 
-    func start(displayID: CGDirectDisplayID, frameRate: Int, durationSeconds: Int = 30) async {
+    func start(displayID: CGDirectDisplayID, frameRate: Int, durationSeconds: Int = 30,
+               videoLink: VideoLink? = nil,
+               externalFailure: (@Sendable () -> String?)? = nil) async {
         guard !isRunning, !isTransitioning else { return }
         isTransitioning = true
         errorMessage = nil
@@ -44,7 +47,7 @@ final class CaptureExperiment {
             }
             let encoder = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<HardwareEncoder, any Error>) in
                 mediaQueue.async {
-                    do { continuation.resume(returning: try HardwareEncoder(frameRate: frameRate)) }
+                    do { continuation.resume(returning: try HardwareEncoder(frameRate: frameRate, videoLink: videoLink)) }
                     catch { continuation.resume(throwing: error) }
                 }
             }
@@ -80,7 +83,7 @@ final class CaptureExperiment {
                         self.errorMessage = MediaPipelineError.permissionRequired.localizedDescription
                         break
                     }
-                    if let failure = newOutput.failureMessage {
+                    if let failure = externalFailure?() ?? newOutput.failureMessage {
                         self.errorMessage = failure
                         break
                     }
@@ -139,5 +142,6 @@ final class CaptureExperiment {
             }
         }
         isTransitioning = false
+        if pendingOutput != nil { onStopped?() }
     }
 }

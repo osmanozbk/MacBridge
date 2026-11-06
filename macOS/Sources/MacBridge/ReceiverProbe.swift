@@ -88,31 +88,9 @@ final class ReceiverProbe: @unchecked Sendable {
                 verificationFailure = ProbeFailure(message)
                 done(false)
             }
-            let reference = sec_trust_copy_ref(trust).takeRetainedValue()
-            guard SecTrustSetNetworkFetchAllowed(reference, false) == errSecSuccess,
-                  let certificates = SecTrustCopyCertificateChain(reference) as? [SecCertificate],
-                  let leaf = certificates.first else {
-                reject("Alıcının sertifikası okunamadı.")
-                return
-            }
-            guard Data(SHA256.hash(data: SecCertificateCopyData(leaf) as Data)) == expected else {
-                reject("Alıcının sertifika parmak izi verilen parmak iziyle eşleşmedi.")
-                return
-            }
-            guard SecTrustSetPolicies(reference, SecPolicyCreateSSL(true, expectedHost as CFString)) == errSecSuccess,
-                  SecTrustSetAnchorCertificates(reference, [leaf] as CFArray) == errSecSuccess,
-                  SecTrustSetAnchorCertificatesOnly(reference, true) == errSecSuccess else {
-                reject("Sertifika doğrulama politikası kurulamadı.")
-                return
-            }
-            var error: CFError?
-            let trusted = SecTrustEvaluateWithError(reference, &error)
-            if !trusted {
-                let detail = error.map { ($0 as Error).localizedDescription } ?? "Bilinmeyen trust hatası."
-                verificationFailure = ProbeFailure("Sertifika kimliği eşleşti, ancak macOS doğrulaması reddetti: \(detail)")
-            }
-            identityVerified = trusted
-            done(trusted)
+            if let failure = PinnedTLS.verify(trust, fingerprint: expected, name: expectedHost) {
+                reject(failure.message)
+            } else { identityVerified = true; done(true) }
         }, queue)
         connection = NWConnection(host: NWEndpoint.Host(options.host), port: NWEndpoint.Port(rawValue: options.port)!,
                                   using: NWParameters(tls: tls, tcp: NWProtocolTCP.Options()))

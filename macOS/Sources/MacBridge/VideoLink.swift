@@ -1,0 +1,170 @@
+import CoreMedia
+import Foundation
+import Network
+import Security
+
+/// One reserved raw/encoded frame until the receiver acknowledges decoder input.
+/// A reused deadline source bounds stalls without polling or per-frame tasks.
+final class VideoLink: @unchecked Sendable {
+    private let queue = DispatchQueue(label: "local.macbridge.video-network", qos: .userInitiated)
+    private let lock = NSLock()
+    private let deadline: DispatchSourceTimer
+    private var connection: NWConnection?
+    private var continuation: CheckedContinuation<Void, any Error>?
+    private var drained: CheckedContinuation<Void, Never>?
+    private var verified = false
+    private var ready = false
+    private var closed = false
+    private var failure: String?
+    private var reservation: UInt64?
+    private var nextReservation: UInt64 = 0
+    private var pending: (sequence: UInt64, bytes: Int)?
+    private var sequence: UInt64 = 0
+    private var origin = CMTime.invalid
+    private var sent = 0
+    private var sentBytes = 0
+    var failureMessage: String? { lock.withLock { failure } }
+    var statistics: (frames: Int, bytes: Int) { lock.withLock { (sent, sentBytes) } }
+
+    init(options: ReceiverProbeOptions, identity: SecIdentity) throws {
+        guard let local = sec_identity_create(identity) else { throw ProbeFailure("Mac TLS kimliği kullanılamadı.") }
+        deadline = DispatchSource.makeTimerSource(queue: queue)
+        let tls = NWProtocolTLS.Options()
+        sec_protocol_options_set_local_identity(tls.securityProtocolOptions, local)
+        sec_protocol_options_set_tls_resumption_enabled(tls.securityProtocolOptions, false)
+        sec_protocol_options_set_min_tls_protocol_version(tls.securityProtocolOptions, .TLSv12)
+        sec_protocol_options_set_tls_server_name(tls.securityProtocolOptions, "macbridge.receiver.local")
+        sec_protocol_options_set_verify_block(tls.securityProtocolOptions, { [weak self] _, trust, done in
+            guard let self else { done(false); return }
+            let error = PinnedTLS.verify(trust, fingerprint: options.fingerprint, name: "macbridge.receiver.local")
+            lock.withLock { verified = error == nil; if let error { failure = error.message } }
+            done(error == nil)
+        }, queue)
+        connection = NWConnection(host: NWEndpoint.Host(options.host), port: NWEndpoint.Port(rawValue: options.port)!,
+                                  using: NWParameters(tls: tls, tcp: NWProtocolTCP.Options()))
+        deadline.schedule(deadline: .distantFuture)
+        deadline.setEventHandler { [weak self] in self?.fail("Windows kareyi zamanında onaylamadı; aktarım durduruldu.") }
+        deadline.resume()
+    }
+
+    func connect() async throws {
+        try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { (pending: CheckedContinuation<Void, any Error>) in
+                queue.async { [self] in
+                    guard !lock.withLock({ closed }) else { pending.resume(throwing: CancellationError()); return }
+                    continuation = pending
+                    connection?.stateUpdateHandler = { [weak self] state in
+                        guard let self else { return }
+                        switch state {
+                        case .ready:
+                            connection?.send(content: VideoPacket.hello, completion: .contentProcessed { [weak self] error in
+                                guard let self else { return }
+                                if let error { fail(error.localizedDescription) } else { receiveReady() }
+                            })
+                        case .failed(let error): fail(error.localizedDescription)
+                        case .cancelled: finishConnect(.failure(CancellationError()))
+                        default: break
+                        }
+                    }
+                    connection?.start(queue: queue)
+                    queue.asyncAfter(deadline: .now() + 10) { [weak self] in
+                        guard let self, continuation != nil else { return }
+                        fail("Video bağlantısı 10 saniyede hazır olmadı.")
+                    }
+                }
+            }
+        } onCancel: { self.close() }
+    }
+
+    private func receiveReady() {
+        connection?.receive(minimumIncompleteLength: 4, maximumLength: 4) { [weak self] data, _, _, error in
+            guard let self else { return }
+            guard error == nil, data == Data("MBV1".utf8), lock.withLock({ verified && !closed }) else {
+                fail(error?.localizedDescription ?? "Windows video alıcısı hazır değil."); return
+            }
+            lock.withLock { ready = true }
+            finishConnect(.success(()))
+            receiveAcknowledgement()
+        }
+    }
+
+    func reserveFrame() -> UInt64? {
+        lock.withLock {
+            guard ready, !closed, reservation == nil else { return nil }
+            nextReservation += 1
+            reservation = nextReservation
+            return nextReservation
+        }
+    }
+    func releaseFrame(_ ticket: UInt64) {
+        lock.withLock { if reservation == ticket, pending == nil { reservation = nil } }
+    }
+    func submit(_ sample: CMSampleBuffer, ticket: UInt64) {
+        do {
+            let packet: Data? = try lock.withLock {
+                guard ready, !closed, reservation == ticket, pending == nil else { return nil }
+                if !origin.isNumeric { origin = sample.presentationTimeStamp }
+                let packet = try VideoPacket.encode(sample, sequence: sequence, origin: origin)
+                pending = (sequence, packet.count)
+                // First decode can warm up the driver. Subsequent frames are bounded.
+                deadline.schedule(deadline: .now() + (sequence == 0 ? .seconds(2) : .milliseconds(250)))
+                sequence += 1
+                return packet
+            }
+            if let packet {
+                connection?.send(content: packet, completion: .contentProcessed { [weak self] error in
+                    if let error { self?.fail(error.localizedDescription) }
+                })
+            }
+        } catch { fail(error.localizedDescription) }
+    }
+
+    private func receiveAcknowledgement() {
+        connection?.receive(minimumIncompleteLength: 12, maximumLength: 12) { [weak self] data, _, _, error in
+            guard let self, !lock.withLock({ closed }) else { return }
+            guard error == nil, let data, data.count == 12, data.prefix(4) == Data("MBA1".utf8) else {
+                fail(error?.localizedDescription ?? "Windows video bağlantısını kapattı veya geçersiz onay verdi."); return
+            }
+            let acknowledged = data.dropFirst(4).reduce(UInt64(0)) { ($0 << 8) | UInt64($1) }
+            let accepted = lock.withLock {
+                guard let pending, pending.sequence == acknowledged else { return false }
+                sent += 1; sentBytes += pending.bytes
+                self.pending = nil; reservation = nil
+                deadline.schedule(deadline: .distantFuture)
+                return true
+            }
+            guard accepted else { fail("Video kare onay sırası geçersiz."); return }
+            if let drained { self.drained = nil; close(); drained.resume() }
+            else { receiveAcknowledgement() }
+        }
+    }
+
+    func finish() async {
+        await withCheckedContinuation { pending in
+            queue.async { [self] in
+                if lock.withLock({ self.pending == nil || closed }) { close(); pending.resume() }
+                else { drained = pending }
+            }
+        }
+    }
+    private func fail(_ message: String) {
+        lock.withLock { if !closed, failure == nil { failure = message } }
+        close()
+    }
+    func close() {
+        lock.withLock { closed = true; ready = false; reservation = nil; pending = nil; deadline.schedule(deadline: .distantFuture) }
+        connection?.cancel()
+        queue.async { [weak self] in
+            guard let self else { return }
+            finishConnect(.failure(ProbeFailure(failureMessage ?? "Video bağlantısı kapatıldı.")))
+            if let drained { self.drained = nil; drained.resume() }
+        }
+    }
+    private func finishConnect(_ result: Result<Void, any Error>) {
+        guard let pending = continuation else { return }
+        continuation = nil
+        if case .failure = result, let failureMessage { pending.resume(throwing: ProbeFailure(failureMessage)) }
+        else { pending.resume(with: result) }
+    }
+    deinit { deadline.cancel() }
+}
