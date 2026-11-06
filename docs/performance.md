@@ -105,3 +105,8 @@ Bu araç GPU, medya donanımı, VideoToolbox yardımcı süreçleri, WindowServe
 ## 30 dakikalık yerel koşu
 
 6 Kasım 2026: karışık aktif/kilitli kaynak koşusunda MacBridge RSS tepe 111.19 MiB, son 104.31 MiB; işlemde en fazla 2 kare ve kapanışta 0 kare görüldü. İlk 10 dakika hareketliydi; sonrasında Mac kilitli gözlendi ve kare üretimi kesintili oldu. Bu nedenle tüm koşunun CPU ortalamasından hareketli içerik bütçesi veya 30 dakika sürekli akıcılık sonucu çıkarılmaz. Süreç içi bildirim ile gerçek kilit davranışı arasındaki eksik de kayda alındı. Ayrıntılı CPU, WindowServer, ısınma sonrası RSS pencereleri ve sınırlamalar [kararlılık kaydındadır](stability-validation.md).
+
+
+## Kullanım limiti gözetilerek kısa ön karşılaştırma
+
+6 Kasım 2026 tarihinde kullanıcı uzun koşuyu erteledi. Boşta, yalnızca ekran, statik ve hareketli senaryolarında yaklaşık 15 saniyelik karşılaştırma pencereleri alındı. Bu süre yukarıdaki standart kabulün yerine geçmez. [Sonuçlar ve güç/WindowServer sınırları](performance-short-validation.md).

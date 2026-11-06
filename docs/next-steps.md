@@ -15,9 +15,10 @@ Uygulama ve doğrulama sınırları: [session-lifecycle.md](session-lifecycle.md
 
 Kabul: gerçek sistem olayında kaynaklar bırakılır, kendiliğinden yakalama başlamaz. Sentetik bildirim testi tek başına gerçek kilit kabulü sayılmaz.
 
-## 2. Mac performansını doğru ölçme
+## 2. Mac performansını doğru ölçme — kısa ön ölçüm alındı
 
-- [ ] Boşta, yalnızca sanal ekran, statik içerik ve hareketli içerik ölçümlerini ayırma.
+- [x] Dört durumu ayıran kısa CPU/RSS ön örnekleri alındı.
+- [ ] Aynı durumları standart süre/ısınma ve eş koşullarla doğrulama.
 - [ ] Kesintisiz hareketli içerikle uzun koşu ve eş koşullu tekrarlar.
 - [ ] Uygulama ile WindowServer etkisini ayrı karşılaştırma.
 - [ ] Kontrollü pil/enerji ölçümü.
@@ -48,3 +49,6 @@ Kabul: gerçek sistem olayında kaynaklar bırakılır, kendiliğinden yakalama 
 - [ ] Son kaynak bütçelerini belirleme.
 - [ ] Kurulum, imzalama ve sürümleme.
 - [ ] Ertelenen sohbet–proje bağlantısını düzenleme.
+
+
+2. adımın kısa sonuçları: [performance-short-validation.md](performance-short-validation.md). Süre/kullanım limiti nedeniyle uzun ve tekrarlı kabul ile pil ölçümü açık tutuldu.
