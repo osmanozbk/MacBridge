@@ -89,3 +89,8 @@ Kaynak örnekleyicide `--progress-every=60` dakikalık sayısal özet basar. Tam
 ### Kullanıcı tarafından oluşturulan gerçek kilit testi
 
 `--validate-capture --fps=30 --duration=120 --expect-system-pause` kendi başına kilit/uyku oluşturmaz. Başlangıç `type=progress` satırı geldikten sonra kullanıcı Mac’i kilitler; sistem olayı temizliği tetiklerse rapor erken başarıyla biter. Olay sürede gelmezse başarısız olur. Bu seçenek sentetik kesinti/mod değişikliğiyle birleştirilmez. Kimlik doğrulamasını yalnızca kullanıcı macOS üzerinde tamamlar. Sonuç ve API sınırları [yaşam döngüsü kaydında](session-lifecycle.md).
+
+
+## İki platform için güncel iş akışı
+
+Kullanıcının kararıyla Mac ve Windows kaynakları bu Mac çalışma kopyasında geliştirilir, commit/push yapılır. Windows bilgisayar/laptop aynı private depodan git pull --ff-only alıp uygulamayı çalıştırır. Windows agent kullanma zorunluluğu yoktur. Yeni cihaz/ağ/IP varsayılmaz; gerçek bağlantı deneyi için kullanıcı güncel IPv4 ve çalışmakta olan dinleyicinin parmak izini bildirir. Önceki adrese otomatik tekrar bağlanılmaz. Yerel derleme/loopback kontrolleri gerçek Windows UI veya Schannel doğrulaması sayılmaz.

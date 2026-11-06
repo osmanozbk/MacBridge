@@ -4,7 +4,7 @@ Bu sürüm yalnızca bağlantı tanılamasıdır. Gerçek ekran, ses, komut veya
 
 ## Kullanım
 
-Windows alıcısı 0.1.1'de yerel IPv4 seçilir ve TLS deneyi başlatılır. Seçilen tek IP'de TCP 54433 açılır; tüm arayüzlerde dinlenmez. En fazla iki dakika, 16 bağlantı denemesi, aynı anda bir bağlantı ve her handshake için 5 saniye sınırı vardır. Durdur veya pencere kapanışı iptal ister. Firewall kuralı kodla eklenmez; Windows sorarsa yalnızca kullanılan özel ağ kapsamında izin kullanıcı tarafından değerlendirilir. Firewall kapatılmaz.
+Windows alıcısı 0.1.2'de yerel IPv4 seçilir ve TLS deneyi başlatılır. Seçilen tek IP'de TCP 54433 açılır; tüm arayüzlerde dinlenmez. En fazla 15 dakika, 16 bağlantı denemesi, aynı anda bir bağlantı ve her handshake için 5 saniye sınırı vardır. Durdur veya pencere kapanışı iptal ister. Firewall kuralı kodla eklenmez; Windows sorarsa yalnızca kullanılan özel ağ kapsamında izin kullanıcı tarafından değerlendirilir. Firewall kapatılmaz.
 
 Windows ekrandaki SHA-256 sertifika parmak izi güvenilir bu sohbetten Mac'e aktarılır. Her dinleyici başlangıcında yeni sertifika/parmak izi üretilir. İlk güven sessiz TOFU ile kurulmaz. Bu geçici tanılama kimliği kalıcı eşleştirme kaydı değildir.
 
@@ -48,7 +48,7 @@ Bu yerel karşılaştırmalar Windows Schannel veya iki fiziksel cihaz arasında
 
 Mac uygulaması ilk gerçek hedef denemesinde Network is down döndürdü; TLS başarı sayılmadı. Aynı hedef portuna ayrı TCP kontrolü başarılıydı, Mac yerel rotası aktifti. Sistem Ayarları’nda MacBridge Local Network anahtarı açık görüldü; izin değiştirilmedi. Bu bulgular ağ/port erişimini gösterir, uygulama TLS başarısını kanıtlamaz.
 
-NWConnection.waiting geçici durumu artık anında başarısızlık olarak sonuçlanmaz; mevcut tek bağlantı 10 saniyelik üst sınır içinde bekler. Hazır olduğunda eski bekleme hatası temizlenir. Failed durumunda veya son sürede bağlantı kapatılır. Sürekli yeniden deneme eklenmedi. Kullanıcı Windows iki dakikalık dinlemenin dolduğunu bildirdi; yeniden başlatılmış dinleyicinin yeni parmak izi olmadan gerçek TLS testi tamamlanmış sayılmaz. Düzeltme Release olarak derlendi ve aynı kimlikle imzalandı.
+NWConnection.waiting geçici durumu artık anında başarısızlık olarak sonuçlanmaz; mevcut tek bağlantı 10 saniyelik üst sınır içinde bekler. Hazır olduğunda eski bekleme hatası temizlenir. Failed durumunda veya son sürede bağlantı kapatılır. Sürekli yeniden deneme eklenmedi. Kullanıcı önceki 0.1.1 sürümünde iki dakikalık dinlemenin dolduğunu bildirdi; yeniden başlatılmış dinleyicinin yeni parmak izi olmadan gerçek TLS testi tamamlanmış sayılmaz. Düzeltme Release olarak derlendi ve aynı kimlikle imzalandı.
 
 
 ## Mac tarafı yerel tanılama tamamlaması
@@ -72,3 +72,16 @@ swift test --package-path macOS --configuration release --filter ReceiverProbeOp
 Geliştirme kontrolü Python 3 ve .NET 10 SDK kullanır; bunlar Mac uygulamasının runtime bağımlılığı değildir. .NET test sunucusu yalnızca 127.0.0.1:54434 üzerinde açılır. Script kendi açtığı sunucu sürecini sonuçta kapatır; başka uygulamaları veya gerçek Windows hedefini etkilemez. Ham raporlar ignored build/tls-probe-check-* altındadır.
 
 Son koşu: doğru pin PASS, yanlış pin PASS (beklenen açık uyuşmazlık hatası), ardından yeniden doğru pin PASS. Seçenek ayrıştırma testi geçti. Release derleme ve codesign --verify --strict geçti. Kontrol sonunda 54434 portunda dinleyici kalmadı. Gerçek Mac–Windows TLS bağlantısı hâlâ doğrulanmadı; kullanıcıdan haber bekleniyor.
+
+
+## Windows 0.1.2 — 15 dakika ve kontrollü kapanış
+
+Kullanıcı iki platformun da buradan geliştirilmesini ve Windows'ta pull ile denenmesini istedi. Windows süresi tek ListenDuration sabitinden 15 dakikaya alındı; UI hazır metni aynı değeri kullanır. 5 saniyelik handshake, 16 deneme ve tek aktif bağlantı korunur. Sertifika doğrulaması veya erişim kapsamı gevşetilmedi.
+
+MainWindow normal Closing olayında kapanışı geçici iptal eder, sunucu task'ını iptal edip temizliğini bekler ve Close'u Dispatcher'a kuyruğa alır. Böylece await senkron tamamlansa bile Closing içinden tekrar Close çağrılmaz. Önceki denemeye ait gecikmiş Progress bildirimi yeni kimliği ezemez; yalnızca güncel CancellationTokenSource'a ait bildirim gösterilir. Durdur aynı iptal/temizlik akışını kullanır. Manuel adres yenileme yalnızca dinleyici kapalıyken çalışır.
+
+Kaynaklar 6 Kasım 2026'da kontrol edildi: [Window.Closing](https://learn.microsoft.com/en-us/dotnet/api/system.windows.window.closing?view=windowsdesktop-10.0) iptal edilebilir; Closing içinden Close çağrısı yasaktır, shutdown/logoff farklı davranır. [AcceptTcpClientAsync(CancellationToken)](https://learn.microsoft.com/en-us/dotnet/api/system.net.sockets.tcplistener.accepttcpclientasync?view=net-10.0) iptal edilebilir kabul sunar. Yeni paket halen .NET 10 kullanır; preview API veya yeni paket eklenmedi.
+
+Yerel .NET kontrolüne iptal, portun bırakılması ve aynı portta yeni sertifikayla yeniden başlatma eklendi. Bunlar UI/Schannel testleri değildir; gerçek Windows kapanışı ve adres yenileme kullanıcı cihazında doğrulanmalıdır. Yeni laptop IP'si verilene kadar gerçek hedefe bağlantı denenmedi.
+
+Son 0.1.2 doğrulaması: win-x64 Release publish başarılı, uyarı/hata yok. .NET yerel kontrolü IP sınırları, şifreli cevap, yanlış pin, açık TCP istemcisiyle iptal, portu bırakma ve yeni kimlikle yeniden başlatma için PASS verdi. Mac imzalı uygulama yerel doğru/yanlış/yeniden doğru pin kontrolünde üç PASS verdi. ZIP bütünlüğü doğrulandı. 15 dakika boyunca gerçek süre bekleme ve yeni Windows UI kapanış/yenileme kontrolleri yapılmadı; Windows cihazında denenmelidir.

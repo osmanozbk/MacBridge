@@ -1,8 +1,6 @@
-using System.IO;
+using System.ComponentModel;
 using System.Net;
 using System.Net.NetworkInformation;
-using System.Net.Sockets;
-using System.Security.Cryptography;
 using System.Windows;
 using System.Windows.Input;
 
@@ -11,6 +9,7 @@ namespace MacBridge.Receiver;
 public partial class MainWindow : Window
 {
     private CancellationTokenSource? probeCancellation;
+    private Task? probeTask;
     private bool isClosing;
     private bool isFullScreen;
     private WindowState previousState;
@@ -18,42 +17,62 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        RefreshAddresses();
+    }
+
+    private void OnRefreshAddresses(object sender, RoutedEventArgs e) => RefreshAddresses();
+
+    private void RefreshAddresses()
+    {
+        if (probeCancellation != null || isClosing) return;
+        var previous = InterfaceBox.SelectedItem as IPAddress;
         try
         {
-            InterfaceBox.ItemsSource = ReceiverProbeServer.LocalAddresses();
-            InterfaceBox.SelectedIndex = 0;
+            var addresses = ReceiverProbeServer.LocalAddresses();
+            InterfaceBox.ItemsSource = addresses;
+            if (previous != null && addresses.Contains(previous)) InterfaceBox.SelectedItem = previous;
+            else InterfaceBox.SelectedIndex = addresses.Length > 0 ? 0 : -1;
+            StatusText.Text = addresses.Length > 0 ? "TLS deneyi başlatılmadı" : "Özel yerel IPv4 bulunamadı; ağ bağlantısını kontrol edip adresleri yenileyin.";
         }
-        catch (NetworkInformationException) { StatusText.Text = "Yerel ağ adresleri okunamadı."; }
+        catch (NetworkInformationException)
+        {
+            InterfaceBox.ItemsSource = null;
+            StatusText.Text = "Yerel ağ adresleri okunamadı; adresleri yeniden yenileyin.";
+        }
         StartProbeButton.IsEnabled = InterfaceBox.SelectedItem is IPAddress;
     }
 
     private async void OnStartProbe(object sender, RoutedEventArgs e)
     {
-        if (probeCancellation != null || InterfaceBox.SelectedItem is not IPAddress address) return;
+        if (isClosing || probeCancellation != null || InterfaceBox.SelectedItem is not IPAddress address) return;
         var cancellation = new CancellationTokenSource();
         probeCancellation = cancellation;
         StartProbeButton.IsEnabled = false;
         InterfaceBox.IsEnabled = false;
+        RefreshAddressesButton.IsEnabled = false;
         StopProbeButton.IsEnabled = true;
         FingerprintBox.Text = "";
         var progress = new Progress<ProbeUpdate>(update =>
         {
-            if (isClosing) return;
+            if (isClosing || !ReferenceEquals(probeCancellation, cancellation)) return;
             StatusText.Text = update.Message;
             if (update.Fingerprint != null) FingerprintBox.Text = update.Fingerprint;
         });
-        try { await Task.Run(() => ReceiverProbeServer.RunAsync(address, progress, cancellation.Token)); }
+        probeTask = Task.Run(() => ReceiverProbeServer.RunAsync(address, progress, cancellation.Token));
+        try { await probeTask; }
         catch (OperationCanceledException) { if (!isClosing) StatusText.Text = "TLS deneyi durduruldu veya süresi doldu."; }
-        catch (Exception error) when (error is SocketException or CryptographicException or IOException or ArgumentException)
+        catch (Exception error)
         { if (!isClosing) StatusText.Text = $"TLS deneyi başlatılamadı: {error.Message}"; }
         finally
         {
             cancellation.Dispose();
             probeCancellation = null;
+            probeTask = null;
             if (!isClosing)
             {
-                StartProbeButton.IsEnabled = true;
+                StartProbeButton.IsEnabled = InterfaceBox.SelectedItem is IPAddress;
                 InterfaceBox.IsEnabled = true;
+                RefreshAddressesButton.IsEnabled = true;
                 StopProbeButton.IsEnabled = false;
                 FingerprintBox.Text = "";
             }
@@ -68,6 +87,21 @@ public partial class MainWindow : Window
         try { Clipboard.SetText(FingerprintBox.Text); }
         catch (System.Runtime.InteropServices.ExternalException)
         { StatusText.Text = "Kopyalanamadı; parmak izini seçip elle kopyalayın."; }
+    }
+
+    protected override async void OnClosing(CancelEventArgs e)
+    {
+        base.OnClosing(e);
+        if (e.Cancel || probeTask is not { IsCompleted: false } running) return;
+        e.Cancel = true;
+        if (isClosing) return;
+        isClosing = true;
+        probeCancellation?.Cancel();
+        try { await running; }
+        catch (OperationCanceledException) { }
+        catch (Exception) when (running.IsFaulted) { /* The start handler observes the failure. */ }
+        // Queue Close even if cancellation completed synchronously; Closing must unwind first.
+        if (!Dispatcher.HasShutdownStarted) _ = Dispatcher.BeginInvoke(new Action(Close));
     }
 
     protected override void OnClosed(EventArgs e)
