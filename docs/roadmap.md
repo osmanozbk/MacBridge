@@ -90,3 +90,8 @@ Otomatik cihaz bulma, HEVC, daha yüksek çözünürlük ve ses ancak gerçek ih
 ## Güncel çalışma — yaşam döngüsü
 
 [Altı adımlı plan](next-steps.md) uygulanıyor. 17 otomatik test ve kullanıcı tarafından oluşturulan gerçek kilitte bu Mac’in ekran/yakalama temizliği geçti. Uyku/uyanma, izin geri çekme ve kaçırılmış kilit bildirimi/başlangıçta kilitli oturum sınırı açık; üretim kabulü tamamlanmış sayılmaz. [Kanıt ve kararlar](session-lifecycle.md).
+
+
+## Mac kullanım senaryolarının sonraki doğrulaması
+
+TextEdit boş penceresinin sanal ekrana taşınması ve normal kaldırmada fiziksel ekrana dönüşü CUA ile doğrulandı. Public API üzerinden konum, çözünürlük ve yansıtma değişimi / aynı oturumda tekrar başlatma testleri eklendi. Aktif yakalama sırasında Sistem Ayarları ile elle değişiklikler ve diğer pencere türleri açık: [kullanım kaydı](usage-validation.md).

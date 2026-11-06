@@ -32,11 +32,13 @@ Kabul: gerçek sistem olayında kaynaklar bırakılır, kendiliğinden yakalama 
 
 Ölçüm olmadan ek katman veya optimizasyon eklenmez.
 
-## 4. Mac kullanım senaryolarını tamamlama
+## 4. Mac kullanım senaryolarını tamamlama — temel kontroller geçti
 
-- [ ] Başka uygulama pencerelerini taşıma ve görünür ekrana geri dönüş.
-- [ ] Elle ekran düzeni/yansıtma değişiklikleri.
-- [ ] Tekrarlı başlatma/durdurma ve hata sonrası toparlanma.
+- [x] TextEdit boş test penceresini taşıma ve ekran kaldırılınca fiziksel ekrana dönüş.
+- [ ] Diğer uygulamalar ve tam ekran/Spaces örnekleri.
+- [x] Public API ile gerçek konum, çözünürlük ve yansıtma değişikliği kontrolleri.
+- [ ] Sistem Ayarları üzerinden elle, aktif yakalama sırasında değişiklikler.
+- [x] Tekrarlı oluşturma/kaldırma, yinelenen çağrılar ve ekran yapılandırma hatasından sonra aynı oturumda tekrar başlatma.
 
 ## 5. Windows alıcısı — kullanıcı başlattığında
 
@@ -55,3 +57,5 @@ Kabul: gerçek sistem olayında kaynaklar bırakılır, kendiliğinden yakalama 
 2. adımın kısa sonuçları: [performance-short-validation.md](performance-short-validation.md). Süre/kullanım limiti nedeniyle uzun ve tekrarlı kabul ile pil ölçümü açık tutuldu.
 
 3. adımın ilk bulgusu ve kısa karşılaştırması: [optimization-validation.md](optimization-validation.md). Test kaynağı kazancı üretim aktarım kazancı sayılmaz.
+
+4. adımın yöntem ve sınırları: [usage-validation.md](usage-validation.md).
