@@ -66,6 +66,21 @@ Uygulamanın kendi TCC kimliği kullanılsın diye xctest yerine paket Launch Se
 open -W -n -a "$PWD/build/MacBridge.app" --stdout "$PWD/build/capture-30.jsonl" --stderr "$PWD/build/capture-30.stderr" --args --validate-capture --fps=30
 ```
 
-60 profili için dosya adları ve --fps=60 kullanılır. stdout append edilebilir; her koşunun son JSON satırını değerlendir veya her koşu için yeni dosya adı seç. Bu mod kendi sanal ekranını ve hareketli test penceresini oluşturur, gerçek akışı 30 saniye çalıştırır, temizler, JSON raporlar ve uygulamadan çıkar. Fiziksel ekran ya da kullanıcı penceresi sürüklenmez. Normal çalışma sırasında bu test modu etkin değildir.
+60 profili için dosya adları ve --fps=60 kullanılır. stdout append edilebilir; her koşunun son JSON satırını değerlendir veya her koşu için yeni dosya adı seç. Bu mod kendi sanal ekranını ve hareketli test penceresini oluşturur, gerçek akışı varsayılan 30 saniye çalıştırır, temizler, JSON raporlar ve uygulamadan çıkar. Fiziksel ekran ya da kullanıcı penceresi sürüklenmez. Normal çalışma sırasında bu test modu etkin değildir.
 
-passed=true yalnızca hata olmaması, en az bir kare kodlanması ve ekran kümesinin geri dönmesi anlamına gelir. Sabit 30/60 FPS, metin netliği, pil ömrü veya sızıntısızlık sertifikası değildir. Rapor yalnızca sayılar ve hata bilgisi içerir; görüntü dosyası oluşturulmaz.
+stdout içindeki `type=progress` satırları ara bilgidir; sonucu `type=result` satırından oku. `passed=true`, hata olmaması, en az bir kare kodlanması, istenen sürenin tamamlanması (veya seçilmiş kesinti olayının gözlenmesi) ve ekran kümesinin geri dönmesi anlamına gelir. `fixtureRecoveredToVisibleScreen` ayrıca raporlanır; başka uygulama pencerelerinin dönüşünü kanıtlamaz. Sabit 30/60 FPS, metin netliği, pil ömrü veya sızıntısızlık sertifikası değildir. Rapor yalnızca sayılar ve hata bilgisi içerir; görüntü dosyası oluşturulmaz.
+
+
+### Uzun çalışma ve kesinti senaryoları
+
+Normal arayüz deneyleri 30 saniyede kalır. Geliştirici modu `--duration=1…1800` ile sınırlı süre kabul eder. Geçersiz, yinelenen sayısal veya bilinmeyen seçenekler deneyi başlatmadan hata verir; yanlış yazılmış süre sessizce 30 saniyeye dönmez.
+
+```sh
+open -W -n -a "$PWD/build/MacBridge.app" --stdout "$PWD/build/long-30.jsonl" --stderr "$PWD/build/long-30.stderr" --args --validate-capture --fps=30 --duration=1800
+```
+
+`--interrupt-after=5` eklenirse uygulamanın kendi sürecine `NSWorkspace.willSleepNotification` gönderilir. Bu, bildirim işleyicisi ve kaynak temizliğini sınar; bilgisayarı uyutmaz veya kilitlemez. Buna `--change-display-mode` de eklenirse uyku bildirimi yerine yalnızca uygulamanın oluşturduğu sanal ekran public CoreGraphics ile 1280 × 720'ye geçirilir. Oturumun değişikliği algılayıp durması beklenir; fiziksel ekran değiştirilmez. Kesinti zamanı süreden kısa olmalıdır.
+
+Kaynak örnekleyicide `--progress-every=60` dakikalık sayısal özet basar. Tam örnekler `--output` dosyasına yalnızca ölçüm sonunda yazılır. Aynı sürecin kapanışıyla `status=process_unavailable` oluşabilir; başarılı uygulama raporuyla birlikte yorumla. PID yeniden kullanımı kontrol edilir. Örnekleyici uygulamaya debugger bağlamaz ve kare okumaz.
+
+30 dakikalık deney sırasında sistemin boşta uyumasını engellemek gerekiyorsa, ayrı geliştirme oturumunda `caffeinate -i -w UYGULAMA_PID -t 1860` kullanılabilir. Bu uygulamanın üretim davranışı değildir; süreç veya süre bitince bırakılır. Ekran kilidi ve ekran uyuması engellenmez, kalıcı güç ayarı yazılmaz. Gerçek uyku/kilit testi ayrı kullanıcı oturumunda yapılmalıdır.

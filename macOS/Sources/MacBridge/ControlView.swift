@@ -22,6 +22,7 @@ struct ControlView: View {
                             LabeledContent("Atlanan kare", value: session.experiment.statistics.skippedFrames.formatted())
                             LabeledContent("Geçen süre", value: "\(session.experiment.elapsedSeconds) sn")
                         }
+                        .frame(maxWidth: .infinity)
                         .monospacedDigit()
                         .padding(8)
                         .accessibilityElement(children: .combine)
@@ -54,7 +55,7 @@ struct ControlView: View {
                     }
                     .padding(8)
                 }
-                GroupBox("30 saniyelik yerel deney") {
+                GroupBox("Yerel görüntü deneyi") {
                     VStack(alignment: .leading, spacing: 12) {
                         Picker("Kare hızı üst sınırı", selection: $frameRate) {
                             Text("30 FPS").tag(30)
@@ -63,7 +64,7 @@ struct ControlView: View {
                         .pickerStyle(.segmented)
                         .disabled(session.experiment.isRunning || session.isBusy)
                         if session.experiment.isRunning {
-                            ProgressView(value: Double(session.experiment.elapsedSeconds), total: 30)
+                            ProgressView(value: Double(session.experiment.elapsedSeconds), total: Double(session.experiment.durationSeconds))
                             Button("Deneyi durdur") { Task { await session.stopExperiment() } }
                                 .disabled(session.isBusy)
                         } else {

@@ -1,6 +1,6 @@
 # Mac optimizasyonu ve ölçüm planı
 
-Bu projenin temel kalite belgesidir. Hedef MacBook Air M4'te düşük ek enerji tüketimi, düşük CPU yükü ve sınırlı, kararlı bellektir. Kablolu ekranla aynı pil tüketimi veya sıfır gecikme taahhüt edilmez. Kısa CPU/RSS ön örnekleri ve gerçek kare sayıları alındı; standart süreli/tekrarlı enerji ve bellek kabul ölçümü henüz yapılmadı. Sonuçlar capture-validation.md içindedir.
+Bu projenin temel kalite belgesidir. Hedef MacBook Air M4'te düşük ek enerji tüketimi, düşük CPU yükü ve sınırlı, kararlı bellektir. Kablolu ekranla aynı pil tüketimi veya sıfır gecikme taahhüt edilmez. Kısa CPU/RSS ön örnekleri ve gerçek kare sayıları alındı. 30 dakikalık karışık aktif/kilitli koşunun kaynak örnekleri de alındı; sürekli hareketli içerik, standart koşullu tekrar ve enerji kabulü henüz tamamlanmadı. Sonuçlar [medya](capture-validation.md) ve [kararlılık](stability-validation.md) kayıtlarında ayrıdır.
 
 ## Önce ölçülebilir davranış
 
@@ -100,3 +100,8 @@ Süre 1–3600 saniye arasında seçilebilir. Varsayılan örnekleme aralığı 
 Bu araç GPU, medya donanımı, VideoToolbox yardımcı süreçleri, WindowServer veya pil gücünü ölçmez. Toplam enerji için yukarıdaki Instruments/powermetrics karşılaştırması ayrıca gerekir. Gerçek ekran ve kısa kaynak örnekleri alındı; eş süre/ısınma/tekrar sağlanmadan bunlardan kararlı aktarım maliyeti veya pil bütçesi çıkarılmaz. Sayaçlar sadece donanım işlev testi ve kuyruk sınırını gösterir; hedef 60 FPS'in sürekli korunduğunu veya pil optimizasyonunun tamamlandığını kanıtlamaz.
 
 --validate-capture modundaki Canvas yalnızca test kaynağı üretmek için 30/60 hedefiyle çizilir; bu çizim CPU/RSS örneğine dahildir. Normal uygulamada bu kaynak ve onun çizim zamanlaması yoktur. Uygulama boşta açıkken 18 saniyelik örnekte ps çözünürlüğünde %0 CPU ve kararlı ~100,6 MiB RSS görüldü; bu kısa örnek sıfır enerji veya sızıntısızlık garantisi değildir.
+
+
+## 30 dakikalık yerel koşu
+
+6 Kasım 2026: karışık aktif/kilitli kaynak koşusunda MacBridge RSS tepe 111.19 MiB, son 104.31 MiB; işlemde en fazla 2 kare ve kapanışta 0 kare görüldü. İlk 10 dakika hareketliydi; sonrasında Mac kilitli gözlendi ve kare üretimi kesintili oldu. Bu nedenle tüm koşunun CPU ortalamasından hareketli içerik bütçesi veya 30 dakika sürekli akıcılık sonucu çıkarılmaz. Süreç içi bildirim ile gerçek kilit davranışı arasındaki eksik de kayda alındı. Ayrıntılı CPU, WindowServer, ısınma sonrası RSS pencereleri ve sınırlamalar [kararlılık kaydındadır](stability-validation.md).

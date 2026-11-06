@@ -50,3 +50,8 @@ Son toplu koşuda 8 Swift Testing testi geçti: 20 ekran döngüsü, anında ipt
 ## Açık kabul koşulları
 
 Sabit 60 FPS'i uygun ölçümle doğrulama, uzun/tekrarlı CPU–WindowServer–enerji karşılaştırması, 30 dakika bellek, kilit/uyku/izin iptali, başka uygulama pencerelerinin geri dönüşü ve çökme testleri bekliyor. Windows çözme/gösterme, metin netliği ve uçtan uca gecikme henüz yoktur. Bu sonuç yerel prototipin işlev doğrulamasıdır; üretim kabulü değildir.
+
+
+## Sonraki doğrulama
+
+Bu kaydın kısa deneylerinden sonra yaşam döngüsü düzeltmeleri, 13 test, sanal ekran modu değişikliği, ani sonlandırma ve karışık 30 dakika CPU/RSS koşusu yapıldı. Güncel sonuçlar ve gerçek kilitte gözlenen eksik [kararlılık kaydındadır](stability-validation.md). Buradaki kısa ölçümler tarihsel olarak korunur.

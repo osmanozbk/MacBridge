@@ -47,6 +47,30 @@ struct HardwareEncoderTests {
         #expect(encoder.counters.snapshot().failureCode == nil)
     }
 
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["MACBRIDGE_MEDIA_TEST"] == "1"))
+    func synchronousPauseRejectsFurtherSamples() throws {
+        let encoder = try HardwareEncoder(frameRate: 30)
+        defer { encoder.shutdown() }
+        let output = CaptureOutput(encoder: encoder)
+        let pixels = try makePixels()
+        var description: CMVideoFormatDescription?
+        try #require(CMVideoFormatDescriptionCreateForImageBuffer(allocator: kCFAllocatorDefault,
+            imageBuffer: pixels, formatDescriptionOut: &description) == noErr)
+        var timing = CMSampleTimingInfo(duration: CMTime(value: 1, timescale: 30),
+                                       presentationTimeStamp: .zero, decodeTimeStamp: .invalid)
+        var sample: CMSampleBuffer?
+        try #require(CMSampleBufferCreateReadyWithImageBuffer(allocator: kCFAllocatorDefault,
+            imageBuffer: pixels, formatDescription: try #require(description),
+            sampleTiming: &timing, sampleBufferOut: &sample) == noErr)
+        let buffer = try #require(sample)
+        output.process(buffer) // Deliberately missing SCK metadata; received, then rejected.
+        #expect(encoder.counters.snapshot().receivedFrames == 1)
+        output.suspend()
+        for _ in 0..<100 { output.process(buffer) }
+        #expect(encoder.counters.snapshot().receivedFrames == 1)
+        #expect(encoder.counters.snapshot().submittedFrames == 0)
+    }
+
     private func makePixels(width: Int = 1920, height: Int = 1080) throws -> CVPixelBuffer {
         var pixels: CVPixelBuffer?
         let attributes = [kCVPixelBufferIOSurfacePropertiesKey: [:]] as CFDictionary

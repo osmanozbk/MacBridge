@@ -30,7 +30,7 @@ struct StatusMenu: View {
         .disabled(session.isBusy || !session.hasDisplay)
         Divider()
         if session.experiment.isRunning {
-            Text("Yerel deney · \(session.experiment.frameRate) FPS · \(session.experiment.elapsedSeconds)/30 sn")
+            Text("Yerel deney · \(session.experiment.frameRate) FPS · \(session.experiment.elapsedSeconds)/\(session.experiment.durationSeconds) sn")
         }
         if session.experiment.isRunning || session.experiment.hasFinished {
             Text(session.experiment.isRunning ? "Deney sürüyor" : "Deney tamamlandı")

@@ -14,7 +14,7 @@ Mac'te ikinci masaüstü alanı oluşturulur. Kullanıcı pencereyi bu alana ta�
 | --- | --- | --- |
 | Mac arayüzü | Swift + SwiftUI, MenuBarExtra | Başlangıç kodu var |
 | Sanal monitör | CoreGraphics içindeki CGVirtualDisplay | Ayrı Objective-C köprüsü uygulandı; 20 döngülü yerel deney geçti |
-| Görüntü yakalama | ScreenCaptureKit | Yalnızca oturumun sanal ekran kimliği; gerçek çalışma kontrolü bekliyor |
+| Görüntü yakalama | ScreenCaptureKit | Yalnızca oturumun sanal ekran kimliği; izinli gerçek akış doğrulandı |
 | Sıkıştırma | VideoToolbox, donanım H.264 | Hardware-required oturum oluşturma ve sentetik 30/60 profil testleri geçti |
 | Yerel taşıma | Network.framework, TLS/TCP | İlk tercih; gecikme ölçümüyle değerlendirilecek |
 | Windows arayüzü | C# + WPF, .NET | Sonraki aşama için tercih; proje henüz oluşturulmadı |
@@ -46,7 +46,7 @@ Mevcut yerel deney: beklemede → oluşturma → hazır olmasını doğrulama �
 
 Aktarım eklendiğinde planlanan akış: beklemede → eşleştirme/kimlik doğrulama → ekran oluşturma → yakalama/kodlama → aktarım → durdurma → beklemede. Şimdiki yerel ekran deneyi bu gelecekteki yetkilendirme şartını kaldırmaz.
 
-Eşleştirme kurulumu sanal ekrana ihtiyaç duymamalı. Başlatma işleminin herhangi bir adımı başarısız olursa o ana kadar alınan kaynaklar geri bırakılır. Oturum durdurma tekrarlı çağrıldığında da güvenli olmalıdır.
+Eşleştirme kurulumu sanal ekrana ihtiyaç duymamalı. Başlatma işleminin herhangi bir adımı başarısız olursa o ana kadar alınan kaynaklar geri bırakılır. Oturum durdurma tek bir paylaşılan temizleme göreviyle yürütülür. Aynı anda gelen çağrıların her biri bu görevin bitmesini bekler; temizlik bitmeden yeni oluşturma/yakalama kabul edilmez.
 
 Kopmada yakalama durdurulur, encoder bitirilir, bağlantı/kuyruklar temizlenir ve sanal ekran kaldırılır. macOS'un pencereleri görünür ekrana geri yerleştirme davranışı deneyle doğrulanacak; her uygulamanın pencere konumunu otomatik düzeltebildiğimiz varsayılmayacak. Çökme ve yeniden başlatma da ayrıca sınanacak.
 
@@ -64,11 +64,11 @@ Sanal ekranın kimliği DisplaySession tarafından kendi köprüsüne karşı do
 
 Görüntü NV12 video-range, SDR/Rec.709 ve 1920 × 1080 olarak istenir. SCK queueDepth 3, encoder tarafında en fazla 2 işlemdeki kare vardır. VideoToolbox görüntü tamponunu gerektiği kadar tutar; uygulama piksel verisini değiştirmez veya kopyalayıp UI'a taşımaz. Kapasite doluysa yeni ham kare kodlamaya alınmaz. Bu sürümde ayrı bekleyen “en yeni kare” kuyruğu yoktur.
 
-Kodlama/yakalama callback’leri framework'ün istediği tek bir serial mediaQueue üzerinde işlenir. Başlatma ve kapanışın senkron VideoToolbox işleri de bu kuyruğa alınır. Frame başına Task/dispatch işi oluşturulmaz. Encoder oturum kilidi ve ayrı sayaç kilidi, senkron veya asenkron completion callback’leriyle kapanışın çakışmasını güvenli tutar. İki @unchecked Sendable sınıfın mutable alanları bu kilitlerle korunur; bu işaret bir thread-safety garantisi yerine geçmez.
+Kodlama/yakalama callback’leri framework'ün istediği tek bir serial mediaQueue üzerinde işlenir. Başlatma ve kapanışın senkron VideoToolbox işleri de bu kuyruğa alınır. Frame başına Task/dispatch işi oluşturulmaz. Media kuyruğu `.workItem` autorelease politikasıyla her sistem callback işi sonunda geçici Objective-C nesnelerini bırakır; ek bir kare kuyruğu kurulmaz. Encoder oturum kilidi ve ayrı sayaç kilidi, senkron veya asenkron completion callback’leriyle kapanışın çakışmasını güvenli tutar. İki @unchecked Sendable sınıfın mutable alanları bu kilitlerle korunur; bu işaret bir thread-safety garantisi yerine geçmez.
 
-UI yalnızca aktif deneyde saniyede bir sayaç özeti alır. Deney 30 saniye sonunda otomatik kapanır. Uyku, ekranın uyuması ve oturumun pasifleşmesi bildirimlerinde ekran oturumu durdurulur; gerçek uyku/kilit senaryosu henüz denenmedi. Kilit ekranının tüm OS davranışlarında anında kapandığı iddia edilmez; üretim kabul koşulu olarak açık kalır.
+UI yalnızca aktif deneyde saniyede bir sayaç özeti alır. Deney 30 saniye sonunda otomatik kapanır. Uyku, ekranın uyuması ve oturumun pasifleşmesi bildirimlerinde yeni kare kabulü kilit altında senkron kapatılır, ardından ortak asenkron oturum temizliği yapılır. Kuyrukta bekleyen callback’ler kapı kapandıktan sonra kodlama başlatmaz. Aktif sanal ekranın kaybolması, yansıtılması veya 1080p boyutundan çıkması ekran değişikliği bildirimiyle oturumu durdurur; sürekli ekran polling’i yoktur. Süreç içi uyku bildirimi ve sanal ekran modu değişimi doğrulandı; gerçek uyku/uyanma henüz denenmedi. Uzun koşuda Mac kilitli gözlendiği halde deney zamanlayıcısı sürdü; bu bildirimler gerçek kilitte tam kapanışı sağlamış sayılmaz ([kayıt](stability-validation.md)). Kilit ekranının tüm OS davranışlarında anında kapandığı iddia edilmez; üretim kabul koşulu olarak açık kalır.
 
 
 Kontrol penceresi SwiftUI Window sahnesidir; menü çubuğu aynı oturumu yönetmeye devam eder. Sonuç kartı pencerenin üstünde kalır ve sıfır kareyi gizlemez. HasFinished yalnızca gerçek bir akış/encoder oluşturulduysa set edilir; izin/başlatma hatası ayrıca gösterilir. Sonuçlar uygulama yeniden başlatılınca sıfırlanır.
 
---validate-capture bayrağı yalnızca geliştirme doğrulamasını başlatır. DiagnosticPatternView sanal ekranda uygulamaya ait hareketli bir pencere üretir. CaptureValidationRun normal DisplaySession/CaptureExperiment kod yolunu kullanır, 30 saniye bekler ve kapanışta başlangıç ekran kümesinin geri geldiğini kontrol eder. Yalnızca sayısal JSON stdout'a yazılır. Bayrak verilmezse bu pencere, hareketli çizim ve doğrulama görevi hiç oluşturulmaz.
+--validate-capture bayrağı yalnızca geliştirme doğrulamasını başlatır. DiagnosticPatternView sanal ekranda uygulamaya ait hareketli bir pencere üretir. CaptureValidationRun normal DisplaySession/CaptureExperiment kod yolunu kullanır, varsayılan 30 saniye, açık seçenekle en fazla 1800 saniye çalışır ve kapanışta başlangıç ekran kümesinin geri geldiğini kontrol eder. Erken duran normal deney tamamlanmış sayılmaz. İsteğe bağlı kesinti modları sistem bildirimi veya yalnızca kendi sanal ekranının modu üzerinden yaşam döngüsünü sınar. Yalnızca sayısal JSON stdout'a yazılır. Bayrak verilmezse bu pencere, hareketli çizim ve doğrulama görevi hiç oluşturulmaz.

@@ -16,15 +16,17 @@ Derleme sonucu ayrı kayıtta belirtilir. Bu aşama ekran aktarmaz.
 
 - [x] Mevcut macOS sürümünü kaydet; CGVirtualDisplay oluşturma/yok etme yöntemini doğrula.
 - [x] Sistem Ayarları’nda MacBridge, Extended display ve 1920 × 1080 (Default) olarak görüldü.
-- [ ] Kullanıcı tarafından ekran düzenini değiştirme senaryosu.
+- [x] Programatik olarak kendi sanal ekranımızın çözünürlüğünü değiştirmede güvenli durdurma.
+- [ ] Kullanıcının elle farklı ekran düzeni/yansıtma senaryoları.
 - [x] Uygulamanın hareketli test penceresi sanal ekranın NSScreen sınırlarında gösterilip yakalandı; yalnızca yansıtma olmadığı doğrulandı.
 - [ ] Başka bir uygulamanın kullanıcı penceresini elle taşıma ve geri dönüş kontrolü.
 - [x] Tekrarlı oluşturma/kaldırma, çift oluşturma/çift kaldırma ve anında iptal için programatik testler.
 - [x] Normal Cmd+Q çıkışı ve yeniden açılış kontrolü; izin hazır, sanal ekran kapalı.
-- [ ] Kaldırmada pencere erişilebilirliği ve uygulama çökmesi sonrası durum denenir.
+- [x] Kendi test penceremizin görünür ekrana dönüşü ve SIGKILL sonrası ekranların eski küme/boyut/konuma dönmesi.
+- [ ] Diğer uygulamaların pencereleri ve farklı çökme/yeniden başlatma türleri.
 - [ ] Yalnızca sanal ekranın WindowServer ve toplam sistem etkisi ölçülür.
 
-Mevcut sonuç: 20 programatik döngü, Sistem Ayarları’nda genişletilmiş 1080p ekran, uygulamaya ait hareketli pencere ve normal kullanıcı akışı geçti. Başka uygulama pencerelerinin geri dönüşü, çökme ve sistem güç olayları açık.
+Mevcut sonuç: 20 programatik döngü, Sistem Ayarları’nda genişletilmiş 1080p ekran, uygulamaya ait hareketli pencere ve normal kullanıcı akışı geçti. Süreç içi uyku bildirimi, sanal ekran modu değişikliği ve ani sonlandırmada temizlik de geçti. Başka uygulama pencereleri, farklı çökme türleri ve gerçek güç olayları açık.
 
 Geçiş koşulu: bu Mac'te tekrarlanabilir oluşturma/kaldırma ve kullanıcı akışının doğrulanması. Private API uyumsuzsa geliştirmeyi büyütmeden sonuç kaydedilir ve alternatif yaklaşım kullanıcıyla değerlendirilir.
 
@@ -41,9 +43,10 @@ Geçiş koşulu: bu Mac'te tekrarlanabilir oluşturma/kaldırma ve kullanıcı a
 - [ ] Uzun ve tekrarlı akıcılık ölçümü; sabit 60 hedefi henüz karşılanmış sayılmaz.
 - [ ] Sabit ve hareketli içerikte frame, süre, bellek ve enerji etkisi kaydedilir.
 - [x] İki kare sınırı, hatalı veri reddi, tekrar kapanış, gerçek akış sonrası 0 işlemdeki kare ve ekran temizliği.
-- [ ] Uzun süreli bellek/enerji kontrolü.
+- [x] 30 dakika karışık aktif/kilitli kaynak koşusu: CPU/RSS, kuyruk sınırı ve ekran temizliği kaydı.
+- [ ] 30 dakika kesintisiz hareketli kaynak, tekrarlı bellek/enerji karşılaştırması.
 
-Mevcut durum: yerel medya kodu, izin/imza ve gerçek akışın ilk doğrulaması tamamlandı. Uzun süreli performans/enerji bütçesi ve kilit/uyku senaryoları nedeniyle üretim kabulü açık.
+Mevcut durum: yerel medya kodu, izin/imza ve gerçek akışın ilk doğrulaması tamamlandı. Karışık uzun koşunun bellek/CPU değerleri kaydedildi; gerçek kilitte oturumun tam durmaması gözlendi. Sürekli hareketli performans/enerji bütçesi ve kilit/uyku senaryoları nedeniyle üretim kabulü açık.
 
 Geçiş koşulu: ağ eklenmeden Mac pipeline'ı kararlı ve maliyeti biliniyor. Sürekli yerel preview açık tutulmaz.
 

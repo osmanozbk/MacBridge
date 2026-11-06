@@ -6,17 +6,20 @@ import VirtualDisplayBridge
 @Observable
 final class DisplaySession {
     let experiment = CaptureExperiment()
+    @ObservationIgnored private(set) var systemPauseCount = 0
+    @ObservationIgnored private(set) var displayChangeStopCount = 0
     private(set) var displayID: CGDirectDisplayID = 0
     private(set) var isBusy = false
     private(set) var errorMessage: String?
     @ObservationIgnored private let bridge = MBVirtualDisplay()
-    @ObservationIgnored private var isStopping = false
+    @ObservationIgnored private var stopOperation: Task<Void, Never>?
+    private var isStopping: Bool { stopOperation != nil }
     @ObservationIgnored private var operation: Task<Void, Never>?
 
     var hasDisplay: Bool { displayID != 0 }
 
     func start() {
-        guard !isBusy, !hasDisplay else { return }
+        guard !isBusy, !isStopping, !hasDisplay else { return }
         errorMessage = nil
         isBusy = true
         operation = Task { [self] in
@@ -56,17 +59,18 @@ final class DisplaySession {
         }
     }
 
-    func startExperiment(frameRate: Int) {
-        guard !isBusy, hasDisplay, !experiment.isRunning, !experiment.isTransitioning else { return }
+    func startExperiment(frameRate: Int, durationSeconds: Int = 30) {
+        guard !isBusy, !isStopping, hasDisplay, !experiment.isRunning, !experiment.isTransitioning else { return }
         guard bridge.displayID == displayID else {
             errorMessage = "MacBridge ekranının kimliği doğrulanamadı."
             return
         }
+        errorMessage = nil
         isBusy = true
         operation = Task { [self] in
             defer { if !isStopping { isBusy = false } }
             guard !Task.isCancelled else { return }
-            await experiment.start(displayID: displayID, frameRate: frameRate)
+            await experiment.start(displayID: displayID, frameRate: frameRate, durationSeconds: durationSeconds)
         }
     }
 
@@ -77,32 +81,53 @@ final class DisplaySession {
         await experiment.stop()
     }
 
-    func stop() async {
-        guard !isStopping else { return }
-        isStopping = true
-        isBusy = true
-        defer {
-            isStopping = false
-            isBusy = false
+    func suspendForSystemEvent() {
+        // Gate new frames synchronously, before returning from the OS notification.
+        systemPauseCount += 1
+        experiment.suspendImmediately()
+        Task { await stop() }
+    }
+
+    func handleDisplayChange() {
+        guard hasDisplay, !isBusy, !isStopping else { return }
+        let online = (try? isOnline(displayID)) == true
+        guard !online || CGDisplayIsInMirrorSet(displayID) != 0 ||
+                CGDisplayPixelsWide(displayID) != 1920 || CGDisplayPixelsHigh(displayID) != 1080 else { return }
+        displayChangeStopCount += 1
+        experiment.suspendImmediately()
+        Task {
+            await stop()
+            errorMessage = "Sanal ekran yapılandırması değişti; oturum durduruldu."
         }
+    }
+
+    func stop() async {
+        if let stopOperation { await stopOperation.value; return }
+        isBusy = true
         let pending = operation
         operation = nil
         pending?.cancel()
-        await pending?.value
-        await experiment.stop()
-        let previousID = displayID
-        bridge.removeDisplay()
-        guard previousID != 0 else { return }
-        do {
-            if try await waitForDisplay(previousID, online: false) {
-                displayID = 0
-                errorMessage = nil
-            } else {
-                errorMessage = "Ekran henüz kaldırılmadı. Yeniden deneyin veya uygulamadan çıkın."
+        let cleanup = Task { [self] in
+            defer { isBusy = false }
+            await pending?.value
+            await experiment.stop()
+            let previousID = displayID
+            bridge.removeDisplay()
+            guard previousID != 0 else { return }
+            do {
+                if try await waitForDisplay(previousID, online: false) {
+                    displayID = 0
+                    errorMessage = nil
+                } else {
+                    errorMessage = "Ekran henüz kaldırılmadı. Yeniden deneyin veya uygulamadan çıkın."
+                }
+            } catch {
+                errorMessage = "Ekranın kaldırılması doğrulanamadı."
             }
-        } catch {
-            errorMessage = "Ekranın kaldırılması doğrulanamadı."
         }
+        stopOperation = cleanup
+        await cleanup.value
+        stopOperation = nil
     }
 
     private func extendDisplay() async throws -> Bool {

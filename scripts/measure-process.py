@@ -28,14 +28,16 @@ def main():
     parser.add_argument("--pid", type=int, required=True)
     parser.add_argument("--seconds", type=int, default=30)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--progress-every", type=int, default=0)
     args = parser.parse_args()
-    if args.pid <= 0 or not 1 <= args.seconds <= 3600:
-        parser.error("Use a positive PID and 1–3600 seconds.")
+    if args.pid <= 0 or not 1 <= args.seconds <= 3600 or not 0 <= args.progress_every <= 3600:
+        parser.error("Use a positive PID, 1–3600 seconds and progress interval 0–3600.")
     try:
         start, initial_cpu, initial_rss, identity = sample(args.pid)
         readings = [{"elapsed_seconds": 0.0, "rss_kib": initial_rss}]
         last_time, last_cpu = start, initial_cpu
         status = "completed"
+        next_progress = args.progress_every
         while time.monotonic() < start + args.seconds:
             time.sleep(min(1, max(0, start + args.seconds - time.monotonic())))
             try:
@@ -49,6 +51,12 @@ def main():
             readings.append({"elapsed_seconds": round(current - start, 3), "rss_kib": rss,
                              "cpu_percent_one_core": round((cpu - last_cpu) / (current - last_time) * 100, 3)})
             last_time, last_cpu = current, cpu
+            if args.progress_every and current - start >= next_progress:
+                print(json.dumps({"type": "progress", "elapsed_seconds": round(current - start, 1),
+                                  "rss_kib": rss, "peak_rss_kib": max(row["rss_kib"] for row in readings),
+                                  "average_cpu_percent_one_core": round((cpu - initial_cpu) / (current - start) * 100, 3)}),
+                      flush=True)
+                next_progress += args.progress_every
         elapsed = last_time - start
         report = {
             "pid": args.pid, "status": status, "sampled_seconds": round(elapsed, 3),

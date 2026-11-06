@@ -40,7 +40,7 @@ Mac kilitlendiğinde aktarım durdurulmalı; açılışta kimliği doğrulanmı�
 
 Varsayılan loglarda ekran görüntüsü, anahtar, token, sertifika özel anahtarı veya ayrıntılı kullanıcı içeriği bulunmaz. Tanılama yereldir ve sınırlıdır. Üretim kullanımı için kararlı imza/uygulama kimliği gerekir; ad-hoc geliştirme paketi buna eşdeğer değildir.
 
-Yerel deney yalnızca 30 saniyelik kullanıcı eylemiyle çalışır. Üretim sürümündeki “alıcı yokken yakalama yok” kuralının tanılama amaçlı, açıkça başlatılan istisnasıdır. Gerçek kilit/izin iptali akışı denenmeden sürekli kullanıma hazır kabul edilmez.
+Normal arayüzde yerel deney 30 saniyelik kullanıcı eylemiyle çalışır; açık geliştirici bayrağıyla süre en fazla 1800 saniyedir. Üretim sürümündeki “alıcı yokken yakalama yok” kuralının tanılama amaçlı, açıkça başlatılan istisnasıdır. Uzun deneyde Mac kilitli gözlenmesine rağmen kaynaklar tamamen kapanmadı; bildirim işleyicisinin süreç içi testi gerçek kilit kabulünü sağlamaz. Gerçek kilitte tam kapanış, uyku/uyanma ve izin iptali doğrulanmadan sürekli kullanıma hazır kabul edilmez. Ayrıntı: [kararlılık kaydı](stability-validation.md).
 
 
 Bu makinede geliştirme imzası Apple Development sertifikasıyla atılır. Sertifika bulunmazsa ad-hoc fallback uyarılır; bu durumda izin kimliği kararlılığı garanti edilmez. İzin kaydı yenilenirken yalnızca System Settings UI kullanıldı ve Touch ID doğrulamasını kullanıcı tamamladı. TCC veritabanına, güvenlik korumalarına veya başka uygulamaların izinlerine müdahale edilmedi.
