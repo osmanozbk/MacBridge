@@ -1,6 +1,6 @@
 # Güvenlik ve gizlilik
 
-Durum: gereksinimler ve tasarım sınırları. İskelette ağ veya görüntü yakalama kodu yoktur; güvenli aktarımın uygulandığı iddia edilmez.
+Durum: gereksinimler ve tasarım sınırları. Yerel yakalama/kodlama deneyi vardır; görüntü dosyaya yazılmaz ve ağdan gönderilmez. Güvenli aktarım henüz uygulanmamıştır.
 
 ## Korunacak veriler ve tehditler
 
@@ -32,10 +32,17 @@ Gövde tahsisinden önce boyut kontrol edilir. Başlık, video frame, bağlantı
 
 ## İzinler ve yaşam döngüsü
 
-Ekran kaydı izni yalnızca yakalama özelliği kullanılırken istenir. Gerçek ekran yanlışlıkla seçilmez; sanal ekran kimliği doğrulanmadan capture başlatılmaz. Yerel ağ izinleri ve açıklamaları hedef OS/SDK ve erişim yöntemine göre eklenip denenir. Henüz kullanılmayan izinler başlangıç iskeletine eklenmez.
+Ekran kaydı iznini kullanıcı menüdeki açık izin eylemiyle ister. Preflight izni yoksa deney başlatılmaz; TCC veritabanı veya sistem güvenlik ayarı kodla değiştirilmez. Gerçek ekran yanlışlıkla seçilmez; sanal ekran kimliği doğrulanmadan capture başlatılmaz. Yerel ağ izinleri ve açıklamaları hedef OS/SDK ve erişim yöntemine göre eklenip denenir. Henüz kullanılmayan izinler başlangıç iskeletine eklenmez.
 
 İlk sürüm uzaktan giriş göndermediği için Accessibility izni ve Windows giriş enjeksiyonu gerekmez. Yönetici yetkisi ve sistem servisi de varsayılan gereksinim değildir.
 
 Mac kilitlendiğinde aktarım durdurulmalı; açılışta kimliği doğrulanmış oturum ve izin durumu yeniden kontrol edilmeli. Uyku, izin iptali ve uygulama çıkışı güvenli duruşla sonuçlanır. Crash sonrası kalıntı davranışı deneyle doğrulanır.
 
 Varsayılan loglarda ekran görüntüsü, anahtar, token, sertifika özel anahtarı veya ayrıntılı kullanıcı içeriği bulunmaz. Tanılama yereldir ve sınırlıdır. Üretim kullanımı için kararlı imza/uygulama kimliği gerekir; ad-hoc geliştirme paketi buna eşdeğer değildir.
+
+Yerel deney yalnızca 30 saniyelik kullanıcı eylemiyle çalışır. Üretim sürümündeki “alıcı yokken yakalama yok” kuralının tanılama amaçlı, açıkça başlatılan istisnasıdır. Gerçek kilit/izin iptali akışı denenmeden sürekli kullanıma hazır kabul edilmez.
+
+
+Bu makinede geliştirme imzası Apple Development sertifikasıyla atılır. Sertifika bulunmazsa ad-hoc fallback uyarılır; bu durumda izin kimliği kararlılığı garanti edilmez. İzin kaydı yenilenirken yalnızca System Settings UI kullanıldı ve Touch ID doğrulamasını kullanıcı tamamladı. TCC veritabanına, güvenlik korumalarına veya başka uygulamaların izinlerine müdahale edilmedi.
+
+Otomatik yakalama testi açık --validate-capture bayrağı olmadan çalışmaz. Test kendi ürettiği hareketli pencereyi sanal ekrana koyar; yalnızca sayısal rapor stdout'a gider. Kaynak kodu ve belgeler dışındaki sertifika/anahtar, ekran verisi, stdout/ölçüm ham dosyaları Git'e yüklenmez.

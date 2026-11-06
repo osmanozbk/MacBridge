@@ -6,7 +6,7 @@ Mac ana bilgisayardır. İkinci ekrandaki uygulamalar da Mac'te çalışır. Win
 
 ## Mevcut durum
 
-Mac menü çubuğu uygulamasının başlangıç iskeleti hazırdır. Windows uygulaması sonraki aşamaya bırakıldı; depoda Windows kaynak kodu yoktur. Mac menüsünden 1920 × 1080 sanal ekran oluşturma, genişletilmiş masaüstüne alma ve kaldırma uygulanmıştır. Ekran yakalama, kodlama, ağ ve eşleştirme henüz yoktur. Pil/CPU/RAM ölçümü yapılmadı.
+Mac uygulaması küçük bir kontrol penceresi ve menü çubuğu kontrolleriyle çalışır. Windows uygulaması sonraki aşamaya bırakıldı; depoda Windows kaynak kodu yoktur. Mac menüsünden 1920 × 1080 sanal ekran oluşturma, genişletilmiş masaüstüne alma ve kaldırma uygulanmıştır. Sanal ekranı ScreenCaptureKit ile yakalayıp VideoToolbox ile donanım H.264 kodlayan 30 saniyelik yerel deney eklendi. Ağ ve eşleştirme henüz yoktur. İzinli gerçek akış, hareketli 30/60 FPS hedefleriyle otomatik denendi. Uzun süreli pil/CPU/RAM karşılaştırması henüz yapılmadı; kısa CPU/RSS ön örnekleri doğrulama kaydındadır.
 
 Öncelik sırası: güvenli ve doğru çalışma, düşük enerji tüketimi, sınırlı bellek kullanımı, okunaklı görüntü ve düşük gecikme. Bunların birbiriyle çatıştığı yerlerde ölçümle karar verilir. Güvenlik performans uğruna kapatılmaz.
 
@@ -30,7 +30,8 @@ MacBridge/
 │   ├── Sources/VirtualDisplayBridge/
 │   └── Tests/VirtualDisplayTests/
 └── scripts/
-    └── build-macos.sh
+    ├── build-macos.sh
+    └── measure-process.py
 ```
 
 Şimdilik tek depoda yalnızca Mac uygulaması var. Windows alıcısı, Mac deneyleri tamamlandıktan sonra aynı depoya eklenecek. Şimdilik ortak kütüphane, sunucu projesi, paket yöneticisi bağımlılığı ve mimari katman şablonları yoktur. Gerçek ihtiyaç oluştuğunda ilgili uygulamanın içine sorumluluğu belli dosyalar eklenir.
@@ -46,7 +47,7 @@ sh scripts/build-macos.sh
 open build/MacBridge.app
 ```
 
-Uygulama menü çubuğunda görünür. “Sanal ekran oluştur” ikinci masaüstünü ana ekranın sağına yerleştirir; “Sanal ekranı kaldır” ekranı kapatır. “Ekran ayarlarını aç…” ile düzeni kontrol edebilirsin. Henüz başka cihazda görüntü gösterilmez. Bu geliştirme paketi yerel ad-hoc imzalıdır; dağıtım veya kararlı ekran kaydı izin kimliği sağlamaz.
+Uygulama açılışta kontrol penceresini gösterir; menüdeki “MacBridge’i aç…” ile yeniden öne getirilebilir. Sonuç, sıfır kare durumunda da pencerenin üstünde kalır; hata ayrıca gösterilir. “Ekran kaydı izni iste…” ile izin akışını kullanıcı başlatır. İzin sonrası gerekirse uygulamayı yeniden aç. “Sanal ekran oluştur” ikinci masaüstünü ana ekranın sağına yerleştirir; “Sanal ekranı kaldır” ekranı kapatır. “Ekran ayarlarını aç…” ile düzeni kontrol edebilirsin. “30 FPS yerel deneyi başlat” veya 60 FPS seçeneği, yalnızca sanal ekranı en fazla 30 saniye işler. Görüntü kaydedilmez/gönderilmez; menüde kodlanan/atlanan kare sayıları görünür. “Deneyi durdur” sanal ekranı açık bırakır; “Sanal ekranı kaldır” önce yakalamayı kapatır. Henüz başka cihazda görüntü gösterilmez. Derleme script’i varsa yerel Apple Development kimliğini kullanır; bu Mac’te yeniden derleme sonrası ekran izninin korunduğu doğrulandı. Kimlik yoksa ad-hoc imzaya döner ve uyarır. Sertifika/özel anahtar depoya konmaz; bu paket notarize edilmiş dağıtım sürümü değildir.
 
 Windows tarafında şimdilik kurulum veya çalıştırma adımı yoktur. Alıcı geliştirildiğinde derleme ve gerçek donanım testi Windows bilgisayarda yapılacak.
 
@@ -58,7 +59,8 @@ Windows tarafında şimdilik kurulum veya çalıştırma adımı yoktur. Alıcı
 4. [Geliştirme ve doğrulama](docs/development.md)
 5. [Aşamalar ve tamamlanma koşulları](docs/roadmap.md)
 6. [Kaynaklar ve teknik belirsizlikler](docs/sources.md)
+7. [Yakalama/kodlama deneyi ve doğrulama sınırları](docs/capture-validation.md)
 
-Sanal ekranın programatik oluşturma/kaldırma deneyi geçti. Pencere taşıma ve görsel kontrol hâlâ bekliyor; ilk aşama tamamen kapanmış değildir. [Deney kaydı](docs/virtual-display-validation.md) kalan kontrolleri ve gerçek test sonuçlarını içerir.
+Sanal ekran oluşturma/kaldırma, Sistem Ayarları’nda 1080p genişletilmiş ekran, hareketli test penceresi, normal deney sonucu ve çıkış/yeniden açılış doğrulandı. Kullanıcı pencerelerinin geri dönüşü, çökme, uyku/kilit ve uzun süreli enerji/bellek testleri açık kalıyor. [Sanal ekran kaydı](docs/virtual-display-validation.md) ve [medya kaydı](docs/capture-validation.md) gerçek sonuçları ayırır.
 
 GitHub: [osmanozbk/MacBridge](https://github.com/osmanozbk/MacBridge) — private depo. Derleme çıktıları ve geçici deney dosyaları yüklenmez.

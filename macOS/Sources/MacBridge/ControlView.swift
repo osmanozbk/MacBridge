@@ -1,0 +1,95 @@
+import CoreGraphics
+import SwiftUI
+
+struct ControlView: View {
+    let session: DisplaySession
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var permissionGranted = false
+    @State private var frameRate = 30
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                Label("MacBridge", systemImage: "display.2")
+                    .font(.title2.weight(.semibold))
+                Text("Sanal ekranı oluştur, ardından yerel görüntü deneyini çalıştır.")
+                    .foregroundStyle(.secondary)
+                if session.experiment.isRunning || session.experiment.hasFinished {
+                    GroupBox(session.experiment.isRunning ? "Deney sürüyor" : "Deney tamamlandı") {
+                        VStack(spacing: 8) {
+                            LabeledContent("Gelen kare", value: session.experiment.statistics.receivedFrames.formatted())
+                            LabeledContent("Kodlanan kare", value: session.experiment.statistics.encodedFrames.formatted())
+                            LabeledContent("Atlanan kare", value: session.experiment.statistics.skippedFrames.formatted())
+                            LabeledContent("Geçen süre", value: "\(session.experiment.elapsedSeconds) sn")
+                        }
+                        .monospacedDigit()
+                        .padding(8)
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+                GroupBox("Sanal ekran") {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text(session.isBusy ? "İşlem sürüyor…" :
+                             (session.hasDisplay ? "Açık · 1920 × 1080" : "Kapalı"))
+                        HStack {
+                            Button("Ekran oluştur") { session.start() }
+                                .disabled(session.isBusy || session.hasDisplay)
+                            Button("Ekranı kaldır") { Task { await session.stop() } }
+                                .disabled(session.isBusy || !session.hasDisplay)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(8)
+                }
+                GroupBox("Ekran kaydı izni") {
+                    HStack {
+                        Label(permissionGranted ? "İzin hazır" : "İzin gerekiyor",
+                              systemImage: permissionGranted ? "checkmark.circle" : "lock")
+                        Spacer()
+                        Button("İzin ver…") {
+                            session.requestScreenPermission()
+                            permissionGranted = CGPreflightScreenCaptureAccess()
+                        }
+                        .disabled(permissionGranted || session.isBusy || session.experiment.isRunning)
+                    }
+                    .padding(8)
+                }
+                GroupBox("30 saniyelik yerel deney") {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Picker("Kare hızı üst sınırı", selection: $frameRate) {
+                            Text("30 FPS").tag(30)
+                            Text("60 FPS").tag(60)
+                        }
+                        .pickerStyle(.segmented)
+                        .disabled(session.experiment.isRunning || session.isBusy)
+                        if session.experiment.isRunning {
+                            ProgressView(value: Double(session.experiment.elapsedSeconds), total: 30)
+                            Button("Deneyi durdur") { Task { await session.stopExperiment() } }
+                                .disabled(session.isBusy)
+                        } else {
+                            Button("Deneyi başlat") { session.startExperiment(frameRate: frameRate) }
+                                .buttonStyle(.borderedProminent)
+                                .disabled(!permissionGranted || !session.hasDisplay || session.isBusy || session.experiment.isTransitioning)
+                        }
+                        Text("Görüntü kaydedilmez veya gönderilmez.")
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(8)
+                }
+                if let message = session.errorMessage ?? session.experiment.errorMessage {
+                    Label(message, systemImage: "exclamationmark.triangle")
+                        .foregroundStyle(.red)
+                        .textSelection(.enabled)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(24)
+        }
+        .frame(minWidth: 420, minHeight: 560)
+        .task { permissionGranted = CGPreflightScreenCaptureAccess() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { permissionGranted = CGPreflightScreenCaptureAccess() }
+        }
+    }
+}

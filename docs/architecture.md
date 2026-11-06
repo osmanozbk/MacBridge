@@ -1,6 +1,6 @@
 # Mimari ve kapsam
 
-Durum: Mac sanal ekran oluşturma/kaldırma ve genişletilmiş masaüstü yapılandırması uygulandı. Aktarım mimarisi planlıdır; henüz ekran yakalama veya ağ kodu yoktur.
+Durum: Mac sanal ekran oluşturma/kaldırma ve genişletilmiş masaüstü yapılandırması uygulandı. ScreenCaptureKit → donanım H.264 yerel deneyi kodlandı ve sentetik encoder testleri geçti. Gerçek yakalama, izinli uygulama kimliğiyle 30 saniyelik hareketli kaynak testlerinde doğrulandı; ağ kodu yoktur.
 
 ## Kullanım
 
@@ -14,8 +14,8 @@ Mac'te ikinci masaüstü alanı oluşturulur. Kullanıcı pencereyi bu alana ta�
 | --- | --- | --- |
 | Mac arayüzü | Swift + SwiftUI, MenuBarExtra | Başlangıç kodu var |
 | Sanal monitör | CoreGraphics içindeki CGVirtualDisplay | Ayrı Objective-C köprüsü uygulandı; 20 döngülü yerel deney geçti |
-| Görüntü yakalama | ScreenCaptureKit | Yalnızca seçili sanal ekran |
-| Sıkıştırma | VideoToolbox, donanım H.264 | Gerçek donanım kullanımı çalışma anında kontrol edilecek |
+| Görüntü yakalama | ScreenCaptureKit | Yalnızca oturumun sanal ekran kimliği; gerçek çalışma kontrolü bekliyor |
+| Sıkıştırma | VideoToolbox, donanım H.264 | Hardware-required oturum oluşturma ve sentetik 30/60 profil testleri geçti |
 | Yerel taşıma | Network.framework, TLS/TCP | İlk tercih; gecikme ölçümüyle değerlendirilecek |
 | Windows arayüzü | C# + WPF, .NET | Sonraki aşama için tercih; proje henüz oluşturulmadı |
 | Windows bağlantısı | .NET SslStream | Eşleştirilmiş kimlik doğrulaması gerekli |
@@ -36,9 +36,9 @@ Mac sanal ekranı
   → GPU üzerinde sunum
 ```
 
-Görüntü yalnızca eşleştirme ve oturum yetkilendirmesi tamamlandıktan sonra bu yola girer. UI bu akışı yönetir; karelerin taşındığı katman olmaz. Ağ işlemleri olay güdümlü çalışır. Kaynakların sahibi oturumdur; bağlantı kapanınca ilgili işler iptal edilir.
+Yukarıdaki akış gelecekteki ağ sürümüdür. Mevcut yerel deney encoder çıktısını yalnızca sayıp bırakır; gönderim kuyruğu, alıcı veya dosya çıkışı yoktur. Görüntü ileride ancak eşleştirme ve oturum yetkilendirmesi tamamlandıktan sonra ağa aktarılabilir. UI bu akışı yönetir; karelerin taşındığı katman olmaz. Ağ işlemleri olay güdümlü çalışır. Kaynakların sahibi oturumdur; bağlantı kapanınca ilgili işler iptal edilir.
 
-Swift tarafında AppDelegate uygulama ömrünü, DisplaySession sanal ekran oturumunu, StatusMenu arayüzü yönetir. Private sistem seçicileri VirtualDisplayBridge hedefinde tutulur; sınıflar dinamik bulunur, kullanılan metotların ABI imzaları kontrol edilir. Bu kontrol private API desteği garantisi değildir. Yakalama/encoder/bağlantı dosyaları henüz yoktur.
+Swift tarafında AppDelegate uygulama ömrünü, DisplaySession sanal ekran oturumunu, StatusMenu arayüzü yönetir. Private sistem seçicileri VirtualDisplayBridge hedefinde tutulur; sınıflar dinamik bulunur, kullanılan metotların ABI imzaları kontrol edilir. Bu kontrol private API desteği garantisi değildir. CaptureExperiment akış yaşam döngüsünü, CaptureOutput framework callback’lerini, HardwareEncoder VideoToolbox oturumunu yönetir. EncodingStatistics yalnızca sınırlı sayaç ve süre özeti tutar. Bağlantı dosyaları henüz yoktur.
 
 ## Yaşam döngüsü
 
@@ -56,3 +56,19 @@ Kopmada yakalama durdurulur, encoder bitirilir, bağlantı/kuyruklar temizlenir 
 - TLS/TCP basit bir başlangıçtır; paket kaybında yeniden iletim nedeniyle gecikme birikebilir. QUIC/UDP ilk sürüme eklenmez; taşıma değişikliği ölçüm gerektirir.
 - H.264, yazı ve renkli ince kenarlarda sıkıştırma bozulması oluşturabilir. Gerçek terminal/editör görüntüsüyle netlik ölçülür. Retina ölçeklendirme işlenecek piksel sayısını artırabilir.
 - Windows'taki donanım decoder ve GPU sunumu ayrıca doğrulanmadan tüm maliyetin Windows'a aktarıldığı söylenmez. Mac yine ikinci masaüstünü işler.
+
+
+## Yerel medya deneyi
+
+Sanal ekranın kimliği DisplaySession tarafından kendi köprüsüne karşı doğrulanır. CaptureExperiment ana/boş ekranı reddeder; ScreenCaptureKit paylaşılabilir ekran listesinde tam kimlik eşleşmesi gerekir. Yanlış veya kayıp ekranda ana ekrana fallback yapılmaz. Ses yakalanmaz.
+
+Görüntü NV12 video-range, SDR/Rec.709 ve 1920 × 1080 olarak istenir. SCK queueDepth 3, encoder tarafında en fazla 2 işlemdeki kare vardır. VideoToolbox görüntü tamponunu gerektiği kadar tutar; uygulama piksel verisini değiştirmez veya kopyalayıp UI'a taşımaz. Kapasite doluysa yeni ham kare kodlamaya alınmaz. Bu sürümde ayrı bekleyen “en yeni kare” kuyruğu yoktur.
+
+Kodlama/yakalama callback’leri framework'ün istediği tek bir serial mediaQueue üzerinde işlenir. Başlatma ve kapanışın senkron VideoToolbox işleri de bu kuyruğa alınır. Frame başına Task/dispatch işi oluşturulmaz. Encoder oturum kilidi ve ayrı sayaç kilidi, senkron veya asenkron completion callback’leriyle kapanışın çakışmasını güvenli tutar. İki @unchecked Sendable sınıfın mutable alanları bu kilitlerle korunur; bu işaret bir thread-safety garantisi yerine geçmez.
+
+UI yalnızca aktif deneyde saniyede bir sayaç özeti alır. Deney 30 saniye sonunda otomatik kapanır. Uyku, ekranın uyuması ve oturumun pasifleşmesi bildirimlerinde ekran oturumu durdurulur; gerçek uyku/kilit senaryosu henüz denenmedi. Kilit ekranının tüm OS davranışlarında anında kapandığı iddia edilmez; üretim kabul koşulu olarak açık kalır.
+
+
+Kontrol penceresi SwiftUI Window sahnesidir; menü çubuğu aynı oturumu yönetmeye devam eder. Sonuç kartı pencerenin üstünde kalır ve sıfır kareyi gizlemez. HasFinished yalnızca gerçek bir akış/encoder oluşturulduysa set edilir; izin/başlatma hatası ayrıca gösterilir. Sonuçlar uygulama yeniden başlatılınca sıfırlanır.
+
+--validate-capture bayrağı yalnızca geliştirme doğrulamasını başlatır. DiagnosticPatternView sanal ekranda uygulamaya ait hareketli bir pencere üretir. CaptureValidationRun normal DisplaySession/CaptureExperiment kod yolunu kullanır, 30 saniye bekler ve kapanışta başlangıç ekran kümesinin geri geldiğini kontrol eder. Yalnızca sayısal JSON stdout'a yazılır. Bayrak verilmezse bu pencere, hareketli çizim ve doğrulama görevi hiç oluşturulmaz.

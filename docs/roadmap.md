@@ -8,32 +8,42 @@ Her aşama küçük, ölçülebilir bir sonuç üretir. Bir sonraki aşamaya ge�
 - [x] Küçük SwiftUI menü uygulaması.
 - Windows uygulaması bu aşamada oluşturulmaz; Mac deneylerinden sonra ele alınır.
 - [x] Mimari, optimizasyon, güvenlik ve geliştirme belgeleri.
-- [ ] Mac uygulamasını açarak görsel kontrol.
+- [x] Kontrol penceresi, tamamlanan sonuç, izin durumu ve normal çıkış/yeniden açılış görsel kontrolü.
 
 Derleme sonucu ayrı kayıtta belirtilir. Bu aşama ekran aktarmaz.
 
 ## 1 — Sanal ekran uygulanabilirlik deneyi
 
 - [x] Mevcut macOS sürümünü kaydet; CGVirtualDisplay oluşturma/yok etme yöntemini doğrula.
-- [ ] 1920 × 1080 sanal ekran Sistem Ayarları'nda görünür; ekran düzeni ayarlanabilir.
-- [ ] Bir pencere gerçekten ikinci masaüstüne taşınabilir; yalnızca yansıtma yapılmaz.
+- [x] Sistem Ayarları’nda MacBridge, Extended display ve 1920 × 1080 (Default) olarak görüldü.
+- [ ] Kullanıcı tarafından ekran düzenini değiştirme senaryosu.
+- [x] Uygulamanın hareketli test penceresi sanal ekranın NSScreen sınırlarında gösterilip yakalandı; yalnızca yansıtma olmadığı doğrulandı.
+- [ ] Başka bir uygulamanın kullanıcı penceresini elle taşıma ve geri dönüş kontrolü.
 - [x] Tekrarlı oluşturma/kaldırma, çift oluşturma/çift kaldırma ve anında iptal için programatik testler.
-- [ ] Menüden çıkış ve uygulamayı tekrar başlatma görsel olarak kontrol edilir.
+- [x] Normal Cmd+Q çıkışı ve yeniden açılış kontrolü; izin hazır, sanal ekran kapalı.
 - [ ] Kaldırmada pencere erişilebilirliği ve uygulama çökmesi sonrası durum denenir.
 - [ ] Yalnızca sanal ekranın WindowServer ve toplam sistem etkisi ölçülür.
 
-Mevcut sonuç: 20 programatik oluşturma/kaldırma döngüsü geçti; 1080p genişletilmiş ekran doğrulandı. Sistem Ayarları ve pencere taşıma görsel doğrulaması bekliyor.
+Mevcut sonuç: 20 programatik döngü, Sistem Ayarları’nda genişletilmiş 1080p ekran, uygulamaya ait hareketli pencere ve normal kullanıcı akışı geçti. Başka uygulama pencerelerinin geri dönüşü, çökme ve sistem güç olayları açık.
 
 Geçiş koşulu: bu Mac'te tekrarlanabilir oluşturma/kaldırma ve kullanıcı akışının doğrulanması. Private API uyumsuzsa geliştirmeyi büyütmeden sonuç kaydedilir ve alternatif yaklaşım kullanıcıyla değerlendirilir.
 
 ## 2 — Yerel yakalama ve donanım kodlama
 
-- [ ] Kararlı uygulama kimliği ve ekran kaydı izni akışı kurulur.
-- [ ] ScreenCaptureKit yalnızca sanal ekranı yakalar.
-- [ ] VideoToolbox H.264 donanım encoder kullanımı çalışma anında doğrulanır.
-- [ ] 1080p 30 FPS ölçülür; 60 FPS ile karşılaştırılır.
+- [x] Bu makinede yerel Apple Development imzası, doğru paketle izin kaydı ve yeniden derlemede korunan erişim.
+- [ ] Diğer makine/sertifika koşullarında izin kimliği ve dağıtım doğrulaması.
+- [x] Yalnızca oturumun sanal ekran kimliğine bağlı yakalama kodu; ana/boş ekran reddi testi.
+- [x] İzinli gerçek sanal ekran görüntüsünü hareketli 30/60 profillerinde 30 saniye yakalama deneyi.
+- [x] Donanımı zorunlu kılan VideoToolbox oturumu, 30/60 profilinde gerçek sentetik kodlama testleri.
+- [x] İki kare kapasitesi, eşzamanlı yük ve tekrar kapanış kontrolleri.
+- [x] Gerçek yakalama → encoder yolu, otomatik test ve normal kontrol penceresi üzerinden doğrulandı.
+- [x] Kısa işlev karşılaştırması: 30 hedefinde 873, 60 hedefinde 1654 kodlanan kare.
+- [ ] Uzun ve tekrarlı akıcılık ölçümü; sabit 60 hedefi henüz karşılanmış sayılmaz.
 - [ ] Sabit ve hareketli içerikte frame, süre, bellek ve enerji etkisi kaydedilir.
-- [ ] Sınırlı tamponlar ve tekrar durdurma/başlatma temizliği doğrulanır.
+- [x] İki kare sınırı, hatalı veri reddi, tekrar kapanış, gerçek akış sonrası 0 işlemdeki kare ve ekran temizliği.
+- [ ] Uzun süreli bellek/enerji kontrolü.
+
+Mevcut durum: yerel medya kodu, izin/imza ve gerçek akışın ilk doğrulaması tamamlandı. Uzun süreli performans/enerji bütçesi ve kilit/uyku senaryoları nedeniyle üretim kabulü açık.
 
 Geçiş koşulu: ağ eklenmeden Mac pipeline'ı kararlı ve maliyeti biliniyor. Sürekli yerel preview açık tutulmaz.
 

@@ -1,43 +1,25 @@
-# Kaynaklar, kararlar ve doğrulama
+# Teknik dayanaklar ve doğrulama — 6 Kasım 2026
 
-Kontrol tarihi: 6 Kasım 2026. Resmi kaynaklar teknik dayanak, proje tercihleri ise yerel karardır. Kaynakların varlığı özelliklerin uygulandığını veya bu cihazda ölçüldüğünü göstermez.
+Kaynaklar API sözleşmesini, testler ise bu cihazdaki uygulama davranışını destekler. Birinin varlığı diğerini kanıtlamaz. Geçerli minimum derleme hedefi macOS 14; yerel doğrulama macOS 27.2/Xcode 27.2 üzerinde yapıldı. Daha eski sistemler için destek matrisi henüz yoktur.
 
-## İncelenen resmi kaynaklar
-
-| Kaynak | İlgili bilgi | Projedeki karar / sınır |
+| Kaynak | Okunan bilgi / proje kararı | Doğrulama sınırı |
 | --- | --- | --- |
-| [ScreenCaptureKit, WWDC22](https://developer.apple.com/videos/play/wwdc2022/10155/) | GPU destekli tamponlar, yapılandırılabilir yakalama ve yüzey yaşam süresi | Kopya/tampon maliyetini düşük tut; gerçek akış henüz yok |
-| [VideoToolbox düşük gecikme, WWDC21](https://developer.apple.com/videos/play/wwdc2021/10158/) | Donanım H.264 ve gecikmeye yönelik kodlama yolu | Donanım kullanımı çalışma anında doğrulanacak; belirli tasarruf garantisi yok |
-| [MenuBarExtra](https://developer.apple.com/documentation/swiftui/menubarextra) | Küçük menü çubuğu uygulaması API'si | SwiftUI iskeleti; yerel SDK derlemesiyle API kontrolü |
-| [WPF overview](https://learn.microsoft.com/en-us/dotnet/desktop/wpf/overview/) | WPF yalnızca Windows'ta çalışır | Sonraki aşama için WPF tercihi; Mac kontrolü Windows testi yerine geçmez |
+| [MenuBarExtra](https://developer.apple.com/documentation/swiftui/menubarextra) ve [HIG menü çubuğu](https://developer.apple.com/design/human-interface-guidelines/the-menu-bar) | Küçük native menü ve SF Symbol; menüye erişim tek yol olmamalı | Kontrol penceresi de eklendi, açılış/sonuç görsel olarak incelendi |
+| [SwiftUI Window](https://developer.apple.com/documentation/swiftui/window) | Tek kontrol penceresi ve openWindow ile öne getirme; macOS 13+ | Proje hedefi Observation nedeniyle 14.0 olarak korundu |
+| [ScreenCaptureKit örneği](https://developer.apple.com/documentation/screencapturekit/capturing-screen-content-in-macos) | Ekran kimliğiyle filtre ve frame metadata complete kontrolü | Örnek 15+; kullandığımız SDR API'ler 14 hedefinde derlenip bu cihazda çalıştı |
+| [SCStreamConfiguration](https://developer.apple.com/documentation/screencapturekit/scstreamconfiguration) ve [queueDepth](https://developer.apple.com/documentation/screencapturekit/scstreamconfiguration/queuedepth) | NV12, 1080p, queueDepth 3, ses kapalı | Gerçek 30/60 hedefli akış çalıştı; HDR/diğer OS sürümleri test edilmedi |
+| [ScreenCaptureKit WWDC22](https://developer.apple.com/videos/play/wwdc2022/10155/) | GPU-backed tamponlar ve yüzey ömrü | Gereksiz kopyalar önlendi; tüm sistemde sıfır kopya ispatlanmadı |
+| [VideoToolbox](https://developer.apple.com/documentation/videotoolbox) ve [düşük gecikme açıklaması](https://developer.apple.com/videos/play/wwdc2021/10158/) | Doğrudan H.264 oturumu, frame reordering kapalı | Donanım-required gerçek/sentetik kodlama başarılı; uçtan uca gecikme henüz ölçülmedi |
+| [Hardware-required sözleşmesi](https://developer.apple.com/documentation/videotoolbox/kvtvideoencoderspecification_requirehardwareacceleratedvideoencoder) | Donanım yoksa oluşturma başarısız olmalı; yazılıma fallback yok | Opsiyonel UsingHardware raporu bu düşük gecikmeli encoder'da desteklenmedi; sözleşme ve başarı ayrı açıklandı |
+| [VTSessionCopyProperty](https://developer.apple.com/documentation/videotoolbox/vtsessioncopyproperty(_:key:allocator:valueout:)) | CF Copy sonucunun sahipliği ve release gereksinimi | Unmanaged.takeRetainedValue ile bırakılıyor |
+| [WPF overview](https://learn.microsoft.com/en-us/dotnet/desktop/wpf/overview/) | Windows-only alıcı kabuğu için gelecekteki tercih | Windows projesi henüz yok; macOS testi Windows doğrulaması değildir |
 
-Apple belge indirme script'i DNS kısıtı nedeniyle çalışmadı. Video transkriptleri ve Microsoft sayfası resmi web aracıyla okundu. MenuBarExtra aramasında API bilgisi görüldü, tam Markdown belgesi web aracı tarafından içerik türü nedeniyle okunamadı. HIG menü sayfasının tam metni de alınamadı; güncel HIG uyumu kapsamlı doğrulanmış sayılmaz. API kullanılabilirliği yerel derleyiciyle ayrıca sınanır.
+Apple Markdown/DocC metinleri bu çalışmada resmi indirme script'iyle alınarak okundu; depoya bütün belgeler kopyalanmadı. İlk ağ/Markdown erişim hataları sonraki resmi fetch ile giderildi. VideoToolbox buffer ömrü, artan PTS, senkron/asenkron callback ve CompleteFrames sözleşmeleri ayrıca kurulu SDK başlıklarından okundu.
 
-## Uygulama öncesi yeniden doğrulanacak konular
+CGVirtualDisplay için Apple public sözleşmesi yoktur. Yerel Objective-C runtime sınıf/seçici/type encoding çıktıları incelendi ve köprü bu imzaları kontrol ediyor. [Chromium'un kendi test kaynağı](https://chromium.googlesource.com/chromium/src/+/HEAD/ui/display/mac/test/virtual_display_util_mac.mm) davranış araştırmasında yardımcı birincil uygulama kaynağı olarak okundu; kütüphane veya uygulama kodu projeye alınmadı. Asıl uyumluluk dayanağı bu cihazdaki 20 döngü ve gerçek ekran deneyidir; Apple sürüm desteği garantisi yoktur.
 
-- CGVirtualDisplay için public API sözleşmesi yoktur. Mevcut sürümde symbol/bridge, yaşam döngüsü ve destek matrisi deneyle doğrulanacak. Önceki konuşmada geçen BetterDisplay/SimpleDisplay kodları bu projeye alınmadı.
-- ScreenCaptureKit frame metadata, idle davranışı, queueDepth üst sınırı, imleç yakalama ve izin API'leri uygulanmadan önce ilgili güncel resmi sembol belgeleri okunacak.
-- VideoToolbox donanım zorunluluğu, düşük gecikme ve piksel biçimi desteği kurulu SDK ve çalışma anında kontrol edilecek.
-- Network.framework/SslStream TLS kimlik doğrulaması, pinning ve iki uçlu kimlik yönetimi henüz uygulanmadı; güvenli çalıştığı varsayılmıyor.
-- Media Foundation decoder/D3D sunum entegrasyonu ve gerçek Windows GPU desteği deney gerektiriyor.
-- Uygulama imzası, izin açıklamaları ve dağıtım gereksinimleri gerçek app target/OS kararıyla tamamlanacak.
+Public CoreGraphics ekran listesi/yapılandırması ve kCGConfigureForAppOnly kurulu SDK'dan kontrol edildi. Yerel ekran listesi bazen stale kaldığından yalnızca geçişte sınırlı boş yapılandırmayla eşitleme yapıldı; kalıcı ekran düzeni yazılmadı. System Settings'te genişletilmiş 1080p ve kaldırma görsel olarak doğrulandı.
 
-## Başlangıç doğrulaması
+İmza için mevcut yerel Apple Development kimliği kullanıldı. Yerel codesign designated requirement çıktısında identifier + Apple certificate chain/CN görüldü; aynı kimlikle yeniden derleme sonrası izin korundu. Apple TN2206 sayfasına web erişimi başarısız oldu; bu nedenle o sayfanın güncel metninin doğrulandığı iddia edilmez. Özel anahtar/sertifika depoya veya başka servise aktarılmadı.
 
-- `sh scripts/build-macos.sh`: Release derlemesi başarılı; `build/MacBridge.app` oluşturuldu ve yerel ad-hoc imzalandı. İlk sandbox denemesi standart Swift önbellek dizinlerine erişemedi; aynı komut izinli yürütmeyle tamamlandı. Bu sorun uygulama kaynak kodunda bir derleme hatası değildi.
-- `sh -n scripts/build-macos.sh`: shell sözdizimi kontrolü geçti.
-- İlk iskelette dosya biçimleri ve yerel Markdown bağlantıları kontrol edildi. Windows kaynakları kapsam daraltılırken kaldırıldı; güncel dosya kontrolü ayrıca tekrarlandı.
-- Mac uygulaması görsel olarak açılıp incelenmedi; VoiceOver ve açık/koyu görünüm doğrulanmadı.
-- Windows projesi sonraki aşamaya bırakıldı; şu an Windows kaynakları, derlemesi veya çalıştırması yoktur.
-- Sanal ekran, video pipeline, ağ güvenliği ve enerji/RAM/CPU ölçümleri henüz uygulanmadı veya denenmedi.
-
-
-## Sanal ekran geliştirmesi — 6 Kasım 2026
-
-- Apple MenuBarExtra belgesi ve HIG “The menu bar” tam metni resmi indirme script'iyle bu aşamada başarıyla alınıp ilgili menü bölümleri okundu. Önceki erişim sorunu bu iki kaynak için giderildi. [MenuBarExtra](https://developer.apple.com/documentation/swiftui/menubarextra), [HIG](https://developer.apple.com/design/human-interface-guidelines/the-menu-bar).
-- Public CoreGraphics yapılandırma, online display listesi ve `kCGConfigureForAppOnly` sözleşmeleri kurulu macOS 27.2 SDK başlıklarından kontrol edildi. Deneme yalnızca uygulama ömürlü yapılandırma kullanıyor.
-- Private CGVirtualDisplay için Apple public sözleşmesi yok. Yerel Objective-C runtime sınıf/seçici/type encoding çıktıları incelendi. [Chromium'un kendi test kaynağı](https://chromium.googlesource.com/chromium/src/+/HEAD/ui/display/mac/test/virtual_display_util_mac.mm) davranış araştırmasında yardımcı birincil uygulama kaynağı olarak okundu; projeye Chromium kodu veya kütüphanesi dahil edilmedi. Çağrıların uyumluluk dayanağı yerel ABI deneyi; Apple destek garantisi yok.
-- Minimum derleme OS sürümü 13 → 14 yükseltildi; Observation kullanılıyor. Eski sistemler için fallback eklenmedi. Yerel Xcode/SDK değiştirilmedi.
-- İlk testler yansıtma ve CoreGraphics yerel önbellek sorunlarını ortaya çıkardı. Oluşturma/düzenleme adımları ayrıldı, yalnızca geçişte eşitleme yapıldı. Sonuçlar ve kalan sınırlar [deney kaydında](virtual-display-validation.md).
-
-Son sanal ekran doğrulaması: 3 Swift Testing testi geçti (anında iptal, normal menü oturumu, 20 ekran döngüsü). Bu sonuç ilk iskelet doğrulamasına ek olarak alınmıştır.
+Güncel sonuçlar: 8 test geçti; gerçek 30/60 profilleri ve normal arayüz akışı çalıştı; Release ve yerel imza doğrulaması başarılı. Ayrıntılı ölçüm/sınırlar [medya kaydında](capture-validation.md), sanal ekran tarihçesi [ekran kaydında](virtual-display-validation.md). Uzun süreli enerji, sabit 60 FPS, kilit/uyku, çökme ve Windows testleri açık kalıyor.

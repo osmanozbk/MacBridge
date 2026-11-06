@@ -18,7 +18,7 @@ Private sistem sınıfları ve kullanılan ABI imzaları önce kontrol edilir. H
 
 Arayüz kontrol aracı iki denemede zaman aşımına uğradı. Uygulama açılış komutu başarılı olsa da menü görünümü, VoiceOver, açık/koyu görünüm, Sistem Ayarları ekranı, gerçek pencere taşıma/geri dönüş, uyku/uyanma ve çökme senaryoları görsel olarak doğrulanmadı.
 
-20 döngü sonucu bellek sızıntısızlığı veya düşük enerji tüketimi garantisi değildir. CPU, fiziksel bellek, WindowServer ve pil karşılaştırması yapılmadı. Ekran yakalama, donanım encoder ve ağ aktarımı henüz yoktur. Kullanılan sistem dışındaki macOS sürümleri test edilmedi.
+20 döngü sonucu bellek sızıntısızlığı veya düşük enerji tüketimi garantisi değildir. CPU, fiziksel bellek, WindowServer ve pil karşılaştırması yapılmadı. Bu kayıt sanal ekran aşamasına aittir. Sonraki adımda yerel yakalama/kodlama kodu eklendi; güncel doğrulama sınırları capture-validation.md içindedir. Ağ aktarımı henüz yoktur. Kullanılan sistem dışındaki macOS sürümleri test edilmedi.
 
 ## Elle kontrol
 
@@ -29,3 +29,8 @@ Arayüz kontrol aracı iki denemede zaman aşımına uğradı. Uygulama açılı
 5. Tekrar oluşturup menüden “Çıkış” yap; MacBridge ekranının kaldırıldığını kontrol et.
 
 İlk denemelerde kaydedilmemiş önemli iş pencereleri yerine boş bir pencere kullanmak, pencere konumunu geri kontrol etmeyi kolaylaştırır.
+
+
+## Sonraki doğrulama güncellemesi
+
+Aynı gün kontrol penceresi eklendikten sonra arayüz aracı çalıştı. Sistem Ayarları’nda MacBridge → Use as: Extended display ve 1920 × 1080 (Default) görüldü. Kaldırınca yalnızca Built-in Display kaldı. Normal 30 saniyelik deney, kalıcı sonuç özeti, Cmd+Q ve yeniden açılış kontrol edildi. Yeniden açılışta sanal ekran kapalı ve ekran kaydı izni hazırdı. Önceki “görsel kontrol yapılamadı” notu ilk denemelerin tarihçesidir; bu kontroller artık tamamlandı. Başka uygulama pencereleri, çökme, uyku/kilit ve uzun süreli bellek kontrolleri hâlâ yapılmadı.

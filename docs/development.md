@@ -16,9 +16,9 @@ sh scripts/build-macos.sh
 open build/MacBridge.app
 ```
 
-Swift paketi Xcode'da macOS/Package.swift ile de açılabilir. Script, Release binary'sini basit bir .app içine koyar ve yerel ad-hoc imza atar. Uygulama menü çubuğunda sanal ekran oluşturma/kaldırma, ekran ayarları ve çıkış öğelerini sunar. Ekran ana ekranın sağına yerleştirilir; çıkış oturumu durdurur. Cihaz listesi ve yayın başlatma işlevi henüz yoktur.
+Swift paketi Xcode'da macOS/Package.swift ile de açılabilir. Script, Release binary’sini basit bir .app içine koyar. Yerel Apple Development kimliği varsa onunla, yoksa uyarı vererek ad-hoc imzalar. Uygulama menü çubuğunda sanal ekran oluşturma/kaldırma, ekran ayarları ve çıkış öğelerini sunar. Ekran ana ekranın sağına yerleştirilir; çıkış oturumu durdurur. Menüde 30/60 FPS süreli yerel kodlama deneyleri de vardır. Cihaz listesi ve ağ yayını henüz yoktur.
 
-Şimdiki Info.plist yalnızca başlangıç kimliğini ve menü uygulaması davranışını içerir. Ekran yakalama eklenmeden önce kararlı bundle/signing kimliği, ilgili izinler ve gerçek app target gereksinimi değerlendirilir. SwiftPM iskeleti dağıtım paketi veya kalıcı izin yönetimi çözümü olarak sunulmaz. Gerektiğinde sade bir Xcode app target'a geçilir; proje üretim aracı bağımlılığı sırf bu amaçla eklenmez.
+Şimdiki Info.plist yalnızca başlangıç kimliğini ve menü uygulaması davranışını içerir. Bundle kimliği local.macbridge.sender olarak sabittir. Script’in seçtiği yerel Apple Development imzası bu makinede kullanıldı; aynı kimlikle yeniden derleme sonrasında izin korundu. Yakalama izni menüde kullanıcı tarafından başlatılır. İmza kimliği değişirse veya ad-hoc fallback kullanılırsa macOS yeniden izin isteyebilir. Birden çok kimlikte seçimi sabitlemek için MACBRIDGE_SIGNING_IDENTITY ortam değişkeniyle yerel kimlik adı veya SHA-1 verilebilir. Özel anahtar Keychain içinde kalır; dağıtım/notarization yapılmadı. SwiftPM iskeleti dağıtım paketi veya kalıcı izin yönetimi çözümü olarak sunulmaz. Gerektiğinde sade bir Xcode app target'a geçilir; proje üretim aracı bağımlılığı sırf bu amaçla eklenmez.
 
 ## Windows — sonraki aşama
 
@@ -43,3 +43,29 @@ Test 20 kez ekran oluşturup kaldırır; masaüstü kısa süreli yeniden düzen
 İlk iskeletin derlenmesi, sanal ekranın veya aktarımın çalıştığı anlamına gelmez. Performans testi ancak gerçek pipeline olduğunda anlamlıdır. Başlangıç doğrulaması sonuçları docs/sources.md içinde tutulur. UI açma, VoiceOver ve karanlık/açık görünüm kontrolü yapılmadıysa açıkça belirtilir.
 
 Geliştirme derlemesinin .build ve build çıktıları .gitignore kapsamındadır. Kaynak arşivi paylaşılırken bunlar eklenmez. Eşleştirme anahtarları, ekran görüntüleri ve Instruments izleri repoya konmaz; gerekiyorsa anonimleştirilmiş ölçüm özeti eklenir.
+
+
+## Medya testleri ve ölçüm
+
+```sh
+MACBRIDGE_MEDIA_TEST=1 swift test --package-path macOS --configuration release
+```
+
+Sentetik NV12 görüntüleri gerçek donanım encoder'a verir; ekran kaydı izni istemez ve ekrandaki içerikleri okumaz. Varsayılan testlerde sayaç kapasitesi, hatalı hedef ekran ve iptal gibi izinsiz kontroller çalışır; donanım/ekran testleri opt-in'dir. Tüm kontroller için iki env değişkeni birlikte verilebilir. Performans ölçerken ekran döngüsü testleriyle encoder testlerini birlikte çalıştırma; birbirlerinin yükünü etkilerler.
+
+Gerçek yakalama için build/MacBridge.app içindeki menüden ekran kaydı izni verilir. İzin sonrası macOS yeniden başlatma isterse yalnızca MacBridge'i kapat/aç. Sanal ekranı oluştur, 30 FPS deneyi başlat, 30 saniye sonunda sayaç ve hatayı kontrol et. Aynı koşullarda 60 FPS ile tekrar et. Bu aşamada deney sonucu uygulama kapanınca tutulmaz; kareler hiçbir zaman dosyaya yazılmaz.
+
+scripts/measure-process.py yalnızca geliştirme aracıdır, uygulamanın runtime bağımlılığı değildir. Python 3 ve macOS ps kullanır. Komut/ekran içeriğini okumaz; hedef sürecin CPU zamanı ve RSS'ini örnekler. [Optimizasyon belgesindeki](performance.md) yöntemi ve sınırları dikkate al.
+
+
+## Gerçek uygulama üzerinden otomatik yakalama testi
+
+Uygulamanın kendi TCC kimliği kullanılsın diye xctest yerine paket Launch Services ile başlatılır. Ekran kaydı izninin kullanıcı tarafından verilmiş olması gerekir. Başka bir MacBridge örneği kapalı olmalı. Komutu proje kökünde çalıştır:
+
+```sh
+open -W -n -a "$PWD/build/MacBridge.app" --stdout "$PWD/build/capture-30.jsonl" --stderr "$PWD/build/capture-30.stderr" --args --validate-capture --fps=30
+```
+
+60 profili için dosya adları ve --fps=60 kullanılır. stdout append edilebilir; her koşunun son JSON satırını değerlendir veya her koşu için yeni dosya adı seç. Bu mod kendi sanal ekranını ve hareketli test penceresini oluşturur, gerçek akışı 30 saniye çalıştırır, temizler, JSON raporlar ve uygulamadan çıkar. Fiziksel ekran ya da kullanıcı penceresi sürüklenmez. Normal çalışma sırasında bu test modu etkin değildir.
+
+passed=true yalnızca hata olmaması, en az bir kare kodlanması ve ekran kümesinin geri dönmesi anlamına gelir. Sabit 30/60 FPS, metin netliği, pil ömrü veya sızıntısızlık sertifikası değildir. Rapor yalnızca sayılar ve hata bilgisi içerir; görüntü dosyası oluşturulmaz.

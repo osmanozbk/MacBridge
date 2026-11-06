@@ -1,6 +1,6 @@
 # Mac optimizasyonu ve ölçüm planı
 
-Bu projenin temel kalite belgesidir. Hedef MacBook Air M4'te düşük ek enerji tüketimi, düşük CPU yükü ve sınırlı, kararlı bellektir. Kablolu ekranla aynı pil tüketimi veya sıfır gecikme taahhüt edilmez. Henüz performans ölçümü yapılmadı.
+Bu projenin temel kalite belgesidir. Hedef MacBook Air M4'te düşük ek enerji tüketimi, düşük CPU yükü ve sınırlı, kararlı bellektir. Kablolu ekranla aynı pil tüketimi veya sıfır gecikme taahhüt edilmez. Kısa CPU/RSS ön örnekleri ve gerçek kare sayıları alındı; standart süreli/tekrarlı enerji ve bellek kabul ölçümü henüz yapılmadı. Sonuçlar capture-validation.md içindedir.
 
 ## Önce ölçülebilir davranış
 
@@ -16,17 +16,17 @@ Uygulamanın CPU yüzdesi tek başına yeterli değildir. Sanal masaüstü Windo
 4. Ham görüntü için NV12 gibi encoder'ın kabul ettiği biçim değerlendirilir. Renk/ölçek dönüşümü zincirleri biriktirilmez. Son karar destek ve netlik deneyine bağlıdır.
 5. UI ana thread'i yalnızca arayüz ve hafif durum güncellemelerini işler. Her karede UI gözlemi, Task üretimi veya log yazımı yapılmaz.
 6. Statik masaüstünde yeni görüntü üretimi yoksa gereksiz kodlama/gönderim azaltılır. İmleç, yeni alıcı, yeniden bağlantı ve gerekli anahtar kareler ayrıca ele alınır; yalnızca piksel değişmedi diye görünür güncelleme kaybedilmez.
-7. İstemci yokken ekran yakalama, encoder ve video aktarımı çalışmaz. Bağlantı için sürekli tarama/polling ve sık zamanlayıcılar kullanılmaz.
+7. Üretim kullanımında istemci yokken ekran yakalama, encoder ve video aktarımı çalışmaz. Kullanıcının açıkça başlattığı süreli yerel tanılama deneyi bu kuralın geliştirme istisnasıdır. Bağlantı için sürekli tarama/polling ve sık zamanlayıcılar kullanılmaz.
 8. Yerel önizleme sürekli açık tutulmaz. Tanılama istatistikleri gerekiyorsa düşük sıklıkta örneklenir ve kapatılabilir olur.
 9. Kopmada işler iptal edilir; socket, stream, encoder, tampon ve sanal ekran kaynakları temizlenir. Gereksiz wake lock veya sistem uyumasını süresiz engelleme eklenmez.
 
-Mevcut sanal ekran sürümünde sürekli timer, görüntü yakalama, encoder, ağ servisi veya otomatik tarama yoktur. Yalnızca oluşturma/kaldırma geçişlerinde en fazla 60 denemeli durum kontrolü ve gerekirse CoreGraphics eşitlemesi vardır; denemeler arasında 50 ms asenkron beklenir. Sistem API çağrılarının kendi süresi eklenebileceği için bu değer kesin 3 saniyelik duvar saati garantisi değildir. Programatik 20 döngü testi kaynak temizliğinin ekran listesi tarafını sınar; bellek sızıntısı veya pil tasarrufu ölçümünün yerine geçmez.
+Uygulama boşta beklerken timer, görüntü yakalama, encoder, ağ servisi veya otomatik tarama çalışmaz. Kullanıcının açıkça başlattığı 30 saniyelik yerel medya deneyi sırasında yakalama/encoder çalışır ve UI saniyede bir özetlenir. Yalnızca oluşturma/kaldırma geçişlerinde en fazla 60 denemeli durum kontrolü ve gerekirse CoreGraphics eşitlemesi vardır; denemeler arasında 50 ms asenkron beklenir. Sistem API çağrılarının kendi süresi eklenebileceği için bu değer kesin 3 saniyelik duvar saati garantisi değildir. Programatik 20 döngü testi kaynak temizliğinin ekran listesi tarafını sınar; bellek sızıntısı veya pil tasarrufu ölçümünün yerine geçmez.
 
 ## Kuyruk ve gecikme bütçesi
 
 İlk deney için yakalama queueDepth değeri 3 ile başlatılır; yüzey kullanımına ve kare kaybına göre değerlendirilir. Apple'ın belgelenmiş üst sınırı aşılmaz. Capture havuzu, encoder'ın tuttuğu tamponlar ve uygulama kuyruğu ayrı ayrı sayılır; tek sayıyla toplam bellek gizlenmez. [Apple queueDepth](https://developer.apple.com/documentation/screencapturekit/scstreamconfiguration/queuedepth)
 
-Encoder öncesi en fazla bir bekleyen güncel ham kare hedeflenir. Tüketici yetişmezse eski bekleyen ham kare atılır. Kodlanmış H.264 verisi bağımlı kareler içerdiğinden rastgele paket/kare atılmaz. Tıkanmada üretim azaltılır; gerekirse oturum yeniden eşitlenip anahtar kareyle başlatılır.
+İleride encoder öncesi en fazla bir bekleyen güncel ham kare hedeflenir. Mevcut deneyde ayrı ham kare kuyruğu yoktur; encoder işlemindeki kare sayısı ikiyle sınırlandırılır ve kapasite doluysa yeni kare atlanır. Tüketici yetişmezse eski bekleyen ham kare atılır. Kodlanmış H.264 verisi bağımlı kareler içerdiğinden rastgele paket/kare atılmaz. Tıkanmada üretim azaltılır; gerekirse oturum yeniden eşitlenip anahtar kareyle başlatılır.
 
 Gönderim kuyruğuna hem bayt hem bekleme süresi sınırı konur. İlk mühendislik önerisi 4 MiB ve 100 ms'dir; bunlar doğrulanmış ürün değerleri değildir. Sınırı aşan tek bir frame de sınırsız tahsise yol açamaz. Boyut limiti, bitrate ve anahtar kare boyutuyla birlikte ayarlanır. OS socket tamponları ve Windows decode kuyruğu da izlenir. TCP'ye teslim edilmiş veri geri alınamaz; baştan üretim ve yazma hızı denetlenir.
 
@@ -39,7 +39,7 @@ Gönderim kuyruğuna hem bayt hem bekleme süresi sınırı konur. İlk mühendi
 | Akıcılık | Önce sabit 30 FPS ile ölçüm, ardından 60 FPS karşılaştırması |
 | Ürün hedefi | Harekette 60 FPS'e kadar, durgun içerikte gereksiz işi azaltma |
 | Pil tercihi | 30 FPS seçeneği; otomatik geçiş sonraki adım |
-| Bitrate | Netlik/ağ ölçümünden sonra belirlenecek; şimdilik sonuç yok |
+| Bitrate | Yerel deney için geçici 12 Mbit/s hedef; netlik/ağ ölçümüyle doğrulanmadı |
 
 Uyarlanabilir çalışma ilk iskelette mevcut değildir. Başta sabit profil, sonra tek değişkenli karşılaştırma kullanılır. Sürekli çözünürlük veya encoder oturumu değiştirerek ek maliyet yaratılmaz. 4K, HDR, HEVC ve yüksek Retina ölçekleri ilk hedef değildir.
 
@@ -85,3 +85,18 @@ Enerji yöntemi ve sonuç / termal durum:
 Gecikme yöntemi ve p50-p95 / kare kaybı / maksimum kuyruk:
 Önceki sürüm farkı / karar / sınırlamalar:
 ```
+
+
+## Uygulamaya yük eklemeden CPU/RSS örnekleme
+
+Uygulama PID'sini Activity Monitor'dan veya `pgrep -x MacBridge` ile öğren. Aşağıdaki 12345 örnek PID'dir. Aynı koşullarda boşta, yalnızca sanal ekran açıkken ve aktif 30/60 deneyleri sırasında ayrı kayıtlar al:
+
+```sh
+python3 scripts/measure-process.py --pid 12345 --seconds 30 --output build/metrics-idle.json
+```
+
+Süre 1–3600 saniye arasında seçilebilir. Varsayılan örnekleme aralığı yaklaşık 1 saniyedir. build altındaki ham kayıtlar Git'e girmez. Ortalama CPU iki örnek arasındaki süreç CPU zamanından hesaplanır; %100 bir CPU çekirdeğine karşılık gelir. RSS KiB olarak kaydedilir; physical footprint, toplam unified memory veya gerçek bellek sızıntısı ölçümü değildir. Kısa örnekleme tepe tahsislerini kaçırabilir.
+
+Bu araç GPU, medya donanımı, VideoToolbox yardımcı süreçleri, WindowServer veya pil gücünü ölçmez. Toplam enerji için yukarıdaki Instruments/powermetrics karşılaştırması ayrıca gerekir. Gerçek ekran ve kısa kaynak örnekleri alındı; eş süre/ısınma/tekrar sağlanmadan bunlardan kararlı aktarım maliyeti veya pil bütçesi çıkarılmaz. Sayaçlar sadece donanım işlev testi ve kuyruk sınırını gösterir; hedef 60 FPS'in sürekli korunduğunu veya pil optimizasyonunun tamamlandığını kanıtlamaz.
+
+--validate-capture modundaki Canvas yalnızca test kaynağı üretmek için 30/60 hedefiyle çizilir; bu çizim CPU/RSS örneğine dahildir. Normal uygulamada bu kaynak ve onun çizim zamanlaması yoktur. Uygulama boşta açıkken 18 saniyelik örnekte ps çözünürlüğünde %0 CPU ve kararlı ~100,6 MiB RSS görüldü; bu kısa örnek sıfır enerji veya sızıntısızlık garantisi değildir.
