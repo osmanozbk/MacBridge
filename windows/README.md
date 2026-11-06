@@ -1,8 +1,8 @@
 # MacBridge Windows alıcısı
 
-İlk native WPF uygulama iskeleti: .NET 10, C#, bir pencere, F11 ile tam ekran geçişi ve Esc ile tam ekrandan çıkış. İlk gerçek cihaz hedefi Windows 11 x64; farklı mimari/sistemler doğrulanmadı.
+Native WPF alıcı başlangıcı: .NET 10, C#, bir pencere, F11 ile tam ekran geçişi ve Esc ile tam ekrandan çıkış. İlk gerçek cihaz hedefi Windows 11 x64; farklı mimari/sistemler doğrulanmadı.
 
-**Bu sürüm henüz Mac görüntüsü almaz.** TLS/eşleştirme, H.264 çözme ve GPU sunumu sonraki geliştirmelerdir. Pencere durum metni bunu açıkça belirtir. Ağ portu açmaz, firewall kuralı eklemez, görüntü kaydetmez, telemetri veya sürekli timer çalıştırmaz. Üçüncü taraf NuGet paketi yoktur. WPF pencere göstermek içindir; donanım decoder uygulanmış sayılmaz.
+**Bu sürüm henüz Mac görüntüsü almaz.** 0.1.1 sürümünde süreli TLS bağlantı deneyi eklendi; karşılıklı eşleştirme, H.264 çözme ve GPU sunumu sonraki geliştirmelerdir. Pencere durum metni bunu açıkça belirtir. Başlangıçta port açmaz; kullanıcı TLS deneyi başlatırsa seçilen yerel IP üzerinde 54433 en fazla iki dakika dinlenir. Firewall kuralı eklemez, görüntü kaydetmez veya telemetri çalıştırmaz. Üçüncü taraf NuGet paketi yoktur. WPF pencere göstermek içindir; donanım decoder uygulanmış sayılmaz.
 
 ## Windows bilgisayarda geliştirme
 
@@ -66,3 +66,8 @@ Yerel .NET SDK 10.0.301 ile win-x64 Release build ve framework-dependent publish
 ### Windows cihaz testi (kullanıcı bildirimi) — 6 Kasım 2026
 
 Kullanıcı, Windows uygulamasının açıldığını, F11 ile tam ekrana geçebildiğini ve Esc ile çıkabildiğini bildirdi. Bu sonuç bağımsız olarak doğrulanmadı. Windows sürümü, GPU ve ölçek kaydedilmedi. DPI, yüksek kontrast, büyütülmüş pencereden dönüş, kod çözücü ve ağ testleri bekliyor.
+
+
+## 0.1.1 — TLS deneyi
+
+Eski uygulamayı kapat, yeni paketi ayrı klasöre çıkar. Yerel IPv4 listesinden Windows Ethernet adresini seçip “TLS deneyi başlat” düğmesine bas. Gösterilen 64 karakterlik SHA-256 parmak izini Mac tarafına ilet. Süre dolarsa yeniden başlatma yeni pin üretir. Deney gerçek ekran aktarmaz. [Yöntem, sınırlar ve testler](../docs/tls-probe.md). Yeni paket: build/MacBridge.Receiver-tls-probe-win-x64.zip. Kaynaktan çalıştırma için git pull --ff-only sonrası yukarıdaki dotnet run komutu yeterlidir.

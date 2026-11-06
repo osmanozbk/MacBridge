@@ -16,6 +16,8 @@
     <string>1</string>
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>MacBridge, yerel ağdaki Windows alıcısıyla güvenli bağlantıyı doğrulamak için erişim ister.</string>
     <key>LSUIElement</key>
     <true/>
 </dict>
