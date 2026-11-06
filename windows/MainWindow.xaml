@@ -25,6 +25,8 @@
                     <TextBlock Text="Yerel IPv4:" VerticalAlignment="Center" Margin="0,0,8,0" />
                     <ComboBox x:Name="InterfaceBox" Width="160" Margin="0,0,8,8"
                               AutomationProperties.Name="Dinlenecek yerel IPv4 adresi" />
+                    <Button x:Name="RefreshAddressesButton" Content="Adresleri yenile" Padding="10,5"
+                            Margin="0,0,8,8" Click="OnRefreshAddresses" />
                     <Button x:Name="StartProbeButton" Content="TLS deneyi başlat" Padding="10,5"
                             Margin="0,0,8,8" Click="OnStartProbe" />
                     <Button x:Name="StopProbeButton" Content="Durdur" Padding="10,5"

@@ -2,7 +2,7 @@
 
 Native WPF alıcı başlangıcı: .NET 10, C#, bir pencere, F11 ile tam ekran geçişi ve Esc ile tam ekrandan çıkış. İlk gerçek cihaz hedefi Windows 11 x64; farklı mimari/sistemler doğrulanmadı.
 
-**Bu sürüm henüz Mac görüntüsü almaz.** 0.1.1 sürümünde süreli TLS bağlantı deneyi eklendi; karşılıklı eşleştirme, H.264 çözme ve GPU sunumu sonraki geliştirmelerdir. Pencere durum metni bunu açıkça belirtir. Başlangıçta port açmaz; kullanıcı TLS deneyi başlatırsa seçilen yerel IP üzerinde 54433 en fazla iki dakika dinlenir. Firewall kuralı eklemez, görüntü kaydetmez veya telemetri çalıştırmaz. Üçüncü taraf NuGet paketi yoktur. WPF pencere göstermek içindir; donanım decoder uygulanmış sayılmaz.
+**Bu sürüm henüz Mac görüntüsü almaz.** 0.1.1 sürümünde süreli TLS bağlantı deneyi eklendi; karşılıklı eşleştirme, H.264 çözme ve GPU sunumu sonraki geliştirmelerdir. Pencere durum metni bunu açıkça belirtir. Başlangıçta port açmaz; kullanıcı TLS deneyi başlatırsa seçilen yerel IP üzerinde 54433 en fazla 15 dakika dinlenir. Firewall kuralı eklemez, görüntü kaydetmez veya telemetri çalıştırmaz. Üçüncü taraf NuGet paketi yoktur. WPF pencere göstermek içindir; donanım decoder uygulanmış sayılmaz.
 
 ## Windows bilgisayarda geliştirme
 
@@ -26,7 +26,7 @@ Depo private olduğu için GitHub hesabınla erişim gerekir; token veya parolay
 
 ## Sadece hazırlanan paketi açma
 
-Mac'te `build/MacBridge.Receiver-win-x64.zip` geliştirme paketi üretildi. Windows'a kopyalayıp ZIP'in tamamını çıkar; yalnızca EXE'yi ayırma. .NET 10 SDK yoksa x64 Desktop Runtime gerekir:
+Mac'te `build/MacBridge.Receiver-0.1.2-win-x64.zip` geliştirme paketi üretildi. Windows'a kopyalayıp ZIP'in tamamını çıkar; yalnızca EXE'yi ayırma. .NET 10 SDK yoksa x64 Desktop Runtime gerekir:
 
 ```powershell
 winget install --id Microsoft.DotNet.DesktopRuntime.10 --exact
@@ -70,4 +70,22 @@ Kullanıcı Windows üzerinde uygulamayı açtı ve pencere/F11 ile tam ekran/Es
 
 ## 0.1.1 — TLS deneyi
 
-Eski uygulamayı kapat, yeni paketi ayrı klasöre çıkar. Yerel IPv4 listesinden Windows Ethernet adresini seçip “TLS deneyi başlat” düğmesine bas. Gösterilen 64 karakterlik SHA-256 parmak izini Mac tarafına ilet. Süre dolarsa yeniden başlatma yeni pin üretir. Deney gerçek ekran aktarmaz. [Yöntem, sınırlar ve testler](../docs/tls-probe.md). Yeni paket: build/MacBridge.Receiver-tls-probe-win-x64.zip. Kaynaktan çalıştırma için git pull --ff-only sonrası yukarıdaki dotnet run komutu yeterlidir.
+Eski uygulamayı kapat, yeni paketi ayrı klasöre çıkar. Yerel IPv4 listesinden Windows Ethernet adresini seçip “TLS deneyi başlat” düğmesine bas. Gösterilen 64 karakterlik SHA-256 parmak izini Mac tarafına ilet. Süre dolarsa yeniden başlatma yeni pin üretir. Deney gerçek ekran aktarmaz. [Yöntem, sınırlar ve testler](../docs/tls-probe.md). 0.1.1 paketinin adı build/MacBridge.Receiver-tls-probe-win-x64.zip idi; güncel paket aşağıdaki 0.1.2 bölümündedir. Kaynaktan çalıştırma için git pull --ff-only sonrası yukarıdaki dotnet run komutu yeterlidir.
+
+
+## 0.1.2 — daha uzun deney ve değişen IP
+
+Dinleme süresi 15 dakikadır; süre ile hazır mesajı ReceiverProbeServer.ListenDuration üzerinden tek noktadan gelir. Bağlantı başına 5 saniye, aynı anda 1 bağlantı ve toplam 16 deneme sınırı korunur. 16 deneme dolarsa dinleyici 15 dakika dolmadan da kapanabilir. Durdur ile kapatılabilir; normal pencere kapanışında iptal edilip sunucu kaynakları bırakıldıktan sonra pencere kapanır. OS zorla sonlandırması/logoff bu normal kapanış kontrolünün yerine geçmez.
+
+Laptop/ağ değiştiğinde önce deneyi durdur, “Adresleri yenile” düğmesine bas, doğru yerel IPv4'ü seç ve deneyi tekrar başlat. Manuel yenileme önceki adres hâlâ mevcutsa seçimi korur; sürekli ağ taraması/polling eklenmedi. Her yeniden başlatmada yeni parmak izi oluşur. Yeni IP ve yeni parmak izi Mac tarafına bildirilmelidir; projede kullanıcıya ait adres sabitlenmez.
+
+Akış artık iki platformun kaynaklarının Mac'te güncellenip private GitHub'a pushlanması, Windows'ta pull ve gerçek cihaz testi şeklindedir:
+
+```powershell
+git pull --ff-only
+dotnet run --project windows/MacBridge.Receiver.csproj -c Release
+```
+
+Çalışan eski uygulamayı önce kapat. Yerel değişiklik varsa pull hatasını zorla reset ile geçme. Hazır x64 paketinin güncel adı build/MacBridge.Receiver-0.1.2-win-x64.zip; kaynak koddan denemede ZIP gerekmez.
+
+Bu sürüm Mac'te win-x64 Release olarak derlendi; gerçek Windows arayüzünde yeni yenileme/kapanış davranışı henüz denenmedi. Yerel .NET testinde doğru/yanlış pin, açık bir TCP istemcisi varken iptal, 3 saniyede sunucunun durması, portun yeniden bağlanabilmesi ve yeni kimlikle tekrar başlatma kontrol edilir. 15 dakika boyunca bekleyen süre testi yapılmaz.
