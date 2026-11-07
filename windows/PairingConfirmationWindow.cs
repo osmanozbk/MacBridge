@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 
 namespace MacBridge.Receiver;
@@ -32,5 +33,6 @@ internal sealed class PairingConfirmationWindow : Window
         content.Children.Add(buttons);
         Content = content;
         Closed += (_, _) => result.TrySetResult(false);
+        PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) { e.Handled = true; Close(); } };
     }
 }

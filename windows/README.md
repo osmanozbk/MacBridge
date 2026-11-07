@@ -116,3 +116,15 @@ F11 başlık/ayarlar/durum çubuğunu gizleyip videoyu tüm client alanına yaya
 ## 0.1.6 ölçüm sonucu
 
 Oturum sonunda Gelen/Gösterilen yanında decoder çağrısı ortalama/maksimumu, kuyruk ortalaması ve TLS onay yazma süresi görünür. Esc ile tam ekrandan çıkıp sonuç metnini seçerek kopyalayabilirsin. [Sayaç anlamları ve kısa koşu](../docs/video-timing.md). Güncellemeden önce çalışan alıcıyı kapat; `git pull --ff-only` sonrası mevcut Release çalıştırma komutunu kullan.
+
+## 0.1.7 — kısa kodla eşleştirme
+
+1. Çalışan alıcıyı kapatıp güncel paketin **tamamını** aç. MacBridge.Pairing.dll ve ThirdPartyNotices.txt de pakette olmalıdır. Çalıştırmak için mevcut .NET 10 x64 Desktop Runtime yeterlidir; hazır pakette CMake/C++ SDK gerekmez.
+2. Windows’ta **Mac ile eşleştir…** seç; Mac’te **Ekran ekle…** açıp Windows cihazını seç.
+3. İki ekrandaki altı hane aynıysa iki tarafta **Kod aynı, eşleştir** seç. Kod girme/kopyalama yoktur. Kod farklıysa iptal et. Kayıtlı cihaz varsa yeni eşleştirme onun yerini alır.
+4. Windows görüntü alıcısını otomatik açar. Mac listesinde **Bağlan** görünce seç. Bu aşamada görüntü oturumu hâlâ 30 saniyelik geliştirme deneyiyle sınırlıdır.
+5. Sonraki bağlantıda Windows’ta görüntü alıcısını açıp Mac’te cihazı seçmek yeterlidir. IP değişse de kayıtlı TLS kimliği doğrulanır.
+
+Eski parmak izi alanları “Cihaz eşleştirme ve tanılama” altında korunur. Keşif ilanı kimlik güveni değildir. Mac ve Windows’un aynı yerel ağda olması, yerel ağ erişimi ve Windows uygulamasının özel ağ güvenlik duvarı izni gerekir. Başarısız izin/keşif durumunda uygulama açık hata verir; güven sessizce kabul edilmez.
+
+Kaynak koddan derleme artık **CMake 3.25+** da ister (Visual Studio Installer → C++ CMake tools for Windows). İlk derleme, commitleri sabit yerel UKEY2 bağımlılıklarını indirir; sonraki derlemeler artımlıdır. Uygulama çalışırken internet/hesap/Google servisi kullanılmaz. [Bileşen ve lisanslar](../pairing/README.md), [kabul kaydı](../docs/easy-pairing.md).
