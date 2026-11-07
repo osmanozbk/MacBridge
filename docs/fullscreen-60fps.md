@@ -55,3 +55,5 @@ Kullanıcı güncel görüntü alıcısını başlattığını bildirdi. Mac imz
 Tek kredinin çevrim süresi, encoder ve ağ/decoder süreleri ayrı ölçülmeden darboğazın kesin kaynağı seçilmedi. Bu sonuçtan enerji/pil kazancı veya sağlık/ergonomi sonucu çıkarılmaz. Testte yalnızca uygulamanın sentetik penceresi kullanıldı; bitişte sanal ekran temizlendi.
 
 Kullanıcı daha sonra “oldu, gelen:398 gösterilen:398” yanıtıyla yeni tam ekranın görüntüyü doldurduğunu ve Windows sayaçlarının 398/398 olduğunu doğruladı. Böylece fiziksel laptopta tam ekran düzeltmesi ve bu kısa koşuda native sunum sayaçları kabul edildi. Gösterilen sayaç değeri uygulamanın başarılı Present çağrılarını ifade eder; optik ölçüm veya sabit 60 FPS kanıtı değildir. Yaklaşık 40 kare/s düzeyindeki nominal kısa koşu nedeniyle sabit 60 hedefi açık kalır.
+
+0.1.6 aşama sayaçları, 508 onaylı kısa koşu ve ölçüm sınırları: [Video zamanlaması](video-timing.md).

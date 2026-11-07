@@ -35,6 +35,12 @@ for mode in ['correct', 'correct-30', 'delay-ack', 'wrong-ack', 'stall', 'discon
             raise RuntimeError(f'{mode}: {report}')
         if report['frameRate'] != (30 if mode == 'correct-30' else 60):
             raise RuntimeError('Incorrect FPS profile')
+        if report['passed']:
+            transfer = report['transfer']
+            assert transfer['frames'] == report['acknowledgedFrames']
+            assert transfer['acknowledgementRoundTrip']['samples'] == transfer['frames']
+            assert transfer['activeSeconds'] > 0 and transfer['acknowledgedFramesPerSecond'] > 0
+            assert report['encoding']['completeCaptureFrames'] >= report['encodedFrames']
         if mode == 'correct' and report['acknowledgedFrames'] == 0:
             raise RuntimeError('No video acknowledged')
         if mode == 'wrong-ready' and report['encodedFrames'] != 0:

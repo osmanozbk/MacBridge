@@ -7,7 +7,7 @@ import VideoToolbox
 /// only touch the separately locked counters, so synchronous callbacks cannot
 /// deadlock shutdown or encode. No video data is retained by the counters.
 final class HardwareEncoder: @unchecked Sendable {
-    let counters = EncodingCounters()
+    let counters: EncodingCounters
     let usesHardware: Bool
     let hardwarePropertyAvailable: Bool
     let frameRate: Int
@@ -18,6 +18,7 @@ final class HardwareEncoder: @unchecked Sendable {
     private var lastTimestamp = CMTime.invalid
 
     init(frameRate: Int, onSample: (@Sendable (CMSampleBuffer) -> Void)? = nil, videoLink: VideoLink? = nil) throws {
+        counters = EncodingCounters(collectCaptureTiming: videoLink?.collectTimings == true)
         self.videoLink = videoLink
         self.onSample = onSample
         guard frameRate == 30 || frameRate == 60 else { throw MediaPipelineError.invalidFrameRate }
@@ -96,7 +97,7 @@ final class HardwareEncoder: @unchecked Sendable {
                 return false
             }
             let networkTicket = videoLink?.reserveFrame()
-            if videoLink != nil && networkTicket == nil { counters.recordSkipped(); return false }
+            if videoLink != nil && networkTicket == nil { counters.recordNetworkGateRejection(); return false }
             guard let ticket = counters.reserve() else {
                 if let networkTicket { videoLink?.releaseFrame(networkTicket) }
                 return false
@@ -110,12 +111,13 @@ final class HardwareEncoder: @unchecked Sendable {
                 session, imageBuffer: pixelBuffer, presentationTimeStamp: timestamp,
                 duration: CMTime(value: 1, timescale: Int32(frameRate)), frameProperties: nil, infoFlagsOut: &flags
             ) { status, _, sample in
+                let completedAt = DispatchTime.now().uptimeNanoseconds
                 let bytes = sample?.dataBuffer.map { CMBlockBufferGetDataLength($0) } ?? 0
                 if status == noErr, let sample, bytes > 0 {
                     onSample?(sample)
                     if let networkTicket { videoLink?.submit(sample, ticket: networkTicket) }
                 } else if let networkTicket { videoLink?.releaseFrame(networkTicket) }
-                counters.finish(ticket, status: status, bytes: bytes)
+                counters.finish(ticket, status: status, bytes: bytes, completedAt: completedAt)
             }
             if result != noErr {
                 if let networkTicket { videoLink?.releaseFrame(networkTicket) }

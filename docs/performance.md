@@ -123,3 +123,5 @@ Aktarımda tek kredi vardır: Windows decoder girdisini onaylamadan yeni ham kar
 Kredi doluyken son statik güncellemenin kaybolmaması için tek en güncel ham yüzey tutulur; bu ek yüzey toplam bellek hesabına dahildir. Bekleyen eski ham yüzey yenisiyle değiştirilir. Kredi gelince yalnızca alan doluysa bir media işi planlanır; sağlıklı akışta her kare için ayrı Task/Dispatch işi eklenmez. İki uçta TCP_NODELAY, küçük decoder onaylarının Nagle beklemesine takılmasını önler.
 
 0.1.5’te 60 FPS kullanıcı isteğiyle varsayılan profil oldu; düşük enerji/karşılaştırma için 30 korunur. Tek kredi ve mevcut byte/yüzey sınırları büyütülmedi. Gerçek Wi-Fi’da 60’a ulaşılıp ulaşılmadığı, metin netliği ve CPU/pil karşılaştırması henüz kabul edilmedi. [İlk testler ve koşul sınırları](fullscreen-60fps.md).
+
+0.1.6 aşama sayaçları, 508 onaylı kısa koşu ve ölçüm sınırları: [Video zamanlaması](video-timing.md).
