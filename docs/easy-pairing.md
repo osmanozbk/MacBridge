@@ -22,7 +22,7 @@ Ortak native kısa kod state machine’i yerine kullanıcı koşullu onayıyla y
 - 20 UKEY2 oturumunda ve 256 bozuk paket girdisinde aynı kod/commitment bütünlüğü, kullanıcı onayı olmadan şifreli kanalın açılmaması, D2D kimlik verisi, tekrar oynatma ve boyut sınırları geçti.
 - C# bağlama/framing, hatalı boyut, eksik gövde, ret, yanlış rol ve iptal kontrolleri geçti.
 - Swift istemci ↔ C# alıcı gerçek loopback TCP görüşmesi: aynı kod, geçici sertifika aktarımı, macOS sertifika politikası ve karşılıklı şifreli alındı geçti; kullanıcı güven depolarına dokunulmadı.
-- [Windows CI 42370132197](https://github.com/osmanozbk/MacBridge/actions/runs/42370132197) geçti: MSVC/native + WPF, UKEY2/C# sınırları, gerçek Windows DNS-SD ilan/kaldırma/iptal ve F11/Esc video geometrisi. Gerçek Mac → Windows keşfi ve iki cihazlı kullanıcı kabulü henüz tamamlanmadı.
+- [Windows CI 42370132197](https://github.com/osmanozbk/MacBridge/actions/runs/42370132197) geçti: MSVC/native + WPF, UKEY2/C# sınırları, gerçek Windows DNS-SD ilan/kaldırma/iptal ve F11/Esc video geometrisi. Gerçek Mac → Windows keşfi ve ilk eşleştirme kullanıcı tarafından aşağıdaki kabul kaydında doğrulandı; sonraki bağlantı/yeniden başlatma kontrolleri açık.
 
 ## API/kaynak kararı
 
@@ -87,3 +87,13 @@ Mac entegrasyonunda, BoringSSL'nin process/thread callback'leri nedeniyle ilk ku
 [Windows 0.1.7 win-x64 paketi](https://github.com/osmanozbk/MacBridge/actions/runs/42371431619/artifacts/13574021397) indirildi. EXE, Video DLL ve Pairing DLL PE/x64 olarak kontrol edildi; sekiz dosyalı ZIP bütünlüğü ve utf8_range dahil lisans metinleri doğrulandı. Yerel yeniden paketlenen ZIP 1.021.744 bayt. Artifact 7 gün tutulur; çalışma için .NET 10 x64 Desktop Runtime gerekir. C++/CMake hazır paketi çalıştırmak için gerekmez.
 
 Bu kabul fiziksel iki cihazdaki mDNS ve kullanıcı onayı testi yerine geçmez; gerçek test sonucu ayrıca kaydedilir. Son Mac değişiklikleri yalnızca kütüphane ömrü ve hazır ilanı sonrası tek seferlik otomatik ilk bağlantıdır; Windows protokol/binary kaynakları bu CI başından sonra değiştirilmedi.
+
+## Gerçek iki cihaz kabulü — 7 Kasım 2026
+
+Kullanıcı Windows'ta güncel kaynağı pull edip Release çalıştırdı; ilk native derleme sonrası uygulama açıldı. Kullanıcı kendi Mac ve Windows cihazında testi yaparak aşağıdaki üç davranışı açıkça doğruladı:
+
+- Windows cihazı Mac listesinde otomatik bulundu; IP/parmak izi taşınmadı.
+- İki ekranda aynı kısa kod görüldü ve iki tarafta onaylandı.
+- Onay sonrası görüntü bağlantısı otomatik kuruldu.
+
+Bu, kullanıcı tarafından gözlenen gerçek cihaz kabulüdür; bu koşunun kare sayısı, CPU/RAM, enerji veya gecikme ölçümü alınmadı. Bağlantıyı durdurup tekrar seçmede kod istememe, uygulamaları/Windows'u yeniden açma sonrası kalıcılık ve ret/unutma senaryoları ayrıca doğrulanacak.

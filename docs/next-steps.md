@@ -54,7 +54,8 @@ Kabul: gerçek sistem olayında kaynaklar bırakılır, kendiliğinden yakalama 
 - [x] Karşılıklı kimlik doğrulama ve kalıcı eşleştirme kodu, yerel yetkilendirme/ret testleri.
 - [x] Kayıtlı kimliklerle gerçek Mac → Windows laptop mTLS bağlantısı. [Yöntem ve sonuç](pairing.md).
 - [x] İki ekranda kısa kod onayı ve native cihaz keşfi uygulaması; yerel Swift/C# ve Windows CI kontrolleri. [Akış ve kabul](easy-pairing.md).
-- [ ] Gerçek iki cihazda kısa kod eşleştirme ve sonraki bağlantıda kod istememe kabulü.
+- [x] Gerçek iki cihazda otomatik keşif, aynı kısa kodun iki tarafta onayı ve ardından otomatik görüntü bağlantısı; kullanıcı doğruladı.
+- [ ] Sonraki bağlantıda kod istememe kabulü.
 - [ ] Windows yeniden açılışında kimlik kalıcılığı, gerçek iki cihazda unutma sonrası ret ve kopma senaryoları.
 - [x] Sınırlı H.264 taşıma, alıcı ayrıştırma ve Media Foundation/Direct3D 11 gösterim kodu.
 - [x] Native Windows derleme ve ilk gerçek görüntünün kullanıcı tarafından görülmesi (10 sn, 254 decoder girdisi onayı). [Video deneyi](video-stream.md).
