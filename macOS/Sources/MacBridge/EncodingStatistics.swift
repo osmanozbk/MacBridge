@@ -2,6 +2,11 @@ import Foundation
 
 struct EncodingStatistics: Sendable, Codable {
     var receivedFrames = 0
+    var completeCaptureFrames = 0
+    var captureSpanSeconds = 0.0
+    var networkGateRejections = 0
+    var pendingRawReplacements = 0
+    var pendingRawReplaySubmissions = 0
     var submittedFrames = 0
     var encodedFrames = 0
     var skippedFrames = 0
@@ -24,6 +29,9 @@ struct EncodingStatistics: Sendable, Codable {
 final class EncodingCounters: @unchecked Sendable {
     private let lock = NSLock()
     private var value = EncodingStatistics()
+    private let collectCaptureTiming: Bool
+    private var firstCaptureTime: UInt64?
+    init(collectCaptureTiming: Bool = false) { self.collectCaptureTiming = collectCaptureTiming }
     private var nextTicket: UInt64 = 0
     private var pending: [UInt64: UInt64] = [:]
 
@@ -42,7 +50,7 @@ final class EncodingCounters: @unchecked Sendable {
         }
     }
 
-    func finish(_ ticket: UInt64, status: Int32, bytes: Int) {
+    func finish(_ ticket: UInt64, status: Int32, bytes: Int, completedAt: UInt64? = nil) {
         lock.withLock {
             // Synchronous rejection and a callback must never release twice.
             guard let start = pending.removeValue(forKey: ticket) else { return }
@@ -50,7 +58,8 @@ final class EncodingCounters: @unchecked Sendable {
             if status != 0 {
                 if value.failureCode == nil { value.failureCode = status }
             } else if bytes > 0 {
-                let milliseconds = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+                let end = completedAt ?? DispatchTime.now().uptimeNanoseconds
+                let milliseconds = Double(end >= start ? end - start : 0) / 1_000_000
                 value.encodedFrames += 1
                 value.encodedBytes += bytes
                 value.totalEncodeMilliseconds += milliseconds
@@ -66,6 +75,17 @@ final class EncodingCounters: @unchecked Sendable {
     }
 
     func recordReceived() { lock.withLock { value.receivedFrames += 1 } }
+    func recordCompleteCapture() { lock.withLock {
+        value.completeCaptureFrames += 1
+        if collectCaptureTiming {
+            let now = DispatchTime.now().uptimeNanoseconds
+            if let firstCaptureTime { value.captureSpanSeconds = Double(now - firstCaptureTime) / 1_000_000_000 }
+            else { firstCaptureTime = now }
+        }
+    } }
+    func recordNetworkGateRejection() { lock.withLock { value.networkGateRejections += 1; value.skippedFrames += 1 } }
+    func recordRawReplacement() { lock.withLock { value.pendingRawReplacements += 1 } }
+    func recordRawReplay() { lock.withLock { value.pendingRawReplaySubmissions += 1 } }
     func recordSkipped() { lock.withLock { value.skippedFrames += 1 } }
     func recordInvalid() { lock.withLock { value.invalidFrames += 1 } }
     func recordIgnored() { lock.withLock { value.ignoredFrames += 1 } }

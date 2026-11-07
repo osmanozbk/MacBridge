@@ -13,6 +13,7 @@ final class DisplaySession {
     private(set) var isStreaming = false
     private(set) var streamError: String?
     private(set) var streamedFrames = 0
+    private(set) var streamStatistics: VideoTransferStatistics?
     @ObservationIgnored private var videoLink: VideoLink?
     private(set) var errorMessage: String?
     @ObservationIgnored private let bridge = MBVirtualDisplay()
@@ -35,6 +36,7 @@ final class DisplaySession {
             guard let self, self.isStreaming, let link = self.videoLink else { return }
             Task {
                 await link.finish()
+                self.streamStatistics = link.statistics
                 self.streamedFrames = link.statistics.frames
                 await self.stop()
             }
@@ -76,12 +78,13 @@ final class DisplaySession {
         }
     }
 
-    func startStreaming(host: String, port: UInt16 = 54433, durationSeconds: Int = 30, frameRate: Int = 60,
+    func startStreaming(host: String, port: UInt16 = 54433, durationSeconds: Int = 30, frameRate: Int = 60, collectTimings: Bool = false,
                         diagnosticFingerprint: String? = nil,
                         prepareDisplay: (@MainActor (CGDirectDisplayID) throws -> Void)? = nil) {
         guard canStartSession, !isBusy, !isStopping, !experiment.isRunning, !experiment.isTransitioning else { return }
         streamError = nil
         streamedFrames = 0
+        streamStatistics = nil
         isBusy = true
         operation = Task { [self] in
             defer { if !isStopping { isBusy = false } }
@@ -101,7 +104,7 @@ final class DisplaySession {
                     pin = approved
                 }
                 let options = try ReceiverProbeOptions(arguments: ["--probe-receiver", "--host=\(host)", "--port=\(port)", "--fingerprint=\(pin)"])
-                let link = try VideoLink(options: options, identity: identity, frameRate: frameRate)
+                let link = try VideoLink(options: options, identity: identity, frameRate: frameRate, collectTimings: collectTimings)
                 videoLink = link
                 try await link.connect()
                 try Task.checkCancellation()
@@ -196,6 +199,7 @@ final class DisplaySession {
     func stop() async {
         if let videoLink {
             if let failure = videoLink.failureMessage { streamError = failure }
+            streamStatistics = videoLink.statistics
             streamedFrames = videoLink.statistics.frames
             videoLink.close()
             self.videoLink = nil

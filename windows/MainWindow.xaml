@@ -59,7 +59,10 @@
             <Button x:Name="FullScreenButton" DockPanel.Dock="Right"
                     Content="Tam ekran (F11)" Padding="14,8" Margin="12,0,0,0"
                     Click="OnToggleFullScreen" AutomationProperties.Name="Tam ekranı aç veya kapat" />
-            <TextBlock x:Name="StatusText" Text="TLS deneyi başlatılmadı" VerticalAlignment="Center" TextWrapping="Wrap" />
+            <TextBox x:Name="StatusText" Text="TLS deneyi başlatılmadı" VerticalAlignment="Center" TextWrapping="Wrap"
+                     IsReadOnly="True" BorderThickness="0" Background="Transparent" Padding="0"
+                     MaxHeight="76" VerticalScrollBarVisibility="Auto"
+                     AutomationProperties.Name="Bağlantı ve ölçüm sonucu; seçip kopyalanabilir" />
         </DockPanel>
     </Grid>
 </Window>

@@ -12,6 +12,8 @@ enum VideoValidationRun {
             let encodedFrames: Int
             let frameRate: Int
             let restoredDisplay: Bool
+            let encoding: EncodingStatistics
+            let transfer: VideoTransferStatistics?
             let error: String?
         }
         var fixture: NSWindow?
@@ -41,7 +43,7 @@ enum VideoValidationRun {
             guard !diagnostic || (host == "127.0.0.1" && override != nil) else {
                 throw ProbeFailure("Açık tanılama kimliği yalnızca loopback içindir.")
             }
-            session.startStreaming(host: host, port: port, durationSeconds: seconds, frameRate: frameRate, diagnosticFingerprint: override) { id in
+            session.startStreaming(host: host, port: port, durationSeconds: seconds, frameRate: frameRate, collectTimings: true, diagnosticFingerprint: override) { id in
                 guard let screen = NSScreen.screens.first(where: {
                     ($0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value == id
                 }) else { throw MediaPipelineError.invalidDisplay }
@@ -67,7 +69,8 @@ enum VideoValidationRun {
         fixture?.close()
         let restored = !session.hasDisplay
         let report = Report(passed: failure == nil && restored, acknowledgedFrames: session.streamedFrames,
-                            encodedFrames: session.experiment.statistics.encodedFrames, frameRate: frameRate, restoredDisplay: restored, error: failure)
+                            encodedFrames: session.experiment.statistics.encodedFrames, frameRate: frameRate, restoredDisplay: restored,
+                            encoding: session.experiment.statistics, transfer: session.streamStatistics, error: failure)
         if let data = try? JSONEncoder().encode(report) {
             FileHandle.standardOutput.write(data)
             FileHandle.standardOutput.write(Data("\n".utf8))

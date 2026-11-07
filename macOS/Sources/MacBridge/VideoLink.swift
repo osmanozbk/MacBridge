@@ -8,6 +8,7 @@ import Security
 final class VideoLink: @unchecked Sendable {
     private let queue = DispatchQueue(label: "local.macbridge.video-network", qos: .userInitiated)
     private let lock = NSLock()
+    let collectTimings: Bool
     private let hello: Data
     private let deadline: DispatchSourceTimer
     private var connection: NWConnection?
@@ -21,17 +22,34 @@ final class VideoLink: @unchecked Sendable {
     private var reservation: UInt64?
     private var nextReservation: UInt64 = 0
     private var deadlineNanoseconds: UInt64 = 0
-    private var pending: (sequence: UInt64, bytes: Int)?
+    private var pending: (sequence: UInt64, bytes: Int, sentAt: UInt64, mediaTime: Double)?
     private var sequence: UInt64 = 0
     private var origin = CMTime.invalid
     private var sent = 0
     private var sentBytes = 0
+    private var reservedAt: UInt64 = 0
+    private var firstReservedAt: UInt64 = 0
+    private var lastAcknowledgedAt: UInt64 = 0
+    private var lastMediaTime = 0.0
+    private var packetTiming = DurationAccumulator()
+    private var acknowledgementTiming = DurationAccumulator()
+    private var cycleTiming = DurationAccumulator()
     var hasReservedFrame: Bool { lock.withLock { reservation != nil && !closed } }
     func setCreditHandler(_ handler: @escaping @Sendable () -> Void) { lock.withLock { creditHandler = handler } }
     var failureMessage: String? { lock.withLock { failure } }
-    var statistics: (frames: Int, bytes: Int) { lock.withLock { (sent, sentBytes) } }
+    var statistics: VideoTransferStatistics { lock.withLock {
+        let active = lastAcknowledgedAt > firstReservedAt && firstReservedAt > 0
+            ? Double(lastAcknowledgedAt - firstReservedAt) / 1_000_000_000 : 0
+        return VideoTransferStatistics(frames: sent, bytes: sentBytes, activeSeconds: active,
+            acknowledgedFramesPerSecond: active > 0 ? Double(sent) / active : 0,
+            mediaSpanSeconds: lastMediaTime,
+            mediaFramesPerSecond: lastMediaTime > 0 ? Double(max(0, sent - 1)) / lastMediaTime : 0,
+            packetPreparation: packetTiming.snapshot, acknowledgementRoundTrip: acknowledgementTiming.snapshot,
+            reservationCycle: cycleTiming.snapshot)
+    } }
 
-    init(options: ReceiverProbeOptions, identity: SecIdentity, frameRate: Int = 60) throws {
+    init(options: ReceiverProbeOptions, identity: SecIdentity, frameRate: Int = 60, collectTimings: Bool = false) throws {
+        self.collectTimings = collectTimings
         hello = try VideoPacket.hello(frameRate: frameRate)
         guard let local = sec_identity_create(identity) else { throw ProbeFailure("Mac TLS kimliği kullanılamadı.") }
         deadline = DispatchSource.makeTimerSource(queue: queue)
@@ -108,6 +126,10 @@ final class VideoLink: @unchecked Sendable {
             guard ready, !closed, reservation == nil else { return nil }
             nextReservation += 1
             reservation = nextReservation
+            if collectTimings {
+                reservedAt = DispatchTime.now().uptimeNanoseconds
+                if firstReservedAt == 0 { firstReservedAt = reservedAt }
+            }
             return nextReservation
         }
     }
@@ -119,10 +141,14 @@ final class VideoLink: @unchecked Sendable {
             let packet: Data? = try lock.withLock {
                 guard ready, !closed, reservation == ticket, pending == nil else { return nil }
                 if !origin.isNumeric { origin = sample.presentationTimeStamp }
+                let preparationStart = collectTimings ? DispatchTime.now().uptimeNanoseconds : 0
                 let packet = try VideoPacket.encode(sample, sequence: sequence, origin: origin)
-                pending = (sequence, packet.count)
+                let sentAt = DispatchTime.now()
+                let mediaTime = collectTimings ? CMTimeGetSeconds(CMTimeSubtract(sample.presentationTimeStamp, origin)) : 0
+                pending = (sequence, packet.count, sentAt.uptimeNanoseconds, mediaTime)
+                if collectTimings { packetTiming.record(nanoseconds: sentAt.uptimeNanoseconds - preparationStart) }
                 // First decode can warm up the driver. Subsequent frames are bounded.
-                let due = DispatchTime.now() + (sequence == 0 ? DispatchTimeInterval.seconds(2) : .milliseconds(250))
+                let due = sentAt + (sequence == 0 ? DispatchTimeInterval.seconds(2) : .milliseconds(250))
                 deadlineNanoseconds = due.uptimeNanoseconds
                 deadline.schedule(deadline: due)
                 sequence += 1
@@ -146,6 +172,13 @@ final class VideoLink: @unchecked Sendable {
             let accepted = lock.withLock {
                 guard let pending, pending.sequence == acknowledged else { return false }
                 sent += 1; sentBytes += pending.bytes
+                if collectTimings {
+                    let now = DispatchTime.now().uptimeNanoseconds
+                    acknowledgementTiming.record(nanoseconds: now - pending.sentAt)
+                    cycleTiming.record(nanoseconds: now - reservedAt)
+                    lastAcknowledgedAt = now
+                    lastMediaTime = pending.mediaTime
+                }
                 self.pending = nil; reservation = nil; deadlineNanoseconds = 0
                 deadline.schedule(deadline: .distantFuture)
                 return true
