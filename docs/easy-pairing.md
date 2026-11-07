@@ -19,10 +19,10 @@ Ortak native kısa kod state machine’i yerine kullanıcı koşullu onayıyla y
 ## Şu ana kadarki doğrulama
 
 - Mac C++/BoringSSL/Protobuf/Abseil Release derlemesi, yaklaşık 1,8 MB dylib; sadece Apple sistem dinamik bağımlılıkları.
-- 20 UKEY2 oturumunda aynı kod, kullanıcı onayı olmadan şifreli kanalın açılmaması, D2D kimlik verisi, tekrar oynatma ve boyut sınırları geçti.
-- C# bağlama/framing, hatalı boyut, eksik gövde ve iptal kontrolleri geçti.
+- 20 UKEY2 oturumunda ve 256 bozuk paket girdisinde aynı kod/commitment bütünlüğü, kullanıcı onayı olmadan şifreli kanalın açılmaması, D2D kimlik verisi, tekrar oynatma ve boyut sınırları geçti.
+- C# bağlama/framing, hatalı boyut, eksik gövde, ret, yanlış rol ve iptal kontrolleri geçti.
 - Swift istemci ↔ C# alıcı gerçek loopback TCP görüşmesi: aynı kod, geçici sertifika aktarımı, macOS sertifika politikası ve karşılıklı şifreli alındı geçti; kullanıcı güven depolarına dokunulmadı.
-- Windows MSVC, gerçek UI, mDNS keşfi ve iki cihazlı kabul henüz tamamlanmadı.
+- [Windows CI 42370132197](https://github.com/osmanozbk/MacBridge/actions/runs/42370132197) geçti: MSVC/native + WPF, UKEY2/C# sınırları, gerçek Windows DNS-SD ilan/kaldırma/iptal ve F11/Esc video geometrisi. Gerçek Mac → Windows keşfi ve iki cihazlı kullanıcı kabulü henüz tamamlanmadı.
 
 ## API/kaynak kararı
 
@@ -69,3 +69,11 @@ Keşif yalnızca “Ekran ekle” görünümü açıkken veya kullanıcının ba
 - [Microsoft DnsServiceRegister](https://learn.microsoft.com/en-us/windows/win32/api/windns/nf-windns-dnsserviceregister): sistem DNS-SD kaydı ve süreç ömrüne bağlı temizliği. Windows üzerinde ilan/keşif henüz uygulanmadı veya denenmedi.
 
 Kaynaklar API uygunluğunu destekler; yukarıdaki ürün akışı ve kurulum taslağı proje değerlendirmesidir.
+
+## Mac kaynak kontrolü
+
+Mac app açılıp cihaz ekleme sheet’i açıldı/kapatıldı; AX ve ekran görüntüsüyle boş keşif görünümü ve kapatma eylemi doğrulandı. Bu görsel kontrol henüz gerçek kod ekranı kabulü değildir. Kapalı sheet sonrası `lsof` görüntüsünde pairing dylib yüklenmemişti. Ayrı 10,012 sn ps örneği %0,00 CPU (%100 tek çekirdek) ve 88,25 MiB sabit RSS verdi; sıfır CPU zamanı çözünürlüğü sıfır enerji anlamına gelmez, ek maliyet için önce/sonra enerji karşılaştırması yapılmadı.
+
+C++ test yürütücüsünün 20 oturumu ayrı kısa ölçümde yaklaşık 0,02 sn duvar saati / 0,01 sn kullanıcı CPU, 6,16 MiB tepe RSS verdi. Bu küçük test süreci ölçümüdür; Mac uygulamasının eşleştirme sırasında artan RAM’i veya pil maliyeti değildir. Sürekli video/yakalama yoluna kripto modülü eklenmedi.
+
+İlk Windows CI, bağımlılıklar arasındaki /MD–/MT farkından bağlama hatası verdi. Abseil’in statik runtime seçeneği de açıkça eşitlendi; Windows CI 42370132197 ile düzeltme doğrulandı. Eski yavaş CI koşusu iptal edildi. Protoc, aynı sürümün resmi SHA-256 doğrulanan derleme aracıyla değiştirildi; yalnızca build süresini azaltır.

@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct EasyPairingView: View {
-    let connect: (String) -> Void
+    let connect: (DiscoveredReceiver) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var discovery = ReceiverDiscovery()
     @State private var pairing = EasyPairingModel()
@@ -37,7 +37,7 @@ struct EasyPairingView: View {
                                 message = nil
                                 if receiver.isPairing { pairing.start(receiver) }
                                 else if let pin = receiver.fingerprint, pin == (try? PairingStore.receiver()) {
-                                    connect(receiver.host)
+                                    connect(receiver)
                                     dismiss()
                                 } else { message = "Windows’ta Mac ile eşleştir’i aç, sonra bilgisayarını burada seç." }
                             } label: {
