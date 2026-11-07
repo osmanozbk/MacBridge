@@ -11,6 +11,7 @@ enum VideoValidationRun {
             let acknowledgedFrames: Int
             let encodedFrames: Int
             let frameRate: Int
+            let staticPattern: Bool
             let restoredDisplay: Bool
             let encoding: EncodingStatistics
             let transfer: VideoTransferStatistics?
@@ -24,7 +25,7 @@ enum VideoValidationRun {
             let allowed = ["--host=", "--port=", "--seconds=", "--fps="] + (diagnostic ? ["--fingerprint="] : [])
             let modes = arguments.filter { $0 == "--validate-video" || $0 == "--stream-paired" }
             guard modes.count == 1, !arguments.contains(where: {
-                $0.hasPrefix("--") && !modes.contains($0) && !allowed.contains(where: $0.hasPrefix)
+                $0.hasPrefix("--") && $0 != "--static-pattern" && !modes.contains($0) && !allowed.contains(where: $0.hasPrefix)
             }) else { throw ProbeFailure("Geçersiz video deneyi seçenekleri.") }
             func value(_ prefix: String) throws -> String? {
                 let matches = arguments.filter { $0.hasPrefix(prefix) }
@@ -50,7 +51,7 @@ enum VideoValidationRun {
                 let window = NSWindow(contentRect: screen.frame, styleMask: [.borderless], backing: .buffered, defer: false)
                 window.isReleasedWhenClosed = false
                 window.ignoresMouseEvents = true
-                window.contentView = NSHostingView(rootView: DiagnosticPatternView(frameRate: frameRate))
+                window.contentView = NSHostingView(rootView: DiagnosticPatternView(frameRate: frameRate, isStatic: arguments.contains("--static-pattern")))
                 window.setFrame(screen.frame, display: true)
                 window.orderFrontRegardless()
                 fixture = window
@@ -69,7 +70,8 @@ enum VideoValidationRun {
         fixture?.close()
         let restored = !session.hasDisplay
         let report = Report(passed: failure == nil && restored, acknowledgedFrames: session.streamedFrames,
-                            encodedFrames: session.experiment.statistics.encodedFrames, frameRate: frameRate, restoredDisplay: restored,
+                            encodedFrames: session.experiment.statistics.encodedFrames, frameRate: frameRate,
+                            staticPattern: arguments.contains("--static-pattern"), restoredDisplay: restored,
                             encoding: session.experiment.statistics, transfer: session.streamStatistics, error: failure)
         if let data = try? JSONEncoder().encode(report) {
             FileHandle.standardOutput.write(data)

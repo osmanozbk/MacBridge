@@ -1,6 +1,7 @@
 import Foundation
 
 struct CaptureValidationOptions: Sendable {
+    let staticPattern: Bool
     let frameRate: Int
     let durationSeconds: Int
     let interruptAfterSeconds: Int?
@@ -10,10 +11,11 @@ struct CaptureValidationOptions: Sendable {
     init(arguments: [String]) throws {
         let prefixes = ["--fps=", "--duration=", "--interrupt-after="]
         if let unknown = arguments.first(where: {
-            $0.hasPrefix("--") && $0 != "--validate-capture" && $0 != "--change-display-mode" && $0 != "--expect-system-pause" && !prefixes.contains(where: $0.hasPrefix)
+            $0.hasPrefix("--") && $0 != "--validate-capture" && $0 != "--static-pattern" && $0 != "--change-display-mode" && $0 != "--expect-system-pause" && !prefixes.contains(where: $0.hasPrefix)
         }) {
             throw MediaPipelineError.invalidValidationOptions("Bilinmeyen doğrulama seçeneği: \(unknown)")
         }
+        staticPattern = arguments.contains("--static-pattern")
         expectSystemPause = arguments.contains("--expect-system-pause")
         changeDisplayMode = arguments.contains("--change-display-mode")
         frameRate = try Self.integer("--fps=", in: arguments, default: 60)
