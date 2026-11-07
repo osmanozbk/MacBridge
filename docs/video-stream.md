@@ -6,7 +6,7 @@ Mac tarafında ScreenCaptureKit → donanım-required VideoToolbox H.264 → kar
 
 İki taraftaki 0.1.3 kalıcı eşleştirme korunur. Windows'ta “Görüntü alıcısını başlat” seçilir; “TLS deneyi başlat” eski dört bayt tanılamasıdır ve video kabul etmez. Mac kontrol penceresinde Windows'un güncel özel IPv4'ü girilir ve “Görüntü gönder (30 sn)” seçilir. Mac önce kendi istemci kimliğiyle kayıtlı Windows kimliğini doğrular; Windows decoder'ı hazırlayıp video profilini kabul ettikten sonra sanal ekran/yakalama başlatılır. Var olan MacBridge sanal ekranı seçildiyse içeriği gönderilir. Aktarım sonunda veya durdurmada sanal ekran kaldırılır. Bağlantı kendiliğinden yeniden kurulmaz.
 
-Windows'ta görüntü ana penceredeki native alanda görünür; F11/Esc korunur. Gelen/gösterilen sayaçları saniyede en fazla bir kez güncellenir; bitince native alan temizlenir. GPU/device/decoder hatası açık hata olarak gösterilir. Donanım D3D11 cihazı ve NV12 DXGI yüzeyleri gerekir; WARP, CPU bitmap veya yazılım renderer fallback'i yoktur. Bu yapılandırma tek başına gerçek GPU decoder kullanımının ölçüm kanıtı değildir. Sürücüde gerçek görüntü, renk/netlik ve Video Decode yükü ayrıca kontrol edilir.
+Windows'ta görüntü ana penceredeki native alanda görünür; F11/Esc kodu korunur; yeni video alanıyla fiziksel kontrol bekliyor. Gelen/gösterilen sayaçları saniyede en fazla bir kez güncellenir; bitince native alan temizlenir. GPU/device/decoder hatası açık hata olarak gösterilir. Donanım D3D11 cihazı ve NV12 DXGI yüzeyleri gerekir; WARP, CPU bitmap veya yazılım renderer fallback'i yoktur. Bu yapılandırma tek başına gerçek GPU decoder kullanımının ölçüm kanıtı değildir. Sürücüde gerçek görüntü, renk/netlik ve Video Decode yükü ayrıca kontrol edilir.
 
 ### Windows derleme gereksinimi
 
@@ -65,3 +65,11 @@ Normal Mac arayüzünde bağlantı/aktarım sırasında eşleştirme düzenleme 
 Son yerel sentetik koşu: 5 saniye normal alıcıda 144 kodlanan/144 onay, 80 ms gecikmeli onay veren alıcıyla 4 saniyede 46/46. Yanlış onay, tıkanma, kopma ve yanlış hazır cevabı reddedildi; altı koşuda da sanal ekran kaldırıldı. Tek ham alan eklendikten sonra donanım/pause/AVCC testlerinin dördü tekrar geçti. Bu sayılar gerçek Windows video/enerji performansı değildir.
 
 [Apple TCP noDelay](https://developer.apple.com/documentation/network/nwprotocoltcp/options/nodelay) resmi Markdown/DocC okundu (macOS 10.14+). Küçük decoder onaylarında Nagle gecikmesini önlemek için her iki uçta TCP_NODELAY açıldı. [SwiftUI Button](https://developer.apple.com/documentation/swiftui/button) ve HIG Buttons okundu; mevcut macOS 14 alt sınırı korunuyor.
+
+## Son Windows paketi ve arayüz kontrolü — 7 Kasım 2026
+
+4527d4c kaynak sürümü için [Windows build koşusu](https://github.com/osmanozbk/MacBridge/actions/runs/42286955797) başarıyla tamamlandı: protokol sınır testleri, MSVC native DLL, WPF Release publish ve DLL yükleme/geçersiz pencere reddi geçti. [Hazır Windows artifact’i](https://github.com/osmanozbk/MacBridge/actions/runs/42286955797/artifacts/13537593494) native DLL dahil altı dosya içerir; 7 günlük saklama süresi vardır. Tüm dosyalar birlikte çıkarılmalıdır. .NET 10 Desktop Runtime gerekir; çalıştırmak için C++ geliştirme iş yükü gerekmez.
+
+Aynı artifact yerelde build/MacBridge.Receiver-0.1.4-win-x64.zip olarak paketlendi. Gerekli dosyalar, native DLL ve EXE’nin PE x64 mimarisi ve ZIP bütünlüğü doğrulandı. Native Windows kodu bu sürümden sonra değiştirilmedi; kalan commit yalnızca belgeler ve Mac’in giriş açıklamasıdır.
+
+Mac kontrol penceresinde kayıtlı eşleştirme, video alanı, geçersiz IPv4 hata görünümü ve kapalı sanal ekran görsel/AX kontrolüyle incelendi; Release imza doğrulaması geçti. Windows GUI, gerçek GPU decoder, renk/netlik, F11/Esc’nin video alanıyla davranışı ve gerçek iki cihaz video akışı henüz denenmedi. CI başarısı bu kontrollerin yerine geçmez. İlk fiziksel deneyde Windows alıcısı başlatıldıktan sonra Mac yalnızca kendi sentetik sanal ekranını 10 saniye gönderecek.

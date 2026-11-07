@@ -17,10 +17,10 @@ Mac'te ikinci masaüstü alanı oluşturulur. Kullanıcı pencereyi bu alana ta�
 | Görüntü yakalama | ScreenCaptureKit | Yalnızca oturumun sanal ekran kimliği; izinli gerçek akış doğrulandı |
 | Sıkıştırma | VideoToolbox, donanım H.264 | Hardware-required oturum oluşturma ve sentetik 30/60 profil testleri geçti |
 | Yerel taşıma | Network.framework, TLS/TCP | İlk tercih; gecikme ölçümüyle değerlendirilecek |
-| Windows arayüzü | C# + WPF, .NET | windows klasöründe .NET 10/WPF pencere iskeleti; Mac çapraz derleme geçti, Windows açılışı bekliyor |
+| Windows arayüzü | C# + WPF, .NET | İlk Windows açılışı/tam ekran doğrulandı; 0.1.4 native video arayüzü cihaz kabulü bekliyor |
 | Windows bağlantısı | .NET SslStream | Eşleştirilmiş kimlik doğrulaması gerekli |
 | Windows çözme/gösterim | Media Foundation + Direct3D/DXGI | Native C++ DLL ile MF/D3D11 yolu eklendi; gerçek GPU kabulü bekliyor |
-| Anahtar saklama | Keychain / Windows korumalı depolama | Henüz uygulanmadı |
+| Anahtar saklama | Keychain / Windows CurrentUser sertifika deposu | Kalıcı cihaz kimliği ve açık eş güven kaydı uygulandı |
 
 SwiftPM ve Info.plist alt sınırı macOS 14 olarak birlikte güncellendi: oturum durumu için Observation kullanılıyor. İlk iskeletteki macOS 13 desteği korunmuyor. Gerçek sanal ekran testi bu makinenin macOS 27.2 grafik oturumunda geçti; bu sonuç macOS 14–26 uyumluluk doğrulaması değildir. Full ürün desteği yakalama ve izin deneyleri sonrası belirlenecek.
 
@@ -36,7 +36,7 @@ Mac sanal ekranı
   → GPU üzerinde sunum
 ```
 
-Yerel deney encoder çıktısını sayıp bırakır; 0.1.4 ayrı video eylemi aynı donanım encoder’ını tek kredili mTLS video bağlantısına bağlar. Dosya çıkışı yoktur. Görüntü ileride ancak eşleştirme ve oturum yetkilendirmesi tamamlandıktan sonra ağa aktarılabilir. UI bu akışı yönetir; karelerin taşındığı katman olmaz. Ağ işlemleri olay güdümlü çalışır. Kaynakların sahibi oturumdur; bağlantı kapanınca ilgili işler iptal edilir.
+Yerel deney encoder çıktısını sayıp bırakır; 0.1.4 ayrı video eylemi aynı donanım encoder’ını tek kredili mTLS video bağlantısına bağlar. Dosya çıkışı yoktur. Görüntü ancak eşleştirilmiş mTLS oturumu ve video alıcısının hazır cevabından sonra ağa aktarılır. UI bu akışı yönetir; karelerin taşındığı katman olmaz. Ağ işlemleri olay güdümlü çalışır. Kaynakların sahibi oturumdur; bağlantı kapanınca ilgili işler iptal edilir.
 
 Swift tarafında AppDelegate uygulama ömrünü, DisplaySession sanal ekran oturumunu, StatusMenu arayüzü yönetir. Private sistem seçicileri VirtualDisplayBridge hedefinde tutulur; sınıflar dinamik bulunur, kullanılan metotların ABI imzaları kontrol edilir. Bu kontrol private API desteği garantisi değildir. CaptureExperiment akış yaşam döngüsünü, CaptureOutput framework callback’lerini, HardwareEncoder VideoToolbox oturumunu yönetir. EncodingStatistics yalnızca sınırlı sayaç ve süre özeti tutar. ReceiverProbe Mac geliştirici bağlantı deneyini, Windows ReceiverProbeServer süreli TLS dinleyicisini içerir; tanılama yoludur. Ayrı VideoLink ve Windows VideoReceiver, video başlangıç/decoder onayını kullanır.
 
@@ -44,7 +44,7 @@ Swift tarafında AppDelegate uygulama ömrünü, DisplaySession sanal ekran otur
 
 Mevcut yerel deney: beklemede → oluşturma → hazır olmasını doğrulama → genişletilmiş masaüstü → kaldırma → beklemede. Geçişlerde sınırlı yeniden deneme yapılır; boşta polling çalışmaz. Ekran listesi eski kalırsa boş public CoreGraphics yapılandırmasıyla eşitlenir. Ekran düzeni yalnızca uygulama ömrü için ayarlanır; kalıcı düzen kaydedilmez.
 
-Aktarım eklendiğinde planlanan akış: beklemede → eşleştirme/kimlik doğrulama → ekran oluşturma → yakalama/kodlama → aktarım → durdurma → beklemede. Şimdiki yerel ekran deneyi bu gelecekteki yetkilendirme şartını kaldırmaz.
+0.1.4 aktarım akışı: beklemede → eşleştirme/kimlik doğrulama → ekran oluşturma → yakalama/kodlama → aktarım → durdurma → beklemede. Şimdiki yerel ekran deneyi bu gelecekteki yetkilendirme şartını kaldırmaz.
 
 Eşleştirme kurulumu sanal ekrana ihtiyaç duymamalı. Başlatma işleminin herhangi bir adımı başarısız olursa o ana kadar alınan kaynaklar geri bırakılır. Oturum durdurma tek bir paylaşılan temizleme göreviyle yürütülür. Aynı anda gelen çağrıların her biri bu görevin bitmesini bekler; temizlik bitmeden yeni oluşturma/yakalama kabul edilmez.
 
@@ -62,7 +62,7 @@ Kopmada yakalama durdurulur, encoder bitirilir, bağlantı/kuyruklar temizlenir 
 
 Sanal ekranın kimliği DisplaySession tarafından kendi köprüsüne karşı doğrulanır. CaptureExperiment ana/boş ekranı reddeder; ScreenCaptureKit paylaşılabilir ekran listesinde tam kimlik eşleşmesi gerekir. Yanlış veya kayıp ekranda ana ekrana fallback yapılmaz. Ses yakalanmaz.
 
-Görüntü NV12 video-range, SDR/Rec.709 ve 1920 × 1080 olarak istenir. SCK queueDepth 3, encoder tarafında en fazla 2 işlemdeki kare vardır. VideoToolbox görüntü tamponunu gerektiği kadar tutar; uygulama piksel verisini değiştirmez veya kopyalayıp UI'a taşımaz. Kapasite doluysa yeni ham kare kodlamaya alınmaz. Bu sürümde ayrı bekleyen “en yeni kare” kuyruğu yoktur.
+Görüntü NV12 video-range, SDR/Rec.709 ve 1920 × 1080 olarak istenir. SCK queueDepth 3, encoder tarafında en fazla 2 işlemdeki kare vardır. VideoToolbox görüntü tamponunu gerektiği kadar tutar; uygulama piksel verisini değiştirmez veya kopyalayıp UI'a taşımaz. Kapasite doluysa yeni ham kare kodlamaya alınmaz. Yerel deneyde bekleyen ham kare alanı yoktur. Video modunda kredi doluysa tek en güncel ham yüzey tutulur; kredi açılınca yalnızca bu yüzey kodlanır.
 
 Kodlama/yakalama callback’leri framework'ün istediği tek bir serial mediaQueue üzerinde işlenir. Başlatma ve kapanışın senkron VideoToolbox işleri de bu kuyruğa alınır. Frame başına Task/dispatch işi oluşturulmaz. Media kuyruğu `.workItem` autorelease politikasıyla her sistem callback işi sonunda geçici Objective-C nesnelerini bırakır; ek bir kare kuyruğu kurulmaz. Encoder oturum kilidi ve ayrı sayaç kilidi, senkron veya asenkron completion callback’leriyle kapanışın çakışmasını güvenli tutar. İki @unchecked Sendable sınıfın mutable alanları bu kilitlerle korunur; bu işaret bir thread-safety garantisi yerine geçmez.
 

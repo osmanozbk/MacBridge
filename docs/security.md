@@ -16,17 +16,17 @@ Yerel IP aralığı kontrolü tek başına güvenlik değildir. Yalnızca eşle�
 
 - Şifreleme işletim sisteminin TLS uygulamasına bırakılır; özel şifreleme algoritması yazılmaz.
 - İlk cihaz güveni otomatik TOFU kabulüyle sessiz kurulmaz. Kullanıcı iki cihazın kimliğini doğrular. 0.1.3 sürümünde iki cihazın SHA-256 parmak izi ayrı ayrı karşılaştırılıp onaylanır.
-- Görüntüden önce Windows kimliği de Mac'te açıkça yetkilendirilir. Karşılıklı kimlik doğrulama/mTLS ve sertifika kaydı uygulanmıştır; yeni iki cihaz kabulü hâlâ bekliyor.
+- Görüntüden önce Windows kimliği de Mac'te açıkça yetkilendirilir. Karşılıklı kimlik doğrulama/mTLS ve sertifika kaydı uygulanmış; kayıtlı kimliklerle gerçek Mac–Windows bağlantısı doğrulanmıştır.
 - Kısa PIN kullanılacaksa PIN'i doğrudan TLS anahtarı veya tahmine açık token yapma. Standart, incelenmiş yöntem bulunmadan özel PIN protokolü tasarlama. İlk sürümde manuel kimlik onayı daha uygundur.
 - Sertifika doğrulamasını her zaman true döndüren callback kullanma. Yerel self-signed kimlik için platformun trust/pinning mekanizmasıyla tam olarak kaydedilmiş kimliği doğrula; değişen kimlikte bağlantıyı reddet ve yeniden onay iste.
 - Parola, token veya kimlik bilgisi düz metin ağ üzerinden taşınmaz. Kimlikler Keychain ve Windows'ta DPAPI veya uygun sertifika/anahtar deposunda tutulur; repoya/loga yazılmaz.
 - Eşleştirme kaldırılabilmeli; güven kaydı silinince eski cihaz erişememeli. Yeniden bağlantı yalnızca kayıtlı ve yeniden doğrulanan kimliğe yapılır.
 
-0.1.3 manuel iki taraflı pin onayı, kalıcı kimlik ve mTLS tanılaması uygulanmıştır; [güncel yöntem ve kabul sınırları](pairing.md). Video protokolü henüz uygulanmamıştır. İki platformda doğrulama ve anahtar saklama deneyi tamamlanmadan gerçek ekran verisi aktarılamaz.
+0.1.3 manuel iki taraflı pin onayı, kalıcı kimlik ve mTLS tanılaması uygulanmıştır; [güncel yöntem ve kabul sınırları](pairing.md). 0.1.4 sınırlı video protokolü eklenmiştir; gerçek Windows video/decoder kabulü henüz tamamlanmadı.
 
 ## Protokolün savunmaları
 
-TLS mesaj sınırları sağlamaz. Uygulama çerçevelemesinde sürüm, mesaj tipi ve uzunluk alanı gerekir. Kesin wire format, endian seçimi, SPS/PPS ve H.264 paketleme biçimi iki uç birlikte uygulanırken kısa bir sözleşmeye yazılacak.
+TLS mesaj sınırları sağlamaz. Uygulama çerçevelemesinde sürüm, mesaj tipi ve uzunluk alanı gerekir. 0.1.4 wire format, endian, SPS/PPS ve H.264 paketleme sözleşmesi [video kaydındadır](video-stream.md).
 
 Gövde tahsisinden önce boyut kontrol edilir. Başlık, video frame, bağlantı sayısı, çözünürlük/FPS, kuyruk ve zaman aşımı sınırları açık olur. Parçalı okuma, kapanan bağlantı, taşan uzunluk hesabı, bilinmeyen mesaj ve desteklenmeyen codec reddedilir. Yetkilendirme öncesinde video verisi kabul edilmez. Ayrıştırıcıya sınır ve bozuk veri testleri yazılır.
 

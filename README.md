@@ -35,7 +35,7 @@ MacBridge/
     └── measure-process.py
 ```
 
-Mac gönderici ve ilk Windows alıcı iskeleti aynı depodadır. Windows tarafında eşleştirme ve TLS tanılaması vardır; decoder henüz yoktur. Şimdilik ortak kütüphane, sunucu projesi, paket yöneticisi bağımlılığı ve mimari katman şablonları yoktur. Gerçek ihtiyaç oluştuğunda ilgili uygulamanın içine sorumluluğu belli dosyalar eklenir.
+Mac gönderici ve ilk Windows alıcı iskeleti aynı depodadır. Windows tarafında eşleştirme, TLS ve native video decoder/gösterim kodu vardır; gerçek GPU görüntü kabulü bekliyor. Şimdilik ortak kütüphane, sunucu projesi, paket yöneticisi bağımlılığı ve mimari katman şablonları yoktur. Gerçek ihtiyaç oluştuğunda ilgili uygulamanın içine sorumluluğu belli dosyalar eklenir.
 
 ## Başlatma
 
@@ -48,9 +48,9 @@ sh scripts/build-macos.sh
 open build/MacBridge.app
 ```
 
-Uygulama açılışta kontrol penceresini gösterir; menüdeki “MacBridge’i aç…” ile yeniden öne getirilebilir. Sonuç, sıfır kare durumunda da pencerenin üstünde kalır; hata ayrıca gösterilir. “Ekran kaydı izni iste…” ile izin akışını kullanıcı başlatır. İzin sonrası gerekirse uygulamayı yeniden aç. “Sanal ekran oluştur” ikinci masaüstünü ana ekranın sağına yerleştirir; “Sanal ekranı kaldır” ekranı kapatır. “Ekran ayarlarını aç…” ile düzeni kontrol edebilirsin. “30 FPS yerel deneyi başlat” veya 60 FPS seçeneği, yalnızca sanal ekranı en fazla 30 saniye işler. Görüntü kaydedilmez/gönderilmez; menüde kodlanan/atlanan kare sayıları görünür. “Deneyi durdur” sanal ekranı açık bırakır; “Sanal ekranı kaldır” önce yakalamayı kapatır. Henüz başka cihazda görüntü gösterilmez. Derleme script’i varsa yerel Apple Development kimliğini kullanır; bu Mac’te yeniden derleme sonrası ekran izninin korunduğu doğrulandı. Kimlik yoksa ad-hoc imzaya döner ve uyarır. Sertifika/özel anahtar depoya konmaz; bu paket notarize edilmiş dağıtım sürümü değildir.
+Uygulama açılışta kontrol penceresini gösterir; menüdeki “MacBridge’i aç…” ile yeniden öne getirilebilir. Sonuç, sıfır kare durumunda da pencerenin üstünde kalır; hata ayrıca gösterilir. “Ekran kaydı izni iste…” ile izin akışını kullanıcı başlatır. İzin sonrası gerekirse uygulamayı yeniden aç. “Sanal ekran oluştur” ikinci masaüstünü ana ekranın sağına yerleştirir; “Sanal ekranı kaldır” ekranı kapatır. “Ekran ayarlarını aç…” ile düzeni kontrol edebilirsin. “30 FPS yerel deneyi başlat” veya 60 FPS seçeneği, yalnızca sanal ekranı en fazla 30 saniye işler. Görüntü kaydedilmez/gönderilmez; menüde kodlanan/atlanan kare sayıları görünür. “Deneyi durdur” sanal ekranı açık bırakır; “Sanal ekranı kaldır” önce yakalamayı kapatır. Bu yerel deney başka cihaza görüntü göndermez. Ağdan gönderim için ayrı 0.1.4 video eylemi kullanılır. Derleme script’i varsa yerel Apple Development kimliğini kullanır; bu Mac’te yeniden derleme sonrası ekran izninin korunduğu doğrulandı. Kimlik yoksa ad-hoc imzaya döner ve uyarır. Sertifika/özel anahtar depoya konmaz; bu paket notarize edilmiş dağıtım sürümü değildir.
 
-Windows kurulum/çalıştırma ve ilk cihaz kontrolleri: [Windows alıcısı](windows/README.md). İlk WPF penceresi ve tam ekran kontrolleri eklendi; henüz Mac görüntüsü alınmaz. Gerçek donanım testi Windows bilgisayarda yapılacak.
+Windows kurulum/çalıştırma ve ilk cihaz kontrolleri: [Windows alıcısı](windows/README.md). WPF pencere/tam ekran ve ilk mTLS bağlantısı gerçek cihazda doğrulandı. Native video deneyi eklendi; görüntü, renk ve GPU davranışı Windows bilgisayarda kontrol edilecek.
 
 Güncel çalışma sırası: [Altı adımlı kalan işler](docs/next-steps.md).
 
