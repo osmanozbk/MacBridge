@@ -108,3 +108,7 @@ Yukarıdaki 0.1.1/0.1.2 bölümleri eski davranışın tarihçesidir. Güncel uy
 Yeni “Görüntü alıcısını başlat” düğmesi, kayıtlı Mac kimliğiyle 1080p/30 H.264 alır. İlk aşama 30 saniyelik deneydir. Media Foundation/Direct3D 11 native DLL için .NET SDK yanında Visual Studio Installer’dan **Desktop development with C++** ve Windows SDK gerekir. `dotnet run` gerekli DLL’yi otomatik derler. Alternatif olarak private repodaki elle başlatılan Windows build Actions işinin tüm artifact’i açılabilir; C++ geliştirme araçları o paketi çalıştırmak için gerekmez. Mac çapraz build’i DLL üretmez. [Profil, sınırlar ve gerçek doğrulama kaydı](../docs/video-stream.md).
 
 İlk gerçek video sonucu: Mac’in 10 saniyelik sentetik deneyinde 254 kodlanan/decoder tarafından onaylanan kare ve temiz Mac ekran kapanışı raporlandı. Kullanıcı hareketli test görüntüsünü gördüğünü doğruladı; fiziksel gösterilen kare sayısı, GPU sayaçları ve enerji ölçümü alınmadı. [Gerçek cihaz kaydı](../docs/video-stream.md).
+
+## 0.1.5 — tam görüntü alanı ve 60 FPS
+
+F11 başlık/ayarlar/durum çubuğunu gizleyip videoyu tüm client alanına yayar. Esc veya tekrar F11 eski pencere durumunu geri getirir. Pencere modunda kayıtlı eşin ayarları kapalı başlar; görüntü alıcısı başlatıldığında da kapanır. Alıcı 1080p/30 ve 1080p/60 kabul eder; FPS Mac tarafından seçilir. Yeni Mac varsayılanı 60’tır. Native DLL dahil tüm uygulamayı güncelleyin. [Doğrulama ve sınırlar](../docs/fullscreen-60fps.md).

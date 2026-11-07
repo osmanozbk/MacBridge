@@ -81,3 +81,5 @@ Kullanıcı Windows’ta görüntü alıcısını başlattığını bildirdi. Ma
 Kullanıcı siyah zemindeki hareketli beyaz çubuğu ve MacBridge test yazısını gördüğünü “evet” yanıtıyla doğruladı. Böylece gerçek ağ, mTLS, H.264 çözme ve native gösterim yolu için ilk kısa görsel kabul alındı. Kullanıcı Gelen/Gösterilen sayılarını ayrıca paylaşmadı; 254 değeri Windows’un decoder girdisi onay sayısıdır, fiziksel gösterilen kare sayısı olarak kaydedilmedi.
 
 Test sonunda Mac sanal ekranı kaldırıldı. Bu koşu sabit 30 FPS, uçtan uca gecikme, uzun süre kararlılık, renk/metin netliği veya enerji/pil kabulü değildir. Windows GPU modeli, OS/sürücü sürümü ve decoder GPU kullanım sayaçları henüz kaydedilmedi; hangi Windows çalıştırma yönteminin kullanıldığı varsayılmadı. Gerçek Mac uygulama penceresi taşıma ve sürekli kullanım ayrı kontrol edilecek.
+
+Güncel 0.1.5: yukarıdaki 30 FPS profil/tel açıklaması ilk sürümün tarihçesidir. 30/60 kabulü, 60 varsayılanı ve gerçek tam ekran yerleşimi için [fullscreen-60fps.md](fullscreen-60fps.md) geçerlidir. Kimlik ve paket gövdesi/onay formatı değişmedi.

@@ -75,3 +75,5 @@ Windows 0.1.1 ve Mac geliştirici modunda sertifika parmak iziyle doğrulanan [T
 Güncel iki cihaz akışı ve doğrulama sınırları: [Kalıcı eşleştirme / mTLS](docs/pairing.md).
 
 0.1.4 profili, native Windows derleme gereksinimi ve kabul sınırları: [İlk video aktarımı](docs/video-stream.md).
+
+0.1.5: Tam ekran artık yalnızca videoyu gösterir, eşleştirme ayarları katlanabilir ve varsayılan aktarım profili 60 FPS’tir. 30 seçeneği korunur; sabit 60 FPS/enerji kabulü ölçülmeden tamamlanmış sayılmaz. [Yöntem ve testler](docs/fullscreen-60fps.md).

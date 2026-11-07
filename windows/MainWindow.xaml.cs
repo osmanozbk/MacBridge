@@ -18,10 +18,14 @@ public partial class MainWindow : Window
     private bool isClosing;
     private bool isFullScreen;
     private WindowState previousState;
+    private Rect previousBounds;
 
-    public MainWindow()
+    public MainWindow() : this(initializeIdentity: true) { }
+
+    internal MainWindow(bool initializeIdentity)
     {
         InitializeComponent();
+        if (!initializeIdentity) { UpdatePairingControls(); return; }
         RefreshAddresses();
         try
         {
@@ -32,6 +36,7 @@ public partial class MainWindow : Window
             StatusText.Text = approvedMac == null ? "Önce iki cihazın parmak izini karşılaştırıp Mac’i onaylayın." : "Kayıtlı Mac ile karşılıklı TLS deneyi hazır.";
         }
         catch (Exception error) { StatusText.Text = $"Kimlik veya eşleştirme yüklenemedi: {error.Message}"; }
+        PairingExpander.IsExpanded = approvedMac == null;
         UpdatePairingControls();
     }
 
@@ -56,6 +61,7 @@ public partial class MainWindow : Window
             trustStore.Save(FingerprintBox.Text, pin);
             approvedMac = pin;
             MacFingerprintBox.Text = pin;
+            PairingExpander.IsExpanded = false;
             StatusText.Text = "Mac kaydedildi. Mac’te de Windows kimliğini onaylayın.";
         }
         catch (Exception error) { StatusText.Text = $"Eşleştirme kaydedilemedi: {error.Message}"; }
@@ -104,6 +110,7 @@ public partial class MainWindow : Window
         if (video && window == IntPtr.Zero) { StatusText.Text = "Video penceresi hazır değil."; return; }
         var cancellation = new CancellationTokenSource();
         probeCancellation = cancellation;
+        if (video) PairingExpander.IsExpanded = false;
         StartProbeButton.IsEnabled = false;
         InterfaceBox.IsEnabled = false;
         RefreshAddressesButton.IsEnabled = false;
@@ -196,6 +203,7 @@ public partial class MainWindow : Window
         if (enabled)
         {
             previousState = WindowState;
+            previousBounds = RestoreBounds;
             WindowState = WindowState.Normal;
             WindowStyle = WindowStyle.None;
             ResizeMode = ResizeMode.NoResize;
@@ -206,8 +214,18 @@ public partial class MainWindow : Window
             WindowState = WindowState.Normal;
             WindowStyle = WindowStyle.SingleBorderWindow;
             ResizeMode = ResizeMode.CanResize;
+            if (!previousBounds.IsEmpty) {
+                Left = previousBounds.Left; Top = previousBounds.Top;
+                Width = previousBounds.Width; Height = previousBounds.Height;
+            }
             WindowState = previousState;
         }
+        TitlePanel.Visibility = enabled ? Visibility.Collapsed : Visibility.Visible;
+        ConnectionPanel.Visibility = enabled ? Visibility.Collapsed : Visibility.Visible;
+        FooterPanel.Visibility = enabled ? Visibility.Collapsed : Visibility.Visible;
+        RootGrid.Margin = enabled ? new Thickness(0) : new Thickness(16);
+        System.Windows.Controls.Grid.SetRow(VideoBorder, enabled ? 0 : 2);
+        System.Windows.Controls.Grid.SetRowSpan(VideoBorder, enabled ? 4 : 1);
         isFullScreen = enabled;
         FullScreenButton.Content = enabled ? "Tam ekrandan çık (Esc)" : "Tam ekran (F11)";
     }

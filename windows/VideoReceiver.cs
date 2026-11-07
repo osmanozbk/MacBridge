@@ -14,11 +14,12 @@ internal static class VideoReceiver
         using var session = CancellationTokenSource.CreateLinkedTokenSource(token);
         session.CancelAfter(TimeSpan.FromSeconds(35));
         var hello = new byte[16];
+        var frameRate = 0;
         using (var preface = CancellationTokenSource.CreateLinkedTokenSource(session.Token))
         {
             preface.CancelAfter(TimeSpan.FromSeconds(5));
             await stream.ReadExactlyAsync(hello, preface.Token);
-            VideoProtocol.ValidateHello(hello);
+            frameRate = VideoProtocol.ValidateHello(hello);
         }
         var channel = Channel.CreateBounded<VideoFrame>(new BoundedChannelOptions(2)
         { SingleReader = true, SingleWriter = true, FullMode = BoundedChannelFullMode.Wait });
@@ -32,7 +33,7 @@ internal static class VideoReceiver
             IntPtr decoder = IntPtr.Zero;
             try
             {
-                Marshal.ThrowExceptionForHR(MBVideoCreate(window, out decoder));
+                Marshal.ThrowExceptionForHR(MBVideoCreateWithFrameRate(window, (uint)frameRate, out decoder));
                 ready.TrySetResult();
                 while (channel.Reader.WaitToReadAsync(session.Token).AsTask().GetAwaiter().GetResult())
                 {
@@ -66,7 +67,7 @@ internal static class VideoReceiver
             await ready.Task.WaitAsync(session.Token);
             await stream.WriteAsync("MBV1"u8.ToArray(), session.Token);
             await stream.FlushAsync(session.Token);
-            progress.Report(new("Video alıcısı hazır · 1080p/30 · D3D11 NV12"));
+            progress.Report(new($"Video alıcısı hazır · 1080p/{frameRate} · D3D11 NV12"));
             var reader = new VideoProtocol.Reader();
             var lastReport = Stopwatch.GetTimestamp();
             while (await reader.ReadAsync(stream, session.Token) is { } frame)
@@ -94,7 +95,7 @@ internal static class VideoReceiver
     }
 
     [DllImport("MacBridge.Video.dll", ExactSpelling = true)]
-    private static extern int MBVideoCreate(IntPtr window, out IntPtr decoder);
+    private static extern int MBVideoCreateWithFrameRate(IntPtr window, uint frameRate, out IntPtr decoder);
     [DllImport("MacBridge.Video.dll", ExactSpelling = true)]
     private static extern int MBVideoSubmit(IntPtr decoder, byte[] data, uint size, long microseconds,
         [MarshalAs(UnmanagedType.Bool)] bool key, out uint rendered);
