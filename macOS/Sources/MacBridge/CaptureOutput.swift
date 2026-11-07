@@ -33,7 +33,7 @@ final class CaptureOutput: NSObject, SCStreamOutput, SCStreamDelegate, @unchecke
             lock.withLock {
                 pendingResumeScheduled = false
                 guard acceptingSamples, let pixels = latestPixels else { return }
-                if encoder.encode(pixels, at: latestTime) { latestPixels = nil }
+                if encoder.encode(pixels, at: latestTime) { encoder.counters.recordRawReplay(); latestPixels = nil }
             }
         }
     }
@@ -76,9 +76,13 @@ final class CaptureOutput: NSObject, SCStreamOutput, SCStreamDelegate, @unchecke
                 encoder.counters.recordInvalid()
                 return
             }
+            encoder.counters.recordCompleteCapture()
             if encoder.encode(pixels, at: sample.presentationTimeStamp) { latestPixels = nil }
             else if encoder.isBackpressured {
                 // Keep only the newest raw state so a final static change is not lost.
+                if latestPixels != nil && CMTimeCompare(sample.presentationTimeStamp, latestTime) > 0 {
+                    encoder.counters.recordRawReplacement()
+                }
                 latestPixels = pixels
                 latestTime = sample.presentationTimeStamp
             }
