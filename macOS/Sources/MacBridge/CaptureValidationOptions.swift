@@ -16,7 +16,7 @@ struct CaptureValidationOptions: Sendable {
         }
         expectSystemPause = arguments.contains("--expect-system-pause")
         changeDisplayMode = arguments.contains("--change-display-mode")
-        frameRate = try Self.integer("--fps=", in: arguments, default: 30)
+        frameRate = try Self.integer("--fps=", in: arguments, default: 60)
         durationSeconds = try Self.integer("--duration=", in: arguments, default: 30)
         interruptAfterSeconds = try Self.optionalInteger("--interrupt-after=", in: arguments)
         guard frameRate == 30 || frameRate == 60 else { throw MediaPipelineError.invalidFrameRate }
