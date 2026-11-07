@@ -28,6 +28,29 @@ int main() {
         Require(MBPairDecrypt(b, sealed.data(), length, clear.data(), clear.size()) < 0);
         MBPairDestroy(a); MBPairDestroy(b);
     }
+    // The third handshake message must match the initiator's earlier commitment.
+    {
+        auto a = MBPairCreate(1), b = MBPairCreate(0);
+        auto length = MBPairNext(a, bytes.data(), bytes.size());
+        Require(length > 0 && MBPairRead(b, bytes.data(), length) == 0);
+        length = MBPairNext(b, bytes.data(), bytes.size());
+        Require(length > 0 && MBPairRead(a, bytes.data(), length) == 0);
+        length = MBPairNext(a, bytes.data(), bytes.size());
+        Require(length > 0);
+        bytes[length - 1] ^= 1;
+        Require(MBPairRead(b, bytes.data(), length) < 0);
+        uint32_t code;
+        Require(MBPairCode(b, &code) < 0);
+        MBPairDestroy(a); MBPairDestroy(b);
+    }
+    // Independent malformed packets may never establish an encrypted channel.
+    for (int length = 1; length <= 256; ++length) {
+        auto invalid = MBPairCreate(0);
+        for (int index = 0; index < length; ++index) bytes[index] = static_cast<uint8_t>((length * 53 + index * 97) & 255);
+        Require(MBPairRead(invalid, bytes.data(), length) < 0);
+        Require(MBPairConfirm(invalid) < 0);
+        MBPairDestroy(invalid);
+    }
     auto invalid = MBPairCreate(0);
     Require(MBPairRead(invalid, bytes.data(), 0) < 0);
     Require(MBPairRead(invalid, bytes.data(), 16385) < 0);

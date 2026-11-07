@@ -6,6 +6,7 @@ final class PairingSocket: @unchecked Sendable {
     private let connection: NWConnection
     private let queue = DispatchQueue(label: "local.macbridge.pairing")
     private var ready: CheckedContinuation<Void, any Error>?
+    private var closed = false
 
     init(host: String) {
         let tcp = NWProtocolTCP.Options()
@@ -16,6 +17,7 @@ final class PairingSocket: @unchecked Sendable {
         try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
                 queue.async { [self] in
+                    guard !closed else { continuation.resume(throwing: CancellationError()); return }
                     ready = continuation
                     connection.stateUpdateHandler = { [weak self] state in
                         guard let self else { return }
@@ -29,7 +31,7 @@ final class PairingSocket: @unchecked Sendable {
                     connection.start(queue: queue)
                 }
             }
-        } onCancel: { self.connection.cancel() }
+        } onCancel: { self.close() }
     }
     private func completeReady(_ error: (any Error)?) {
         guard let ready else { return }
@@ -47,7 +49,7 @@ final class PairingSocket: @unchecked Sendable {
                     if let error { continuation.resume(throwing: error) } else { continuation.resume() }
                 })
             }
-        } onCancel: { self.connection.cancel() }
+        } onCancel: { self.close() }
     }
     func receive() async throws -> Data {
         let header = try await read(count: 4)
@@ -64,7 +66,13 @@ final class PairingSocket: @unchecked Sendable {
                     else { continuation.resume(throwing: ProbeFailure("Eşleştirme bağlantısı kapandı.")) }
                 }
             }
-        } onCancel: { self.connection.cancel() }
+        } onCancel: { self.close() }
     }
-    func close() { connection.cancel() }
+    func close() {
+        queue.async { [self] in
+            closed = true
+            connection.cancel()
+            completeReady(CancellationError())
+        }
+    }
 }

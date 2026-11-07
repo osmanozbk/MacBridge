@@ -26,6 +26,8 @@ jobs:
           $env:MACBRIDGE_PAIRING_LIBRARY = "$pwd\build\windows-x64\MacBridge.Pairing.dll"
           dotnet run --project tests/ReceiverProbeChecks -c Release -- --easy-pairing
           if ($LASTEXITCODE -ne 0) { throw 'C# first-pairing checks failed' }
+          dotnet run --project tests/ReceiverProbeChecks -c Release -- --advertisement-check
+          if ($LASTEXITCODE -ne 0) { throw 'Native DNS-SD lifecycle check failed' }
       - name: Check fullscreen video geometry and keyboard transitions
         run: dotnet run --project tests/ReceiverLayoutChecks -c Release
       - name: Check native exports and rejected window

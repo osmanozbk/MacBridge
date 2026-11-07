@@ -36,6 +36,7 @@ final class ReceiverDiscovery {
 
     func start() {
         stop()
+        status = "Windows’ta Mac ile eşleştir’i aç. Bilgisayarlar aranıyor…"
         let generation = self.generation
         let browser = NWBrowser(for: .bonjourWithTXTRecord(type: "_macbridge._tcp", domain: "local."), using: .tcp)
         self.browser = browser
