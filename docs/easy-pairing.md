@@ -8,7 +8,7 @@
 2. Mac’te “Ekran ekle…” açılır; keşif yalnızca bu sheet açıkken çalışır.
 3. Windows cihazı seçilir; iki ekranda aynı altı hane karşılaştırılıp “Kod aynı, eşleştir” seçilir. Kod hiçbir yere yazılmaz veya kopyalanmaz. Bu istek boyunca toplam 90 saniye, UKEY2 mesajlaşması için ilk 10 saniye sınırı vardır.
 4. İki onay sonrası kimlikler UKEY2/D2D kanalından aktarılır; mevcut güven depolarına kaydedilir. Windows görüntü alıcısını açar.
-5. Mac listesindeki cihaz “Bağlan” olarak görününce seçilir. Mevcut sürümde görüntü oturumu hâlâ 30 saniyelik geliştirme deneyidir. Sonraki bağlantıda kayıtlı kimlik eşleşiyorsa kod karşılaştırma tekrarlanmaz; gerçek video sertifikası mTLS ile doğrulanır.
+5. Mac, yeni eşleştirilen alıcının hazır ilanını görünce ilk görüntü bağlantısını otomatik tamamlar; sabit aralıklı yoklama yapılmaz. Mevcut sürümde görüntü oturumu hâlâ 30 saniyelik geliştirme deneyidir. Sonraki bağlantıda kayıtlı kimlik eşleşiyorsa kod karşılaştırma tekrarlanmaz; gerçek video sertifikası mTLS ile doğrulanır.
 
 Eski parmak izi alanları gelişmiş tanılama altında korunur. Kimlik değişimi otomatik güven oluşturmaz. Kayıtlı cihazı değiştirme, kod ekranlarında açıkça belirtilir. İzin reddi, mDNS engeli ve gerçek Windows güvenlik duvarı kabulü fiziksel testin parçasıdır.
 
@@ -77,3 +77,13 @@ Mac app açılıp cihaz ekleme sheet’i açıldı/kapatıldı; AX ve ekran gör
 C++ test yürütücüsünün 20 oturumu ayrı kısa ölçümde yaklaşık 0,02 sn duvar saati / 0,01 sn kullanıcı CPU, 6,16 MiB tepe RSS verdi. Bu küçük test süreci ölçümüdür; Mac uygulamasının eşleştirme sırasında artan RAM’i veya pil maliyeti değildir. Sürekli video/yakalama yoluna kripto modülü eklenmedi.
 
 İlk Windows CI, bağımlılıklar arasındaki /MD–/MT farkından bağlama hatası verdi. Abseil’in statik runtime seçeneği de açıkça eşitlendi; Windows CI 42370132197 ile düzeltme doğrulandı. Eski yavaş CI koşusu iptal edildi. Protoc, aynı sürümün resmi SHA-256 doğrulanan derleme aracıyla değiştirildi; yalnızca build süresini azaltır.
+
+Mac entegrasyonunda, BoringSSL'nin process/thread callback'leri nedeniyle ilk kullanım sonrası image `RTLD_NODELETE` ile süreç ömrüne bağlandı. Oturum ve bağlantılar kapatılır; kütüphane kodu ilk kullanım sonrası mutlaka bellekten çıkar iddiası yoktur. Karar SDK dlfcn.h/dlopen(3) ve pinli BoringSSL kaynaklarına dayanır. Bu, normal video yolunda çalışan bir kripto işi eklemez; ilk kullanım sonrası gerçek uygulama RSS farkı henüz ölçülmedi.
+
+## Windows 0.1.7 hazır paket / son UI kontrolü
+
+[42371431619](https://github.com/osmanozbk/MacBridge/actions/runs/42371431619) koşusu `9b70bb7` için başarılıdır. Native/C# eşleştirme sınırları, gerçek Windows DNS-SD yaşam döngüsü, F11/Esc video geometrisi ve kod penceresinin Esc ile ret eylemi geçti. Kod penceresinin CI ekran görüntüsü gözle incelendi; metin, altı hane ve iki buton görünür, kırpılma yok.
+
+[Windows 0.1.7 win-x64 paketi](https://github.com/osmanozbk/MacBridge/actions/runs/42371431619/artifacts/13574021397) indirildi. EXE, Video DLL ve Pairing DLL PE/x64 olarak kontrol edildi; sekiz dosyalı ZIP bütünlüğü ve utf8_range dahil lisans metinleri doğrulandı. Yerel yeniden paketlenen ZIP 1.021.744 bayt. Artifact 7 gün tutulur; çalışma için .NET 10 x64 Desktop Runtime gerekir. C++/CMake hazır paketi çalıştırmak için gerekmez.
+
+Bu kabul fiziksel iki cihazdaki mDNS ve kullanıcı onayı testi yerine geçmez; gerçek test sonucu ayrıca kaydedilir. Son Mac değişiklikleri yalnızca kütüphane ömrü ve hazır ilanı sonrası tek seferlik otomatik ilk bağlantıdır; Windows protokol/binary kaynakları bu CI başından sonra değiştirilmedi.

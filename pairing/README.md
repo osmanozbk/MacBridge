@@ -32,3 +32,7 @@ build/pairing-native/PairingBoundaryChecks
 Windows çoklu yapılandırmada `--config Release` eklenir. C ABI testleri kullanıcı kimliğini veya güven deposunu okumaz. Swift/C# birlikte çalışabilirlik testi loopback üzerinde geçici sertifikalar kullanır ve kalıcı güvene yazmaz.
 
 Resmi kaynaklar: [UKEY2](https://github.com/google/ukey2), [BoringSSL](https://github.com/google/boringssl), [Protobuf](https://github.com/protocolbuffers/protobuf), [Abseil](https://github.com/abseil/abseil-cpp). Bu commitlerin kaynak/build tanımları ve upstream UKEY2 state machine/API metni 7 Kasım 2026'da okundu.
+
+### Mac kütüphane ömrü
+
+Upstream BoringSSL macOS'ta pthread_atfork ve thread-local destructor callback'leri kaydeder (`crypto/rand/internal.h`, `crypto/thread_pthread.cc`). Bu yüzden ilk yüklemede `RTLD_NODELETE` kullanılır: oturum bağlamı silinir ve dlopen referansı dlclose ile bırakılır, fakat callback kodunun adresi süreç boyunca geçerli kalır. İlk kullanım öncesi yüklenmez; ilk kullanım sonrası tüm imagenin kaldırıldığı veya RAM'in sıfır ek maliyete döndüğü iddia edilmez. Eşleştirme bittikten sonra arka plan kripto işi/bağlantısı kalmaz. Mevcut SDK dlfcn.h ve dlopen(3) sözleşmesi 7 Kasım 2026'da okundu; macOS 14 hedefi korundu.

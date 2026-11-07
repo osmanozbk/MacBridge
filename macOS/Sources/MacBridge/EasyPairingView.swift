@@ -6,6 +6,7 @@ struct EasyPairingView: View {
     @State private var discovery = ReceiverDiscovery()
     @State private var pairing = EasyPairingModel()
     @State private var message: String?
+    @State private var didConnect = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -37,8 +38,7 @@ struct EasyPairingView: View {
                                 message = nil
                                 if receiver.isPairing { pairing.start(receiver) }
                                 else if let pin = receiver.fingerprint, pin == (try? PairingStore.receiver()) {
-                                    connect(receiver)
-                                    dismiss()
+                                    connectOnce(receiver)
                                 } else { message = "Windows’ta Mac ile eşleştir’i aç, sonra bilgisayarını burada seç." }
                             } label: {
                                 HStack {
@@ -61,6 +61,24 @@ struct EasyPairingView: View {
         .padding(24)
         .frame(minWidth: 440, idealWidth: 480, maxWidth: 620)
         .task { discovery.start() }
+        .onChange(of: pairing.pairedHost) { _, _ in connectNewPairWhenReady() }
+        .onChange(of: discovery.receivers) { _, _ in connectNewPairWhenReady() }
         .onDisappear { discovery.stop(); pairing.cancel() }
+    }
+
+    private func connectNewPairWhenReady() {
+        guard let host = pairing.pairedHost,
+              let pin = try? PairingStore.receiver(),
+              let receiver = discovery.receivers.first(where: {
+                  $0.host == host && !$0.isPairing && $0.fingerprint == pin
+              }) else { return }
+        connectOnce(receiver)
+    }
+
+    private func connectOnce(_ receiver: DiscoveredReceiver) {
+        guard !didConnect else { return }
+        didConnect = true
+        connect(receiver)
+        dismiss()
     }
 }
