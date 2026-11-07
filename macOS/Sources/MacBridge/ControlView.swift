@@ -13,7 +13,7 @@ struct ControlView: View {
             VStack(alignment: .leading, spacing: 20) {
                 Label("MacBridge", systemImage: "display.2")
                     .font(.title2.weight(.semibold))
-                Text("Sanal ekranı oluştur, ardından yerel görüntü deneyini çalıştır.")
+                Text("Windows ile eşleştir, ardından sanal ekran görüntüsünü gönder.")
                     .foregroundStyle(.secondary)
                 if session.experiment.isRunning || session.experiment.hasFinished {
                     GroupBox(session.experiment.isRunning ? "Deney sürüyor" : "Deney tamamlandı") {

@@ -2,9 +2,11 @@
 
 Native WPF alıcı başlangıcı: .NET 10, C#, bir pencere, F11 ile tam ekran geçişi ve Esc ile tam ekrandan çıkış. İlk gerçek cihaz hedefi Windows 11 x64; farklı mimari/sistemler doğrulanmadı.
 
-**0.1.4 video deneyi eklendi; gerçek Windows GPU kabulü henüz bekliyor.** 0.1.3 sürümünde kalıcı kimlik, manuel iki taraflı eşleştirme ve mTLS tanılaması eklendi; H.264 çözme ve GPU sunumu sonraki geliştirmelerdir. Pencere durum metni bunu açıkça belirtir. Başlangıçta port açmaz; kullanıcı TLS deneyi başlatırsa seçilen yerel IP üzerinde 54433 en fazla 15 dakika dinlenir. Firewall kuralı eklemez, görüntü kaydetmez veya telemetri çalıştırmaz. Üçüncü taraf NuGet paketi yoktur. WPF pencere göstermek içindir; donanım decoder uygulanmış sayılmaz.
+**0.1.4 video deneyi eklendi; gerçek Windows GPU kabulü henüz bekliyor.** 0.1.3 sürümünde kalıcı kimlik, manuel iki taraflı eşleştirme ve mTLS tanılaması eklendi; 0.1.4 sürümünde H.264 çözme ve GPU sunumu kodu eklendi; gerçek GPU kabulü ayrı yapılacak. Pencere durum metni bunu açıkça belirtir. Başlangıçta port açmaz; kullanıcı TLS deneyi başlatırsa seçilen yerel IP üzerinde 54433 en fazla 15 dakika dinlenir. Firewall kuralı eklemez, görüntü kaydetmez veya telemetri çalıştırmaz. Üçüncü taraf NuGet paketi yoktur. WPF pencereyi yönetir; video ayrı native Media Foundation/Direct3D 11 yolundan gösterilir. Native build başarısı gerçek GPU kullanımı kanıtı değildir.
 
 ## Windows bilgisayarda geliştirme
+
+0.1.4 kaynaktan derlemede ayrıca Visual Studio Installer ile Desktop development with C++ ve Windows SDK gerekir. Hazır Windows CI paketini çalıştırmak için bu geliştirme araçları gerekmez.
 
 PowerShell'de .NET 10 SDK'yı Microsoft'un resmi paketinden kur:
 
@@ -26,7 +28,7 @@ Depo private olduğu için GitHub hesabınla erişim gerekir; token veya parolay
 
 ## Sadece hazırlanan paketi açma
 
-Mac'te `build/MacBridge.Receiver-0.1.3-win-x64.zip` geliştirme paketi üretildi. Windows'a kopyalayıp ZIP'in tamamını çıkar; yalnızca EXE'yi ayırma. .NET 10 SDK yoksa x64 Desktop Runtime gerekir:
+0.1.4 Windows build Actions işinde native DLL dahil geliştirme paketi üretilir. Artifact'in tamamını indir. Windows'a kopyalayıp ZIP'in tamamını çıkar; yalnızca EXE'yi ayırma. .NET 10 SDK yoksa x64 Desktop Runtime gerekir:
 
 ```powershell
 winget install --id Microsoft.DotNet.DesktopRuntime.10 --exact
@@ -36,7 +38,7 @@ winget install --id Microsoft.DotNet.DesktopRuntime.10 --exact
 
 ## İlk Windows kontrolü
 
-- Pencere hatasız açılıyor ve aktarımın henüz kullanılamadığı okunuyor mu?
+- Pencere hatasız açılıyor, eşleştirme ve görüntü alıcısı kontrolleri okunuyor mu?
 - Tam ekran düğmesi ve F11 çalışıyor mu, Esc eski pencere durumuna dönüyor mu?
 - Pencere büyütülmüşken tam ekrana girip çıkınca önceki duruma dönüyor mu?
 - Alt+F4/normal kapatma işlemi süreci bitiriyor mu?
