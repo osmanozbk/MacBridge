@@ -33,10 +33,10 @@ public partial class MainWindow : Window
             FingerprintBox.Text = deviceIdentity.GetCertHashString(HashAlgorithmName.SHA256);
             approvedMac = trustStore.Load(FingerprintBox.Text);
             MacFingerprintBox.Text = approvedMac ?? "";
-            StatusText.Text = approvedMac == null ? "Önce iki cihazın parmak izini karşılaştırıp Mac’i onaylayın." : "Kayıtlı Mac ile karşılıklı TLS deneyi hazır.";
+            StatusText.Text = approvedMac == null ? "Mac ile eşleştir’i seç, ardından Mac’te Ekran ekle’yi aç." : "Kayıtlı Mac hazır. Görüntü alıcısını başlatıp Mac’ten bu cihazı seç.";
         }
         catch (Exception error) { StatusText.Text = $"Kimlik veya eşleştirme yüklenemedi: {error.Message}"; }
-        PairingExpander.IsExpanded = approvedMac == null;
+        PairingExpander.IsExpanded = false;
         UpdatePairingControls();
     }
 
