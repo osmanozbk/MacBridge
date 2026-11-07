@@ -46,3 +46,7 @@ Süre toplamı/ilk örnek ayrımı ve sayaç anlamı testleri, gerçek donanım 
 Sonraki kısa koşu: Windows 0.1.6 alıcısını aç, görüntü alıcısını başlat, Mac’ten 60 hedefli 10 saniye aktar; Esc sonrası bütün sonuç metnini al. Bu sonuçtan sonra tek değişkenli bir iyileştirme seçilir.
 
 Kaynaklar: [Apple monoton saat](https://developer.apple.com/documentation/dispatch/dispatchtime/uptimenanoseconds), [Microsoft Stopwatch](https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.stopwatch.gettimestamp?view=net-10.0), [WPF salt okunur metin](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.primitives.textboxbase.isreadonly?view=windowsdesktop-10.0). Mac saati uyku süresini içermez; kilit/uyku yaşam döngüsü aktarımı ayrıca durdurur. İki cihazın saatleri birbirinden çıkarılmaz. macOS 14 / .NET 10 hedefleri korunur.
+
+## Windows CI kabulü
+
+[42361706325](https://github.com/osmanozbk/MacBridge/actions/runs/42361706325) koşusu `2162bb1` için başarılı: protokol kontrolleri, MSVC/native + WPF publish, gerçek Windows WPF tam ekran geometri/F11/Esc testi ve native hatalı pencere/FPS sınırları geçti. [0.1.6 win-x64 paketi](https://github.com/osmanozbk/MacBridge/actions/runs/42361706325/artifacts/13570027416) üretildi; paket 7 gün tutulur. İndirilen EXE/native DLL x64 ve yerel ZIP bütünlüğü doğrulandı. Bu CI, fiziksel laptop GPU performans ölçümü değildir.
