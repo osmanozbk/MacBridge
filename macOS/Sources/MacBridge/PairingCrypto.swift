@@ -2,6 +2,8 @@ import Darwin
 import Foundation
 
 /// Lazy-loaded native UKEY2. No private key or verification bytes are logged or persisted.
+/// Keep the image mapped after first use: BoringSSL registers process/thread callbacks.
+/// Session contexts and socket work are still released after each pairing.
 final class PairingCrypto {
     private let library: UnsafeMutableRawPointer
     private let session: UnsafeMutableRawPointer
@@ -16,7 +18,7 @@ final class PairingCrypto {
 
     init(libraryURL: URL? = nil) throws {
         guard let url = libraryURL ?? Bundle.main.privateFrameworksURL?.appendingPathComponent("libMacBridge.Pairing.dylib"),
-              let library = dlopen(url.path, RTLD_NOW | RTLD_LOCAL) else { throw ProbeFailure("Eşleştirme bileşeni yüklenemedi.") }
+              let library = dlopen(url.path, RTLD_NOW | RTLD_LOCAL | RTLD_NODELETE) else { throw ProbeFailure("Eşleştirme bileşeni yüklenemedi.") }
         func symbol<T>(_ name: String, _: T.Type) throws -> T {
             guard let address = dlsym(library, name) else { throw ProbeFailure("Eşleştirme bileşeni sürümü uyumsuz.") }
             return unsafeBitCast(address, to: T.self)
