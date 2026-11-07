@@ -5,7 +5,8 @@ struct CaptureValidationOptionsTests {
     @Test
     func defaultsAndBoundedLongRun() throws {
         let defaults = try CaptureValidationOptions(arguments: ["--validate-capture"])
-        #expect(defaults.frameRate == 30)
+        #expect(defaults.frameRate == 60)
+        #expect(try CaptureValidationOptions(arguments: ["--fps=30"]).frameRate == 30)
         #expect(defaults.durationSeconds == 30)
         #expect(defaults.interruptAfterSeconds == nil)
         let manual = try CaptureValidationOptions(arguments: ["--expect-system-pause", "--duration=120"])

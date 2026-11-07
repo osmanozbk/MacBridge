@@ -35,3 +35,13 @@ Bitrate 12 Mbit/s olarak bırakıldı; bir seferde FPS değişkeni değiştirili
 - [WPF WindowState](https://learn.microsoft.com/en-us/dotnet/api/system.windows.window.windowstate?view=windowsdesktop-10.0): restore/maximize ve RestoreBounds davranışı. F11 girişinde önceki durum/boyut kaydedilir.
 - [WPF Grid.RowSpan](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.grid.rowspan?view=windowsdesktop-10.0): video tam ekranda tüm satırlara yayılır; yalnızca WindowState değiştirmekle yetinilmez.
 - [WPF Expander](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.expander?view=windowsdesktop-10.0): kapalı ayar bölümüne sabit Height verilmez; içerikte sınırlı ScrollViewer kullanılır.
+
+## Tamamlanan Windows ve Mac kontrolleri
+
+[Windows CI 42359380637](https://github.com/osmanozbk/MacBridge/actions/runs/42359380637) 1d471f3 kaynağı için başarıyla tamamlandı. MSVC native DLL, WPF publish, 30/60 protokol sınırları, native giriş noktaları ve gerçek WPF/native child pencere boyutları geçti. Normal → F11 → Esc ve maximize → F11 → F11 dönüşleri doğru boyut/durumla doğrulandı. CI tam ekran client alanı 1024 × 768 idi; native video alanı aynı boyuttaydı.
+
+CI’nın 960 × 640 pencere ve 1024 × 768 tam ekran WPF görüntüleri indirildi ve incelendi: pencere modunda ayarlar katlanmış, video baskın; tam ekranda bütün alan video arka planıdır. Bu görüntüler test fixture’ının WPF düzenini gösterir; GPU’dan gelen gerçek H.264 görüntüsü bu screenshot yönteminde yakalanmaz. Fiziksel Windows laptopta yeni tam ekran/60 FPS kabulü hâlâ kullanıcıyla yapılacak.
+
+[Hazır 0.1.5 Windows paketi](https://github.com/osmanozbk/MacBridge/actions/runs/42359380637/artifacts/13568748474) native DLL dahil altı dosyadır. Yerel build/MacBridge.Receiver-0.1.5-win-x64.zip için PE x64, gerekli dosyalar ve ZIP bütünlüğü kontrol edildi. Native Windows kaynağı bu CI sonrasında değiştirilmedi.
+
+Mac arayüzü light görünümde görsel/AX kontrolünden geçti: video ve yerel deney seçeneklerinde 60 seçiliydi. Yerel capture doğrulama CLI’si de 60 varsayılana alındı; açık --fps=30 uyumluluğu korundu ve seçenek testleri geçti. [Picker](https://developer.apple.com/documentation/swiftui/picker) ve [HIG segmented controls](https://developer.apple.com/design/human-interface-guidelines/segmented-controls) resmi Markdown/DocC okundu; seçim tipleri aynı Int tag ile bağlanır ve aktarım sırasında kilitlenir. Xcode 27.2/Swift 6.4.2/.NET 10.0.301 aynı kaldı; deployment target yükseltilmedi.
