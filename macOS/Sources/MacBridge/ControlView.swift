@@ -5,7 +5,8 @@ struct ControlView: View {
     let session: DisplaySession
     @Environment(\.scenePhase) private var scenePhase
     @State private var permissionGranted = false
-    @State private var frameRate = 30
+    @State private var frameRate = 60
+    @State private var streamFrameRate = 60
     @State private var receiverHost = ""
 
     var body: some View {
@@ -35,11 +36,15 @@ struct ControlView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         TextField("Windows’un yerel IPv4 adresi", text: $receiverHost)
                             .disabled(session.isBusy || session.isStreaming)
+                        Picker("Aktarım kare hızı üst sınırı", selection: $streamFrameRate) {
+                            Text("30 FPS").tag(30)
+                            Text("60 FPS").tag(60)
+                        }.pickerStyle(.segmented).disabled(session.isBusy || session.isStreaming)
                         if session.isStreaming {
-                            Text("1080p · 30 FPS üst sınırı · karşılıklı TLS")
+                            Text("1080p · \(streamFrameRate) FPS üst sınırı · karşılıklı TLS")
                             Button("Aktarımı durdur") { Task { await session.stop() } }
                         } else {
-                            Button("Görüntü gönder (30 sn)") { session.startStreaming(host: receiverHost) }
+                            Button("Görüntü gönder (30 sn)") { session.startStreaming(host: receiverHost, frameRate: streamFrameRate) }
                                 .disabled(session.isBusy || session.experiment.isRunning || !permissionGranted)
                         }
                         Text("Windows’ta önce görüntü alıcısını başlat. Yalnızca MacBridge sanal ekranı gönderilir.")

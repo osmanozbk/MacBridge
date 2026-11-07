@@ -33,6 +33,7 @@ struct MediaRuntime {
 class VideoDecoder {
     MediaRuntime runtime;
     HWND window;
+    UINT frameRate;
     DWORD owner = GetCurrentThreadId();
     ComPtr<ID3D11Device> device;
     ComPtr<ID3D11DeviceContext> context;
@@ -100,7 +101,7 @@ class VideoDecoder {
         }
         D3D11_VIDEO_PROCESSOR_CONTENT_DESC content{};
         content.InputFrameFormat = D3D11_VIDEO_FRAME_FORMAT_PROGRESSIVE;
-        content.InputFrameRate = {30, 1}; content.OutputFrameRate = {30, 1};
+        content.InputFrameRate = {frameRate, 1}; content.OutputFrameRate = {frameRate, 1};
         content.InputWidth = 1920; content.InputHeight = 1080;
         content.OutputWidth = w; content.OutputHeight = h;
         content.Usage = D3D11_VIDEO_USAGE_PLAYBACK_NORMAL;
@@ -180,7 +181,7 @@ class VideoDecoder {
     }
 
 public:
-    explicit VideoDecoder(HWND target) : window(target) {
+    VideoDecoder(HWND target, UINT rate) : window(target), frameRate(rate) {
         if (!IsWindow(window)) throw E_INVALIDARG;
         D3D_FEATURE_LEVEL level{};
         Check(D3D11CreateDevice(nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr,
@@ -208,7 +209,7 @@ public:
         Check(input->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video));
         Check(input->SetGUID(MF_MT_SUBTYPE, MFVideoFormat_H264));
         Check(MFSetAttributeSize(input.Get(), MF_MT_FRAME_SIZE, 1920, 1080));
-        Check(MFSetAttributeRatio(input.Get(), MF_MT_FRAME_RATE, 30, 1));
+        Check(MFSetAttributeRatio(input.Get(), MF_MT_FRAME_RATE, frameRate, 1));
         Check(MFSetAttributeRatio(input.Get(), MF_MT_PIXEL_ASPECT_RATIO, 1, 1));
         Check(input->SetUINT32(MF_MT_INTERLACE_MODE, MFVideoInterlace_Progressive));
         Check(decoder->SetInputType(0, input.Get(), 0));
@@ -232,7 +233,7 @@ public:
         std::memcpy(destination, data, size);
         Check(buffer->Unlock()); Check(buffer->SetCurrentLength(size));
         Check(MFCreateSample(&sample)); Check(sample->AddBuffer(buffer.Get()));
-        Check(sample->SetSampleTime(time * 10)); Check(sample->SetSampleDuration(10000000 / 30));
+        Check(sample->SetSampleTime(time * 10)); Check(sample->SetSampleDuration(10000000 / frameRate));
         Check(sample->SetUINT32(MFSampleExtension_CleanPoint, key ? TRUE : FALSE));
         HRESULT hr = decoder->ProcessInput(0, sample.Get(), 0);
         if (hr == MF_E_NOTACCEPTING) { Drain(); hr = decoder->ProcessInput(0, sample.Get(), 0); }
@@ -241,13 +242,18 @@ public:
     }
 };
 
-extern "C" __declspec(dllexport) HRESULT __stdcall MBVideoCreate(HWND window, void** result) noexcept {
+extern "C" __declspec(dllexport) HRESULT __stdcall MBVideoCreateWithFrameRate(HWND window, UINT frameRate, void** result) noexcept {
     if (!result) return E_POINTER;
     *result = nullptr;
-    try { auto decoder = std::make_unique<VideoDecoder>(window); *result = decoder.release(); return S_OK; }
+    if (frameRate != 30 && frameRate != 60) return E_INVALIDARG;
+    try { auto decoder = std::make_unique<VideoDecoder>(window, frameRate); *result = decoder.release(); return S_OK; }
     catch (HRESULT hr) { return hr; }
     catch (const std::bad_alloc&) { return E_OUTOFMEMORY; }
     catch (...) { return E_FAIL; }
+}
+// Keep the old entry point ABI for older 30 FPS clients; new clients use the named FPS API.
+extern "C" __declspec(dllexport) HRESULT __stdcall MBVideoCreate(HWND window, void** result) noexcept {
+    return MBVideoCreateWithFrameRate(window, 30, result);
 }
 extern "C" __declspec(dllexport) HRESULT __stdcall MBVideoSubmit(void* decoder, const BYTE* data, UINT size,
     LONGLONG time, BOOL key, UINT* rendered) noexcept {
