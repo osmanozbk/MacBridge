@@ -67,7 +67,7 @@ internal static class Program
         Require(parent.Right > 0 && parent.Bottom > 0 && child.Right == parent.Right && child.Bottom == parent.Bottom,
             $"Video must fill client pixels: parent={parent.Right}x{parent.Bottom}, video={child.Right}x{child.Bottom}");
     }
-    private static void PressKey(MainWindow window, Key key)
+    private static void PressKey(Window window, Key key)
     {
         var source = PresentationSource.FromVisual(window) ?? throw new InvalidOperationException("Window source missing");
         window.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, key) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
