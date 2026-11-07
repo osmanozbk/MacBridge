@@ -2,7 +2,7 @@
 
 Native WPF alıcı başlangıcı: .NET 10, C#, bir pencere, F11 ile tam ekran geçişi ve Esc ile tam ekrandan çıkış. İlk gerçek cihaz hedefi Windows 11 x64; farklı mimari/sistemler doğrulanmadı.
 
-**0.1.4 video deneyi eklendi; gerçek Windows GPU kabulü henüz bekliyor.** 0.1.3 sürümünde kalıcı kimlik, manuel iki taraflı eşleştirme ve mTLS tanılaması eklendi; 0.1.4 sürümünde H.264 çözme ve GPU sunumu kodu eklendi; gerçek GPU kabulü ayrı yapılacak. Pencere durum metni bunu açıkça belirtir. Başlangıçta port açmaz; kullanıcı TLS deneyi başlatırsa seçilen yerel IP üzerinde 54433 en fazla 15 dakika dinlenir. Firewall kuralı eklemez, görüntü kaydetmez veya telemetri çalıştırmaz. Üçüncü taraf NuGet paketi yoktur. WPF pencereyi yönetir; video ayrı native Media Foundation/Direct3D 11 yolundan gösterilir. Native build başarısı gerçek GPU kullanımı kanıtı değildir.
+**0.1.4 video deneyi eklendi; ilk gerçek Windows görüntüsü kullanıcı tarafından doğrulandı.** 0.1.3 sürümünde kalıcı kimlik, manuel iki taraflı eşleştirme ve mTLS tanılaması eklendi; 0.1.4 sürümünde H.264 çözme ve GPU sunumu kodu eklendi; GPU kullanım ölçümü, renk/netlik ve uzun kullanım kabulü ayrı yapılacak. Pencere durum metni bunu açıkça belirtir. Başlangıçta port açmaz; kullanıcı TLS deneyi başlatırsa seçilen yerel IP üzerinde 54433 en fazla 15 dakika dinlenir. Firewall kuralı eklemez, görüntü kaydetmez veya telemetri çalıştırmaz. Üçüncü taraf NuGet paketi yoktur. WPF pencereyi yönetir; video ayrı native Media Foundation/Direct3D 11 yolundan gösterilir. Native build başarısı gerçek GPU kullanımı kanıtı değildir.
 
 ## Windows bilgisayarda geliştirme
 
@@ -106,3 +106,5 @@ Yukarıdaki 0.1.1/0.1.2 bölümleri eski davranışın tarihçesidir. Güncel uy
 ## 0.1.4 — video deneyi ve native derleme
 
 Yeni “Görüntü alıcısını başlat” düğmesi, kayıtlı Mac kimliğiyle 1080p/30 H.264 alır. İlk aşama 30 saniyelik deneydir. Media Foundation/Direct3D 11 native DLL için .NET SDK yanında Visual Studio Installer’dan **Desktop development with C++** ve Windows SDK gerekir. `dotnet run` gerekli DLL’yi otomatik derler. Alternatif olarak private repodaki elle başlatılan Windows build Actions işinin tüm artifact’i açılabilir; C++ geliştirme araçları o paketi çalıştırmak için gerekmez. Mac çapraz build’i DLL üretmez. [Profil, sınırlar ve gerçek doğrulama kaydı](../docs/video-stream.md).
+
+İlk gerçek video sonucu: Mac’in 10 saniyelik sentetik deneyinde 254 kodlanan/decoder tarafından onaylanan kare ve temiz Mac ekran kapanışı raporlandı. Kullanıcı hareketli test görüntüsünü gördüğünü doğruladı; fiziksel gösterilen kare sayısı, GPU sayaçları ve enerji ölçümü alınmadı. [Gerçek cihaz kaydı](../docs/video-stream.md).
