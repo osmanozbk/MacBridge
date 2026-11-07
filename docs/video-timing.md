@@ -50,3 +50,15 @@ Kaynaklar: [Apple monoton saat](https://developer.apple.com/documentation/dispat
 ## Windows CI kabulü
 
 [42361706325](https://github.com/osmanozbk/MacBridge/actions/runs/42361706325) koşusu `2162bb1` için başarılı: protokol kontrolleri, MSVC/native + WPF publish, gerçek Windows WPF tam ekran geometri/F11/Esc testi ve native hatalı pencere/FPS sınırları geçti. [0.1.6 win-x64 paketi](https://github.com/osmanozbk/MacBridge/actions/runs/42361706325/artifacts/13570027416) üretildi; paket 7 gün tutulur. İndirilen EXE/native DLL x64 ve yerel ZIP bütünlüğü doğrulandı. Bu CI, fiziksel laptop GPU performans ölçümü değildir.
+
+## 0.1.6 ile gerçek laptop tekrarı
+
+7 Kasım 2026, kullanıcı güncel alıcıyı başlattığını bildirdikten sonra aynı kayıtlı cihaza 60 hedefli 10 saniyelik sentetik aktarım yapıldı. Kod `2162bb1`, belge HEAD `c870402`. Mac sonucu başarılı, stderr boş ve sanal ekran geri alındı.
+
+- Kodlanan/onaylanan: 542/542; aktif süre 10.044 sn, onay hızı 53.96 kare/sn.
+- Encoder ortalama/maksimum: 8.11/32.13 ms.
+- Paket hazırlama ortalama/maksimum: 0.077/0.199 ms.
+- Onay çevrimi ortalama/maksimum: 7.40/80.24 ms; ilk örnek hariç 7.27 ms.
+- Kabul → onay ortalama: 15.60 ms. Tam yakalama 547, ham kare değiştirme 5, eşzamanlı kodlama tepe 1.
+
+Windows gösterim sayısı ve decoder/kuyruk/yazma süreleri kullanıcıdan bekleniyor. Sabit 60 FPS kabulü değildir; önceki 508 koşusuyla fark kontrollü optimizasyon kazancı sayılamaz.
