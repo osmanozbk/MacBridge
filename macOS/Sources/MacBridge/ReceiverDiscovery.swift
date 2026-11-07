@@ -2,7 +2,7 @@ import Foundation
 import Network
 import Observation
 
-struct DiscoveredReceiver: Identifiable, Sendable {
+struct DiscoveredReceiver: Identifiable, Sendable, Equatable {
     let id: String
     let name: String
     let host: String

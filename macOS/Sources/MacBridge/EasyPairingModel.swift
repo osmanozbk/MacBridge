@@ -61,6 +61,7 @@ final class EasyPairingModel {
     }
     func answer(_ approved: Bool) { awaitingApproval = false; let pending = decision; decision = nil; pending?.resume(returning: approved) }
     func cancel() {
+        pairedHost = nil
         generation = UUID()
         answer(false)
         operation?.cancel()
