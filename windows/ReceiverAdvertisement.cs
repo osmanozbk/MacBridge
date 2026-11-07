@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 
 namespace MacBridge.Receiver;
 
-/// DNS-SD is discovery only. No identity, secret or trust decision is advertised.
+/// DNS-SD is discovery only. A public pin is a hint, never trust proof; no secret is advertised.
 internal sealed class ReceiverAdvertisement : IAsyncDisposable
 {
     private const int Pending = 9506;
@@ -17,6 +17,7 @@ internal sealed class ReceiverAdvertisement : IAsyncDisposable
     {
         if (!ReceiverProbeServer.IsPrivateIPv4(address) || port == 0)
             throw new ArgumentException("Keşif için özel yerel IPv4 ve geçerli port gerekli.");
+        token.ThrowIfCancellationRequested();
         var advertisement = new ReceiverAdvertisement();
         try
         {
@@ -50,19 +51,21 @@ internal sealed class ReceiverAdvertisement : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
+        var status = 0;
         if (registered)
         {
             registered = false;
             removing = true;
             completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
             var result = DnsServiceDeRegister(request, IntPtr.Zero);
-            if (result == Pending) await completion.Task.ConfigureAwait(false);
+            status = result == Pending ? await completion.Task.ConfigureAwait(false) : result;
         }
 
         if (context != IntPtr.Zero) { GCHandle.FromIntPtr(context).Free(); context = IntPtr.Zero; }
         if (request != IntPtr.Zero) { Marshal.FreeHGlobal(request); request = IntPtr.Zero; }
         if (cancel != IntPtr.Zero) { Marshal.FreeHGlobal(cancel); cancel = IntPtr.Zero; }
         if (instance != IntPtr.Zero) { DnsServiceFreeInstance(instance); instance = IntPtr.Zero; }
+        if (status != 0) throw new Win32Exception(status, "Cihaz ilanı kaldırılamadı.");
     }
 
     private static void OnComplete(int status, IntPtr context, IntPtr returnedInstance)

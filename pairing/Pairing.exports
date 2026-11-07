@@ -1,0 +1,8 @@
+_MBPairCreate
+_MBPairDestroy
+_MBPairNext
+_MBPairRead
+_MBPairCode
+_MBPairConfirm
+_MBPairEncrypt
+_MBPairDecrypt
