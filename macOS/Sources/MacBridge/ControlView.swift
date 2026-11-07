@@ -120,10 +120,10 @@ struct ControlView: View {
         }
         .frame(minWidth: 420, minHeight: 560)
         .sheet(isPresented: $addingScreen) {
-            EasyPairingView { host in
-                receiverHost = host
+            EasyPairingView { receiver in
+                receiverHost = receiver.host
                 if CGPreflightScreenCaptureAccess() {
-                    session.startStreaming(host: host, frameRate: streamFrameRate)
+                    session.startStreaming(host: receiver.host, port: receiver.port, frameRate: streamFrameRate)
                 } else {
                     session.requestScreenPermission()
                     permissionGranted = CGPreflightScreenCaptureAccess()

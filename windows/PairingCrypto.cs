@@ -41,10 +41,10 @@ internal sealed class PairingCrypto : SafeHandleZeroOrMinusOneIsInvalid
     }
     [DllImport("MacBridge.Pairing", CallingConvention = CallingConvention.Cdecl)] private static extern IntPtr MBPairCreate(int initiator);
     [DllImport("MacBridge.Pairing", CallingConvention = CallingConvention.Cdecl)] private static extern void MBPairDestroy(IntPtr context);
-    [DllImport("MacBridge.Pairing", CallingConvention = CallingConvention.Cdecl)] private static extern int MBPairNext(PairingCrypto context, byte[] output, int capacity);
+    [DllImport("MacBridge.Pairing", CallingConvention = CallingConvention.Cdecl)] private static extern int MBPairNext(PairingCrypto context, [Out] byte[] output, int capacity);
     [DllImport("MacBridge.Pairing", CallingConvention = CallingConvention.Cdecl)] private static extern int MBPairRead(PairingCrypto context, byte[] input, int length);
     [DllImport("MacBridge.Pairing", CallingConvention = CallingConvention.Cdecl)] private static extern int MBPairCode(PairingCrypto context, out uint code);
     [DllImport("MacBridge.Pairing", CallingConvention = CallingConvention.Cdecl)] private static extern int MBPairConfirm(PairingCrypto context);
-    [DllImport("MacBridge.Pairing", CallingConvention = CallingConvention.Cdecl)] private static extern int MBPairEncrypt(PairingCrypto context, byte[] input, int length, byte[] output, int capacity);
-    [DllImport("MacBridge.Pairing", CallingConvention = CallingConvention.Cdecl)] private static extern int MBPairDecrypt(PairingCrypto context, byte[] input, int length, byte[] output, int capacity);
+    [DllImport("MacBridge.Pairing", CallingConvention = CallingConvention.Cdecl)] private static extern int MBPairEncrypt(PairingCrypto context, byte[] input, int length, [Out] byte[] output, int capacity);
+    [DllImport("MacBridge.Pairing", CallingConvention = CallingConvention.Cdecl)] private static extern int MBPairDecrypt(PairingCrypto context, byte[] input, int length, [Out] byte[] output, int capacity);
 }

@@ -44,6 +44,12 @@ internal static class Program
             PressKey(window, Key.F11);
             Require(window.WindowState == WindowState.Maximized && window.WindowStyle == WindowStyle.SingleBorderWindow,
                 "F11 must restore an originally maximized window");
+            var confirmation = new PairingConfirmationWindow(window, "123456");
+            confirmation.Show(); Pump(confirmation);
+            SaveView(confirmation, "build/layout-pairing-code.png");
+            Require(confirmation.ActualWidth < 600 && confirmation.ActualHeight < 500, "Pairing code dialog must stay compact");
+            PressKey(confirmation, Key.Escape);
+            Require(confirmation.Result.IsCompletedSuccessfully && !confirmation.Result.Result, "Esc must reject pairing");
             Console.WriteLine("PASS: actual WPF layout/native child bounds, compact settings, full video area, F11/Esc and original dimensions/state");
         }
         finally { window.Close(); app.Shutdown(); }
