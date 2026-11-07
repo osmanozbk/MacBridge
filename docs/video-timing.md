@@ -61,4 +61,8 @@ Kaynaklar: [Apple monoton saat](https://developer.apple.com/documentation/dispat
 - Onay çevrimi ortalama/maksimum: 7.40/80.24 ms; ilk örnek hariç 7.27 ms.
 - Kabul → onay ortalama: 15.60 ms. Tam yakalama 547, ham kare değiştirme 5, eşzamanlı kodlama tepe 1.
 
-Windows gösterim sayısı ve decoder/kuyruk/yazma süreleri kullanıcıdan bekleniyor. Sabit 60 FPS kabulü değildir; önceki 508 koşusuyla fark kontrollü optimizasyon kazancı sayılamaz.
+Kullanıcı aynı koşunun Windows sonucunu bildirdi: Gelen 542, Gösterilen 542; decoder çağrısı ortalama 1,89 ms / maksimum 68,00 ms; decoder kuyruğu ortalama 0,09 ms; TLS onay yazımı ortalama 0,40 ms. Böylece bu kısa koşuda tüm gelen karelerin sunum sayacına geçtiği doğrulandı. Bu sayaç optik gösterim zamanı veya GPU motor kullanım ölçümü değildir.
+
+Alıcı kuyruk ortalaması düşük; sürekli alıcı kuyruk birikimi lehine bulgu yok. Mac encoder ortalaması 8,12 ms ile paket sonrası onay çevrimi 7,40 ms birlikte yaklaşık 15,52 ms tutuyor; tek krediyle 16,67 ms kare bütçesine yakın. Jitter ve kaynak yakalama zamanlaması için pay dar. Windows decoder maksimumunun ilk kareye ait olup olmadığı bu özetle bilinmiyor. Mac onay çevriminden Windows ortalamalarını çıkarmak saf Wi-Fi RTT ölçümü sayılmaz.
+
+Sabit 60 FPS kabulü değildir; önceki 508 koşusuyla fark kontrollü optimizasyon kazancı sayılamaz. Bir sonraki aday deney, kodlama ile onay beklemeyi sınırlı biçimde örtüştürmenin etkisini ölçmektir; mevcut sürüm hâlâ tek kredi kullanır. Böyle bir değişiklikte kodlanmış kare sırası, toplam bekleyen kare/bayt ve en eski onay süresi sınırları korunmalı; tıkanma/kopma/yanlış onay testleri yeniden geçmelidir. Kaynak tarafındaki 547 tam yakalama karesi de ayrı sınırdır; yalnızca aktarım penceresi değişikliğiyle sabit 60 garanti edilemez.
