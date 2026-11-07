@@ -96,4 +96,8 @@ Kullanıcı Windows'ta güncel kaynağı pull edip Release çalıştırdı; ilk 
 - İki ekranda aynı kısa kod görüldü ve iki tarafta onaylandı.
 - Onay sonrası görüntü bağlantısı otomatik kuruldu.
 
-Bu, kullanıcı tarafından gözlenen gerçek cihaz kabulüdür; bu koşunun kare sayısı, CPU/RAM, enerji veya gecikme ölçümü alınmadı. Bağlantıyı durdurup tekrar seçmede kod istememe, uygulamaları/Windows'u yeniden açma sonrası kalıcılık ve ret/unutma senaryoları ayrıca doğrulanacak.
+Bu, kullanıcı tarafından gözlenen gerçek cihaz kabulüdür; bu koşunun kare sayısı, CPU/RAM, enerji veya gecikme ölçümü alınmadı. Bağlantıyı durdurup tekrar seçmede kod istememe aşağıda doğrulandı; uygulamaları/Windows'u yeniden açma sonrası kalıcılık ve ret/unutma senaryoları ayrıca doğrulanacak.
+
+### Kayıtlı cihazla yeniden bağlantı
+
+Aynı gün kullanıcı Windows'ta Durdur → Görüntü alıcısını başlat, ardından Mac'te Ekran ekle → kayıtlı cihazı seç adımlarını uyguladı ve yeniden kod istenmeden bağlantının kurulduğunu doğruladı. Aynı uygulama oturumunda yeniden bağlantı kabulü geçti. Uygulamaları/işletim sistemini yeniden başlatma, kimlik değişimi ve unutma/ret kontrolleri bu sonuçla tamamlanmış sayılmaz.
