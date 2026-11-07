@@ -11,7 +11,7 @@ struct EasyPairingView: View {
         VStack(alignment: .leading, spacing: 20) {
             Text("Ekran ekle").font(.title2.bold())
             if let code = pairing.code {
-                Text("Windows ekranındaki kodla karşılaştır.")
+                Text(pairing.awaitingApproval ? "Windows ekranındaki kodla karşılaştır." : pairing.status)
                 Text(code)
                     .font(.system(size: 38, weight: .medium, design: .monospaced))
                     .accessibilityLabel("Eşleştirme kodu " + code.map(String.init).joined(separator: " "))
@@ -22,6 +22,7 @@ struct EasyPairingView: View {
                     Spacer()
                     Button("Kod aynı, eşleştir") { pairing.answer(true) }
                         .buttonStyle(.borderedProminent)
+                        .disabled(!pairing.awaitingApproval)
                 }
             } else {
                 Text(pairing.isBusy ? pairing.status : (message ?? discovery.status))
@@ -46,7 +47,7 @@ struct EasyPairingView: View {
                                     Text(receiver.isPairing ? "Eşleştir" : "Bağlan")
                                 }.padding(8).frame(maxWidth: .infinity)
                             }
-                            .disabled(pairing.isBusy)
+                            .disabled(pairing.isBusy || (receiver.isPairing && pairing.pairedHost == receiver.host))
                         }
                     }
                 }.frame(minHeight: 100, maxHeight: 240)

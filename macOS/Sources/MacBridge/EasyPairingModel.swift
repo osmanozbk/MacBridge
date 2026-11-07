@@ -4,6 +4,7 @@ import Security
 
 @MainActor @Observable
 final class EasyPairingModel {
+    private(set) var awaitingApproval = false
     private(set) var code: String?
     private(set) var status = ""
     private(set) var isBusy = false
@@ -33,6 +34,7 @@ final class EasyPairingModel {
                 let verification = try await channel.begin()
                 try Task.checkCancellation()
                 code = verification
+                awaitingApproval = true
                 status = "İki ekrandaki kod aynı mı?"
                 let approved = await withTaskCancellationHandler {
                     await withCheckedContinuation { decision = $0 }
@@ -57,7 +59,7 @@ final class EasyPairingModel {
             if self.generation == generation { code = nil; isBusy = false; operation = nil }
         }
     }
-    func answer(_ approved: Bool) { let pending = decision; decision = nil; pending?.resume(returning: approved) }
+    func answer(_ approved: Bool) { awaitingApproval = false; let pending = decision; decision = nil; pending?.resume(returning: approved) }
     func cancel() {
         generation = UUID()
         answer(false)

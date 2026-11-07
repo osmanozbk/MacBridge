@@ -19,7 +19,7 @@ Keşif mDNS ilanıdır ve güven kanıtı değildir. İlan edilmiş pin yalnızc
 
 ## Kaynak ve çalışma ömrü
 
-Kütüphane Mac'te yalnızca ilk eşleştirme başlatılınca dlopen ile yüklenir; normal yakalama/boşta açılış yolunda yüklenmez. Windows P/Invoke de ilk eşleştirme çağrısında yükler. Sürekli tarama veya yeni arka plan servisi yoktur. BoringSSL assembly derlemesi bu nadir başlangıç işlemi için kapalıdır; video kriptografisi etkilenmez. CMake artımlı derleme yapar; ilk derleme Protobuf derleyicisini de üretir, uygulama bu derleyiciyi taşımaz.
+Kütüphane Mac'te yalnızca ilk eşleştirme başlatılınca dlopen ile yüklenir; normal yakalama/boşta açılış yolunda yüklenmez. Windows P/Invoke de ilk eşleştirme çağrısında yükler. Sürekli tarama veya yeni arka plan servisi yoktur. BoringSSL assembly derlemesi bu nadir başlangıç işlemi için kapalıdır; video kriptografisi etkilenmez. CMake artımlı derleme yapar; Protobuf derleyicisi kaynak runtime ile aynı sürümdeki resmi sürüm paketinden, yayıncının SHA-256 özetiyle doğrulanarak yalnızca derleme aracı olarak alınır. Uygulama bu derleyiciyi taşımaz. Bu, ilk Windows derlemesindeki gereksiz derleyici üretimini kaldırır.
 
 Mac ilk Release dylib yaklaşık 1,8 MB; runtime bağımlılıkları yalnızca Apple sistem kütüphaneleridir. RAM/enerji maliyeti yalnız dosya boyutundan çıkarılmaz. Ayrıntılı doğrulama sonucu docs/easy-pairing.md içinde tamamlanır.
 

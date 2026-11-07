@@ -12,6 +12,7 @@ static void Require(bool condition, string message)
 }
 
 if (args.Contains("--serve-easy-pairing")) { await EasyPairingChecks.ServeAsync(); return; }
+if (args.Contains("--advertisement-check")) { await EasyPairingChecks.AdvertisementAsync(); return; }
 if (args.Contains("--easy-pairing")) { await EasyPairingChecks.RunAsync(); return; }
 
 if (args.Contains("--video-protocol")) { await VideoProtocolChecks.RunAsync(); return; }
