@@ -1,10 +1,13 @@
 import CoreMedia
 import Foundation
 
-/// MBV1: fixed 1080p/30, Annex B access units. No image conversion or disk output.
+/// MBV1: 1080p at 30 or 60 FPS, Annex B access units. No image conversion or disk output.
 enum VideoPacket {
     static let maximumPayload = 2 * 1024 * 1024
-    static let hello = Data([77, 66, 86, 49, 7, 128, 4, 56, 30, 1, 0, 0, 0, 0, 0, 0])
+    static func hello(frameRate: Int) throws -> Data {
+        guard frameRate == 30 || frameRate == 60 else { throw MediaPipelineError.invalidFrameRate }
+        return Data([77, 66, 86, 49, 7, 128, 4, 56, UInt8(frameRate), 1, 0, 0, 0, 0, 0, 0])
+    }
 
     static func encode(_ sample: CMSampleBuffer, sequence: UInt64, origin: CMTime) throws -> Data {
         guard sample.isValid, let format = sample.formatDescription, let block = sample.dataBuffer,

@@ -10,9 +10,12 @@ internal static class VideoProtocol
     internal const int MaximumPayload = 2 * 1024 * 1024;
     internal static ReadOnlySpan<byte> Hello => [77, 66, 86, 49, 7, 128, 4, 56, 30, 1, 0, 0, 0, 0, 0, 0];
 
-    internal static void ValidateHello(ReadOnlySpan<byte> hello)
+    internal static int ValidateHello(ReadOnlySpan<byte> hello)
     {
-        if (!hello.SequenceEqual(Hello)) throw new InvalidDataException("Desteklenmeyen video profili; yalnızca MBV1 1080p/30 H.264.");
+        if (hello.Length != 16 || !hello[..8].SequenceEqual(Hello[..8]) ||
+            (hello[8] != 30 && hello[8] != 60) || !hello[9..].SequenceEqual(Hello[9..]))
+            throw new InvalidDataException("Desteklenmeyen video profili; MBV1 1080p/30 veya 1080p/60 H.264 gerekli.");
+        return hello[8];
     }
 
     internal sealed class Reader

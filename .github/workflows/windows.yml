@@ -18,6 +18,8 @@ jobs:
         run: dotnet run --project tests/ReceiverProbeChecks -c Release -- --video-protocol
       - name: Build native decoder and WPF receiver
         run: dotnet publish windows/MacBridge.Receiver.csproj -c Release -r win-x64 --self-contained false -o build/windows-x64
+      - name: Check fullscreen video geometry and keyboard transitions
+        run: dotnet run --project tests/ReceiverLayoutChecks -c Release
       - name: Check native exports and rejected window
         shell: pwsh
         run: |
@@ -27,6 +29,8 @@ jobs:
           public static class VideoBoundary {
               [DllImport("MacBridge.Video.dll", ExactSpelling=true)]
               public static extern int MBVideoCreate(IntPtr hwnd, out IntPtr decoder);
+              [DllImport("MacBridge.Video.dll", ExactSpelling=true)]
+              public static extern int MBVideoCreateWithFrameRate(IntPtr hwnd, uint fps, out IntPtr decoder);
           }
           '@
           $env:PATH = "$pwd\build\windows-x64;" + $env:PATH
@@ -35,9 +39,21 @@ jobs:
               $result = [VideoBoundary]::MBVideoCreate([IntPtr]::Zero, [ref]$decoder)
               if ($result -ge 0 -or $decoder -ne [IntPtr]::Zero) { throw 'Invalid window was accepted' }
           }
+          foreach ($fps in @(30,60,120)) {
+              $decoder = [IntPtr]::Zero
+              $result = [VideoBoundary]::MBVideoCreateWithFrameRate([IntPtr]::Zero, $fps, [ref]$decoder)
+              if ($result -ge 0 -or $decoder -ne [IntPtr]::Zero) { throw 'Invalid window/FPS was accepted' }
+          }
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: MacBridge-Receiver-win-x64
           path: build/windows-x64/
+          retention-days: 7
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: Windows-layout-checks
+          path: build/layout-*.png
           retention-days: 7
           if-no-files-found: error

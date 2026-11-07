@@ -9,7 +9,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AssemblyName>MacBridge.Receiver</AssemblyName>
     <RootNamespace>MacBridge.Receiver</RootNamespace>
-    <Version>0.1.4</Version>
+    <Version>0.1.5</Version>
   </PropertyGroup>
   <Target Name="BuildNativeVideo" BeforeTargets="PrepareForBuild" Condition="$([MSBuild]::IsOSPlatform('Windows')) And '$(MacBridgeUsePrebuiltNative)' != 'true'">
     <Exec Command="powershell -NoProfile -File &quot;$(MSBuildProjectDirectory)\build-native.ps1&quot;" />

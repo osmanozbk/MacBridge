@@ -76,7 +76,7 @@ final class DisplaySession {
         }
     }
 
-    func startStreaming(host: String, port: UInt16 = 54433, durationSeconds: Int = 30,
+    func startStreaming(host: String, port: UInt16 = 54433, durationSeconds: Int = 30, frameRate: Int = 60,
                         diagnosticFingerprint: String? = nil,
                         prepareDisplay: (@MainActor (CGDirectDisplayID) throws -> Void)? = nil) {
         guard canStartSession, !isBusy, !isStopping, !experiment.isRunning, !experiment.isTransitioning else { return }
@@ -86,6 +86,7 @@ final class DisplaySession {
         operation = Task { [self] in
             defer { if !isStopping { isBusy = false } }
             do {
+                guard frameRate == 30 || frameRate == 60 else { throw MediaPipelineError.invalidFrameRate }
                 guard (1...30).contains(durationSeconds) else { throw MediaPipelineError.invalidDuration }
                 guard CGPreflightScreenCaptureAccess() else { throw MediaPipelineError.permissionRequired }
                 guard let identity = try PairingStore.identity() else { throw ProbeFailure("Mac kimliği henüz hazırlanmadı.") }
@@ -100,7 +101,7 @@ final class DisplaySession {
                     pin = approved
                 }
                 let options = try ReceiverProbeOptions(arguments: ["--probe-receiver", "--host=\(host)", "--port=\(port)", "--fingerprint=\(pin)"])
-                let link = try VideoLink(options: options, identity: identity)
+                let link = try VideoLink(options: options, identity: identity, frameRate: frameRate)
                 videoLink = link
                 try await link.connect()
                 try Task.checkCancellation()
@@ -108,7 +109,7 @@ final class DisplaySession {
                 if !hasDisplay { try await createOwnedDisplay() }
                 guard bridge.displayID == displayID else { throw MediaPipelineError.invalidDisplay }
                 try prepareDisplay?(displayID)
-                await experiment.start(displayID: displayID, frameRate: 30, durationSeconds: durationSeconds,
+                await experiment.start(displayID: displayID, frameRate: frameRate, durationSeconds: durationSeconds,
                                        videoLink: link, externalFailure: { link.failureMessage })
                 guard experiment.isRunning else { throw ProbeFailure(experiment.errorMessage ?? "Görüntü aktarımı başlatılamadı.") }
                 isStreaming = true

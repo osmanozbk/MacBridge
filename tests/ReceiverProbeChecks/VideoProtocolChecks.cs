@@ -24,10 +24,17 @@ internal static class VideoProtocolChecks
             catch (Exception error) when (error is InvalidDataException or EndOfStreamException) { return; }
             throw new InvalidOperationException("Malformed video input was accepted");
         }
-        VideoProtocol.ValidateHello(VideoProtocol.Hello);
-        var wrongHello = VideoProtocol.Hello.ToArray(); wrongHello[8] = 60;
+        Require(VideoProtocol.ValidateHello(VideoProtocol.Hello) == 30, "30 FPS compatibility");
+        var hello60 = VideoProtocol.Hello.ToArray(); hello60[8] = 60;
+        Require(VideoProtocol.ValidateHello(hello60) == 60, "60 FPS profile");
+        var wrongHello = VideoProtocol.Hello.ToArray(); wrongHello[8] = 120;
         try { VideoProtocol.ValidateHello(wrongHello); throw new InvalidOperationException("Unsupported FPS accepted"); }
         catch (InvalidDataException) { }
+        foreach (var offset in new[] { 0, 4, 6, 9, 10, 15 }) {
+            var malformed = hello60.ToArray(); malformed[offset] = 255;
+            try { VideoProtocol.ValidateHello(malformed); throw new InvalidOperationException("Malformed hello accepted"); }
+            catch (InvalidDataException) { }
+        }
         var first = Packet(); var second = Packet(1, 33333, false);
         using var valid = new FragmentedStream(first.Concat(second).ToArray());
         var reader = new VideoProtocol.Reader();

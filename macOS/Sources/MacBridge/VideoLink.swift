@@ -8,6 +8,7 @@ import Security
 final class VideoLink: @unchecked Sendable {
     private let queue = DispatchQueue(label: "local.macbridge.video-network", qos: .userInitiated)
     private let lock = NSLock()
+    private let hello: Data
     private let deadline: DispatchSourceTimer
     private var connection: NWConnection?
     private var continuation: CheckedContinuation<Void, any Error>?
@@ -30,7 +31,8 @@ final class VideoLink: @unchecked Sendable {
     var failureMessage: String? { lock.withLock { failure } }
     var statistics: (frames: Int, bytes: Int) { lock.withLock { (sent, sentBytes) } }
 
-    init(options: ReceiverProbeOptions, identity: SecIdentity) throws {
+    init(options: ReceiverProbeOptions, identity: SecIdentity, frameRate: Int = 60) throws {
+        hello = try VideoPacket.hello(frameRate: frameRate)
         guard let local = sec_identity_create(identity) else { throw ProbeFailure("Mac TLS kimliği kullanılamadı.") }
         deadline = DispatchSource.makeTimerSource(queue: queue)
         let tls = NWProtocolTLS.Options()
@@ -70,7 +72,7 @@ final class VideoLink: @unchecked Sendable {
                         guard let self else { return }
                         switch state {
                         case .ready:
-                            connection?.send(content: VideoPacket.hello, completion: .contentProcessed { [weak self] error in
+                            connection?.send(content: hello, completion: .contentProcessed { [weak self] error in
                                 guard let self else { return }
                                 if let error { fail(error.localizedDescription) } else { receiveReady() }
                             })
