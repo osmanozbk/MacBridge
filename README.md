@@ -2,7 +2,7 @@
 
 MacBook Air M4'ün masaüstünü, aynı yerel ağdaki Windows bilgisayarın monitörüne genişletmek için kişisel uygulama projesi.
 
-Mac ana bilgisayardır. İkinci ekrandaki uygulamalar da Mac'te çalışır. Windows yalnızca görüntüyü alıp gösterir; Mac'in klavyesi ve trackpad'i kullanılmaya devam eder. Windows Ethernet'e, Mac Wi-Fi'a bağlıdır.
+Mac ana bilgisayardır. İkinci ekrandaki uygulamalar da Mac'te çalışır. Windows yalnızca görüntüyü alıp gösterir; Mac'in klavyesi ve trackpad'i kullanılmaya devam eder. Aynı yerel ağda Ethernet veya Wi-Fi kullanılabilir; Windows laptop ile Wi-Fi aktarımı da doğrulandı.
 
 ## Mevcut durum
 
@@ -23,7 +23,8 @@ MacBridge/
 │   ├── development.md
 │   ├── roadmap.md
 │   └── sources.md
-├── windows/                    # WPF alıcı iskeleti
+├── pairing/                    # yalnızca ilk eşleştirme için native UKEY2 köprüsü
+├── windows/                    # WPF alıcı
 ├── macOS/
 │   ├── Package.swift
 │   ├── Resources/Info.plist
@@ -41,12 +42,14 @@ Mac gönderici ve ilk Windows alıcı iskeleti aynı depodadır. Windows tarafı
 
 Komutlar bu klasörden çalıştırılır.
 
-Mac'te Xcode ve Swift 6.2+ ile:
+Mac'te Xcode, Swift 6.2+ ve CMake 3.25+ ile:
 
 ```sh
 sh scripts/build-macos.sh
 open build/MacBridge.app
 ```
+
+CMake yoksa ilk geliştirme kurulumunda `python3 -m pip install --target build/pairing-tools cmake==4.1.2` kullanılabilir. Bu yalnızca derleme aracıdır; çalışan uygulama Python/CMake gerektirmez.
 
 Uygulama açılışta kontrol penceresini gösterir; menüdeki “MacBridge’i aç…” ile yeniden öne getirilebilir. Sonuç, sıfır kare durumunda da pencerenin üstünde kalır; hata ayrıca gösterilir. “Ekran kaydı izni iste…” ile izin akışını kullanıcı başlatır. İzin sonrası gerekirse uygulamayı yeniden aç. “Sanal ekran oluştur” ikinci masaüstünü ana ekranın sağına yerleştirir; “Sanal ekranı kaldır” ekranı kapatır. “Ekran ayarlarını aç…” ile düzeni kontrol edebilirsin. “30 FPS yerel deneyi başlat” veya 60 FPS seçeneği, yalnızca sanal ekranı en fazla 30 saniye işler. Görüntü kaydedilmez/gönderilmez; menüde kodlanan/atlanan kare sayıları görünür. “Deneyi durdur” sanal ekranı açık bırakır; “Sanal ekranı kaldır” önce yakalamayı kapatır. Bu yerel deney başka cihaza görüntü göndermez. Ağdan gönderim için ayrı 0.1.4 video eylemi kullanılır. Derleme script’i varsa yerel Apple Development kimliğini kullanır; bu Mac’te yeniden derleme sonrası ekran izninin korunduğu doğrulandı. Kimlik yoksa ad-hoc imzaya döner ve uyarır. Sertifika/özel anahtar depoya konmaz; bu paket notarize edilmiş dağıtım sürümü değildir.
 
