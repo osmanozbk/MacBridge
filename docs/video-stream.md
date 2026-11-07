@@ -72,4 +72,12 @@ Son yerel sentetik koşu: 5 saniye normal alıcıda 144 kodlanan/144 onay, 80 ms
 
 Aynı artifact yerelde build/MacBridge.Receiver-0.1.4-win-x64.zip olarak paketlendi. Gerekli dosyalar, native DLL ve EXE’nin PE x64 mimarisi ve ZIP bütünlüğü doğrulandı. Native Windows kodu bu sürümden sonra değiştirilmedi; kalan commit yalnızca belgeler ve Mac’in giriş açıklamasıdır.
 
-Mac kontrol penceresinde kayıtlı eşleştirme, video alanı, geçersiz IPv4 hata görünümü ve kapalı sanal ekran görsel/AX kontrolüyle incelendi; Release imza doğrulaması geçti. Windows GUI, gerçek GPU decoder, renk/netlik, F11/Esc’nin video alanıyla davranışı ve gerçek iki cihaz video akışı henüz denenmedi. CI başarısı bu kontrollerin yerine geçmez. İlk fiziksel deneyde Windows alıcısı başlatıldıktan sonra Mac yalnızca kendi sentetik sanal ekranını 10 saniye gönderecek.
+Mac kontrol penceresinde kayıtlı eşleştirme, video alanı, geçersiz IPv4 hata görünümü ve kapalı sanal ekran görsel/AX kontrolüyle incelendi; Release imza doğrulaması geçti. İlk kayıt anında Windows GUI/video akışı fiziksel cihazda henüz denenmemişti; aşağıdaki gerçek cihaz sonucu bu kaydı günceller. Renk/netlik, GPU kullanım ölçümü ve F11/Esc’nin video alanıyla davranışı ayrı kabul gerektirir. CI başarısı bu kontrollerin yerine geçmez. İlk fiziksel deneyde Windows alıcısı başlatıldıktan sonra Mac yalnızca kendi sentetik sanal ekranını 10 saniye gönderecek.
+
+## İlk gerçek Mac → Windows görüntüsü — 7 Kasım 2026
+
+Kullanıcı Windows’ta görüntü alıcısını başlattığını bildirdi. Mac’in imzalı uygulaması kayıtlı eşleştirmeyle 192.168.1.15:54433 hedefinde `--stream-paired --seconds=10` çalıştırdı. Yalnızca uygulamaya ait hareketli sentetik pencere yeni sanal ekranda üretildi; fiziksel ana ekran veya kullanıcı pencereleri seçilmedi. JSON sonucu passed=true, encodedFrames=254, acknowledgedFrames=254, restoredDisplay=true verdi; stderr boştu.
+
+Kullanıcı siyah zemindeki hareketli beyaz çubuğu ve MacBridge test yazısını gördüğünü “evet” yanıtıyla doğruladı. Böylece gerçek ağ, mTLS, H.264 çözme ve native gösterim yolu için ilk kısa görsel kabul alındı. Kullanıcı Gelen/Gösterilen sayılarını ayrıca paylaşmadı; 254 değeri Windows’un decoder girdisi onay sayısıdır, fiziksel gösterilen kare sayısı olarak kaydedilmedi.
+
+Test sonunda Mac sanal ekranı kaldırıldı. Bu koşu sabit 30 FPS, uçtan uca gecikme, uzun süre kararlılık, renk/metin netliği veya enerji/pil kabulü değildir. Windows GPU modeli, OS/sürücü sürümü ve decoder GPU kullanım sayaçları henüz kaydedilmedi; hangi Windows çalıştırma yönteminin kullanıldığı varsayılmadı. Gerçek Mac uygulama penceresi taşıma ve sürekli kullanım ayrı kontrol edilecek.
