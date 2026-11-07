@@ -128,3 +128,5 @@ Oturum sonunda Gelen/Gösterilen yanında decoder çağrısı ortalama/maksimumu
 Eski parmak izi alanları “Cihaz eşleştirme ve tanılama” altında korunur. Keşif ilanı kimlik güveni değildir. Mac ve Windows’un aynı yerel ağda olması, yerel ağ erişimi ve Windows uygulamasının özel ağ güvenlik duvarı izni gerekir. Başarısız izin/keşif durumunda uygulama açık hata verir; güven sessizce kabul edilmez.
 
 Kaynak koddan derleme artık **CMake 3.25+** da ister (Visual Studio Installer → C++ CMake tools for Windows). İlk derleme, commitleri sabit yerel UKEY2 bağımlılıklarını indirir; sonraki derlemeler artımlıdır. Uygulama çalışırken internet/hesap/Google servisi kullanılmaz. [Bileşen ve lisanslar](../pairing/README.md), [kabul kaydı](../docs/easy-pairing.md).
+
+Kaynak koddan ilk 0.1.7 çalıştırmasında C++ bağımlılıkları da derlenir; CI'da bu aşama yaklaşık 8 dakika sürdü, bilgisayara göre değişir. Terminalde `.cc/.cpp/.lib` ilerlemesi uygulamanın yavaş açılması değil derlemedir. Sonraki derlemeler artımlıdır. Hazır paketi çalıştırma bu aşamayı tamamen atlar.
