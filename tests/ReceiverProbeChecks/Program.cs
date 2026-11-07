@@ -11,6 +11,9 @@ static void Require(bool condition, string message)
     if (!condition) throw new InvalidOperationException(message);
 }
 
+if (args.Contains("--serve-easy-pairing")) { await EasyPairingChecks.ServeAsync(); return; }
+if (args.Contains("--easy-pairing")) { await EasyPairingChecks.RunAsync(); return; }
+
 if (args.Contains("--video-protocol")) { await VideoProtocolChecks.RunAsync(); return; }
 
 foreach (var address in new[] { "10.0.0.1", "172.16.0.1", "172.31.255.254", "192.168.1.33" })

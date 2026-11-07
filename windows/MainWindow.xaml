@@ -25,6 +25,7 @@
                               AutomationProperties.Name="Dinlenecek yerel IPv4 adresi" />
                     <Button x:Name="RefreshAddressesButton" Content="Adresleri yenile" Padding="10,5"
                             Margin="0,0,8,8" Click="OnRefreshAddresses" />
+                    <Button x:Name="EasyPairButton" Content="Mac ile eşleştir…" Padding="10,5" Margin="0,0,8,8" Click="OnStartPairing" />
                     <Button x:Name="StartVideoButton" Content="Görüntü alıcısını başlat" Padding="10,5" Margin="0,0,8,8" Click="OnStartVideo" />
                     <Button x:Name="StopProbeButton" Content="Durdur" Padding="10,5"
                             Margin="0,0,0,8" IsEnabled="False" Click="OnStopProbe" />

@@ -62,7 +62,7 @@ enum PairingStore {
         if status != errSecItemNotFound { try check(status) }
     }
 
-    static func normalize(_ raw: String) throws -> String {
+    nonisolated static func normalize(_ raw: String) throws -> String {
         guard raw.utf8.count <= 256 else { throw ProbeFailure("Parmak izi çok uzun.") }
         let compact = raw.filter { !$0.isWhitespace && $0 != ":" }
         guard compact.utf8.count == 64, compact.utf8.allSatisfy({ (48...57).contains($0) || (65...70).contains($0) || (97...102).contains($0) })
