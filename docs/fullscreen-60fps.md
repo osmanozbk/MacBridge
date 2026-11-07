@@ -45,3 +45,11 @@ CI’nın 960 × 640 pencere ve 1024 × 768 tam ekran WPF görüntüleri indiril
 [Hazır 0.1.5 Windows paketi](https://github.com/osmanozbk/MacBridge/actions/runs/42359380637/artifacts/13568748474) native DLL dahil altı dosyadır. Yerel build/MacBridge.Receiver-0.1.5-win-x64.zip için PE x64, gerekli dosyalar ve ZIP bütünlüğü kontrol edildi. Native Windows kaynağı bu CI sonrasında değiştirilmedi.
 
 Mac arayüzü light görünümde görsel/AX kontrolünden geçti: video ve yerel deney seçeneklerinde 60 seçiliydi. Yerel capture doğrulama CLI’si de 60 varsayılana alındı; açık --fps=30 uyumluluğu korundu ve seçenek testleri geçti. [Picker](https://developer.apple.com/documentation/swiftui/picker) ve [HIG segmented controls](https://developer.apple.com/design/human-interface-guidelines/segmented-controls) resmi Markdown/DocC okundu; seçim tipleri aynı Int tag ile bağlanır ve aktarım sırasında kilitlenir. Xcode 27.2/Swift 6.4.2/.NET 10.0.301 aynı kaldı; deployment target yükseltilmedi.
+
+## İlk fiziksel Windows 60 FPS hedefli koşu — 7 Kasım 2026
+
+Kullanıcı güncel görüntü alıcısını başlattığını bildirdi. Mac imzalı uygulama, kayıtlı kimliklerle 192.168.1.15 hedefine --stream-paired --seconds=10 --fps=60 kullanarak kendi sentetik sanal ekranını gönderdi. JSON: frameRate=60, encodedFrames=398, acknowledgedFrames=398, passed=true, restoredDisplay=true. stderr boştu.
+
+398/10 yaklaşık 39,8 kare onayı/saniye eder; bu kısa koşu sabit 60 FPS hedefinin sağlandığını göstermez. Onay decoder girdisinin işlendiğini belirtir, fiziksel ekran sunum sayısı veya uçtan uca gecikme ölçümü değildir. Windows Gelen/Gösterilen sayıları ve yeni tam ekranın kullanıcı görsel kabulü ayrıca istenmiştir; bu satır yazılırken henüz bildirilmedi.
+
+Tek kredinin çevrim süresi, encoder ve ağ/decoder süreleri ayrı ölçülmeden darboğazın kesin kaynağı seçilmedi. Bu sonuçtan enerji/pil kazancı veya sağlık/ergonomi sonucu çıkarılmaz. Testte yalnızca uygulamanın sentetik penceresi kullanıldı; bitişte sanal ekran temizlendi.
