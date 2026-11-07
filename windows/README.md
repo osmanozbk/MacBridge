@@ -112,3 +112,7 @@ Yeni “Görüntü alıcısını başlat” düğmesi, kayıtlı Mac kimliğiyle
 ## 0.1.5 — tam görüntü alanı ve 60 FPS
 
 F11 başlık/ayarlar/durum çubuğunu gizleyip videoyu tüm client alanına yayar. Esc veya tekrar F11 eski pencere durumunu geri getirir. Pencere modunda kayıtlı eşin ayarları kapalı başlar; görüntü alıcısı başlatıldığında da kapanır. Alıcı 1080p/30 ve 1080p/60 kabul eder; FPS Mac tarafından seçilir. Yeni Mac varsayılanı 60’tır. Native DLL dahil tüm uygulamayı güncelleyin. [Doğrulama ve sınırlar](../docs/fullscreen-60fps.md).
+
+## 0.1.6 ölçüm sonucu
+
+Oturum sonunda Gelen/Gösterilen yanında decoder çağrısı ortalama/maksimumu, kuyruk ortalaması ve TLS onay yazma süresi görünür. Esc ile tam ekrandan çıkıp sonuç metnini seçerek kopyalayabilirsin. [Sayaç anlamları ve kısa koşu](../docs/video-timing.md). Güncellemeden önce çalışan alıcıyı kapat; `git pull --ff-only` sonrası mevcut Release çalıştırma komutunu kullan.
