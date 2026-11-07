@@ -34,7 +34,7 @@ enum CaptureValidationRun {
             let window = NSWindow(contentRect: screen.frame, styleMask: [.borderless], backing: .buffered, defer: false)
             window.isReleasedWhenClosed = false
             window.ignoresMouseEvents = true
-            window.contentView = NSHostingView(rootView: DiagnosticPatternView(frameRate: configuration.frameRate))
+            window.contentView = NSHostingView(rootView: DiagnosticPatternView(frameRate: configuration.frameRate, isStatic: configuration.staticPattern))
             window.setFrame(screen.frame, display: true)
             window.orderFrontRegardless()
             fixture = window
@@ -110,6 +110,7 @@ enum CaptureValidationRun {
         let restored = onlineDisplays() == originalDisplays
         let report = Report(stage: stage, passed: failure == nil && restored,
                             frameRate: options?.frameRate ?? 0,
+                            staticPattern: options?.staticPattern ?? false,
                             requestedDurationSeconds: options?.durationSeconds ?? 0,
                             elapsedSeconds: session.experiment.elapsedSeconds,
                             simulatedSleepNotification: options?.interruptAfterSeconds != nil && options?.changeDisplayMode == false,
@@ -181,6 +182,7 @@ enum CaptureValidationRun {
         let stage: String
         let passed: Bool
         let frameRate: Int
+        let staticPattern: Bool
         let requestedDurationSeconds: Int
         let elapsedSeconds: Int
         let simulatedSleepNotification: Bool

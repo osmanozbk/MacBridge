@@ -2,6 +2,10 @@
 
 6 Kasım 2026. Ayrıntılı aşama geçmişi [roadmap.md](roadmap.md), mevcut ölçümler [stability-validation.md](stability-validation.md) içindedir. Buradaki sıra kullanıcının onayladığı çalışma planıdır; Windows aşaması ayrıca kullanıcı tarafından başlatılır.
 
+## Güncel öncelik — 7 Kasım 2026
+
+Kullanıcı bu aşamada 50–60 FPS aralığını yeterli kabul etti. Sabit 60 için ek yük/kuyruk oluşturmak yerine Mac CPU, bellek ve enerji maliyeti önceliklidir. Bu tercih tüm koşularda 50 FPS doğrulandığı anlamına gelmez. Önce [Mac kaynak ön ölçümü](mac-resource-validation.md); ardından [kolay ilk bağlantı](easy-pairing.md). Uzun enerji ve kararlı bellek kabulü açık kalır.
+
 ## 1. Kilit ve oturum yaşam döngüsü — çalışılıyor (gerçek kilit kontrolü geçti)
 
 - [x] Bu Mac üzerinde kullanıcı tarafından oluşturulan gerçek kilitte yakalama/kodlama ve sanal ekran kaynaklarını kapatma.
@@ -27,8 +31,8 @@ Kabul: gerçek sistem olayında kaynaklar bırakılır, kendiliğinden yakalama 
 
 - [x] Kısa CPU iziyle test kaynağındaki gereksiz sabit metin çizimi bulundu ve ayrıldı.
 - [ ] Tahsis kaynaklarını Allocations ile inceleme.
-- [ ] Statik içerikte tüketimin düştüğünü doğrulama.
-- [ ] 30/60 FPS akıcılığını iyileştirme; netlik/tüketim dengesi seçme.
+- [x] Sabit sentetik içerikte kodlama ve uygulama CPU azalmasının kısa ön kontrolü; günlük kullanım/enerji kabulü açık.
+- [ ] 50–60 hedefli akışta netlik/tüketim dengesini seçme; sabit 60 ince ayarı final aşamasına ertelendi.
 
 Ölçüm olmadan ek katman veya optimizasyon eklenmez.
 

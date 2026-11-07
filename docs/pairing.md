@@ -79,3 +79,5 @@ Kullanıcı Windows'un kalıcı sertifika parmak izini bildirdi ve bu kimliğe g
 Komuta parmak izi verilmedi: Mac Keychain'deki kayıtlı Windows kimliği kullanıldı. Windows'un normal arayüzü onaylanmış Mac sertifikasını zorunlu tutan mTLS sunucusunu açar; Mac, beklenen MBP2 cevabını aldı. Böylece bu koşuda gerçek Windows TLS yolu ve iki cihazın karşılıklı kimlik doğrulaması çalıştı. Özel anahtar, sertifika girdisi veya cihaz pinleri belgeye/repoya kopyalanmadı; ekran/ses gönderilmedi.
 
 Bu sonuç Windows yeniden açılışında aynı kimliğin korunması, iki uçta unutma sonrası ret, uyku/kopma sonrası yeniden bağlantı, farklı Windows sürümleri, video/decoder veya enerji kabulü anlamına gelmez. Bunlar ayrı doğrulamalar olarak açık kalır.
+
+7 Kasım 2026: Kullanıcı, karşılıklı SHA-256 taşımayı ürün için uygun bulmadı. Mevcut geliştirici akışı korunurken daha kolay ilk kurulum [araştırması ve önerisi](easy-pairing.md) hazırlandı; özellik henüz uygulanmadı. Öncelik Mac kaynak tüketimidir.

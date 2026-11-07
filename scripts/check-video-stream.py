@@ -16,9 +16,11 @@ local = json.loads(subprocess.check_output([str(app / 'Contents/MacOS/MacBridge'
 if not local.get('passed'):
     raise RuntimeError('Mac identity must be provisioned first')
 output = Path(tempfile.mkdtemp(prefix='video-check-', dir=root / 'build'))
-for mode in ['correct', 'correct-30', 'delay-ack', 'wrong-ack', 'stall', 'disconnect', 'wrong-ready']:
+for mode in ['correct', 'correct-30', 'correct-static', 'delay-ack', 'wrong-ack', 'stall', 'disconnect', 'wrong-ready']:
+    normal = mode in ('correct', 'correct-30', 'correct-static')
+    successful = normal or mode == 'delay-ack'
     server = subprocess.Popen(['dotnet', str(project.parent / 'bin/Release/net10.0/ReceiverProbeChecks.dll'),
-                               '--serve-video=' + local['fingerprint']] + ([] if mode in ('correct', 'correct-30') else ['--' + mode]),
+                               '--serve-video=' + local['fingerprint']] + ([] if normal else ['--' + mode]),
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     try:
         if not select.select([server.stdout], [], [], 10)[0]:
@@ -29,9 +31,10 @@ for mode in ['correct', 'correct-30', 'delay-ack', 'wrong-ack', 'stall', 'discon
                         '--stderr', str(output / (mode + '.stderr')), '--args', '--validate-video',
                         '--host=127.0.0.1', '--port=' + str(peer['port']), '--fingerprint=' + peer['fingerprint'],
                         '--fps=' + ('30' if mode == 'correct-30' else '60'),
-                        '--seconds=' + ('5' if mode in ('correct', 'correct-30') else '4')], check=True, timeout=35)
+                        '--seconds=' + ('8' if mode == 'correct-static' else '5' if normal else '4')] +
+                       (['--static-pattern'] if mode == 'correct-static' else []), check=True, timeout=35)
         report = json.loads(result_file.read_text().splitlines()[-1])
-        if report['passed'] != (mode in ('correct', 'correct-30', 'delay-ack')) or not report['restoredDisplay']:
+        if report['passed'] != successful or not report['restoredDisplay']:
             raise RuntimeError(f'{mode}: {report}')
         if report['frameRate'] != (30 if mode == 'correct-30' else 60):
             raise RuntimeError('Incorrect FPS profile')
@@ -45,7 +48,7 @@ for mode in ['correct', 'correct-30', 'delay-ack', 'wrong-ack', 'stall', 'discon
             raise RuntimeError('No video acknowledged')
         if mode == 'wrong-ready' and report['encodedFrames'] != 0:
             raise RuntimeError('Capture started before receiver readiness')
-        if mode not in ('correct', 'correct-30', 'delay-ack') and not report.get('error'):
+        if not successful and not report.get('error'):
             raise RuntimeError('Failure diagnostic missing')
         print(f'PASS: {mode}: {report}', flush=True)
     finally:

@@ -79,3 +79,5 @@ Güncel iki cihaz akışı ve doğrulama sınırları: [Kalıcı eşleştirme / 
 0.1.5: Tam ekran artık yalnızca videoyu gösterir, eşleştirme ayarları katlanabilir ve varsayılan aktarım profili 60 FPS’tir. 30 seçeneği korunur; sabit 60 FPS/enerji kabulü ölçülmeden tamamlanmış sayılmaz. [Yöntem ve testler](docs/fullscreen-60fps.md).
 
 0.1.6 aşama sayaçları, 508 onaylı kısa koşu ve ölçüm sınırları: [Video zamanlaması](docs/video-timing.md).
+
+7 Kasım önceliği: bu aşamada 50–60 FPS yeterli; Mac CPU/RAM/enerji maliyeti ana hedef. [Kısa hareketli/statik kaynak kontrolü](docs/mac-resource-validation.md) ve [kullanıcı dostu ilk bağlantı önerisi](docs/easy-pairing.md). QR/otomatik cihaz bulma henüz uygulanmadı.

@@ -125,3 +125,5 @@ Kredi doluyken son statik güncellemenin kaybolmaması için tek en güncel ham 
 0.1.5’te 60 FPS kullanıcı isteğiyle varsayılan profil oldu; düşük enerji/karşılaştırma için 30 korunur. Tek kredi ve mevcut byte/yüzey sınırları büyütülmedi. Gerçek Wi-Fi’da 60’a ulaşılıp ulaşılmadığı, metin netliği ve CPU/pil karşılaştırması henüz kabul edilmedi. [İlk testler ve koşul sınırları](fullscreen-60fps.md).
 
 0.1.6 aşama sayaçları, 508 onaylı kısa koşu ve ölçüm sınırları: [Video zamanlaması](video-timing.md).
+
+7 Kasım 2026 kısa 60 hedefli statik/hareketli ve gerçek Windows kaynak ölçümü: [Mac kaynak kaydı](mac-resource-validation.md). Statik içerik üreten CLI karşılaştırması eklendi; tablo üretim kodunda önce/sonra optimizasyon kazancı veya pil ömrü ölçümü değildir.
