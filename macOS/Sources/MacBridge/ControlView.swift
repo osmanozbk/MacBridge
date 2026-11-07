@@ -8,6 +8,7 @@ struct ControlView: View {
     @State private var frameRate = 60
     @State private var streamFrameRate = 60
     @State private var receiverHost = ""
+    @State private var addingScreen = false
 
     var body: some View {
         ScrollView {
@@ -30,6 +31,10 @@ struct ControlView: View {
                         .accessibilityElement(children: .combine)
                     }
                 }
+                Button("Ekran ekle…", systemImage: "display.badge.plus") { addingScreen = true }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(session.isBusy || session.isStreaming)
+                DisclosureGroup("Gelişmiş bağlantı ve tanılama") {
                 PairingView()
                     .disabled(session.isBusy || session.isStreaming)
                 GroupBox("Windows’a görüntü aktar") {
@@ -52,6 +57,7 @@ struct ControlView: View {
                         if session.streamedFrames > 0 { Text("Windows’un onayladığı kare: \(session.streamedFrames)") }
                         if let error = session.streamError { Text(error).foregroundStyle(.red).textSelection(.enabled) }
                     }.padding(8)
+                }
                 }
                 GroupBox("Sanal ekran") {
                     VStack(alignment: .leading, spacing: 12) {
@@ -113,6 +119,17 @@ struct ControlView: View {
             .padding(24)
         }
         .frame(minWidth: 420, minHeight: 560)
+        .sheet(isPresented: $addingScreen) {
+            EasyPairingView { host in
+                receiverHost = host
+                if CGPreflightScreenCaptureAccess() {
+                    session.startStreaming(host: host, frameRate: streamFrameRate)
+                } else {
+                    session.requestScreenPermission()
+                    permissionGranted = CGPreflightScreenCaptureAccess()
+                }
+            }
+        }
         .task { permissionGranted = CGPreflightScreenCaptureAccess() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { permissionGranted = CGPreflightScreenCaptureAccess() }

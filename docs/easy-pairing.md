@@ -1,3 +1,37 @@
+# Sayısal onayla ilk bağlantı — geliştirme kaydı
+
+7 Kasım 2026. Kullanıcı QR/bağlantı aktarımı yerine iki ekranda aynı kısa kodu görüp onaylama akışını seçti. Önceki QR araştırması aşağıda tarihçe olarak korunur. Kod ve yerel sınır testleri hazır; gerçek Mac/Windows kullanıcı kabulü tamamlanınca sonuç ayrıca yazılır.
+
+## Yeni akış
+
+1. Windows’ta “Mac ile eşleştir…” açılır; dinleme/ilan en fazla 15 dakika sürer.
+2. Mac’te “Ekran ekle…” açılır; keşif yalnızca bu sheet açıkken çalışır.
+3. Windows cihazı seçilir; iki ekranda aynı altı hane karşılaştırılıp “Kod aynı, eşleştir” seçilir. Kod hiçbir yere yazılmaz veya kopyalanmaz. Bu istek boyunca toplam 90 saniye, UKEY2 mesajlaşması için ilk 10 saniye sınırı vardır.
+4. İki onay sonrası kimlikler UKEY2/D2D kanalından aktarılır; mevcut güven depolarına kaydedilir. Windows görüntü alıcısını açar.
+5. Mac listesindeki cihaz “Bağlan” olarak görününce seçilir. Mevcut sürümde görüntü oturumu hâlâ 30 saniyelik geliştirme deneyidir. Sonraki bağlantıda kayıtlı kimlik eşleşiyorsa kod karşılaştırma tekrarlanmaz; gerçek video sertifikası mTLS ile doğrulanır.
+
+Eski parmak izi alanları gelişmiş tanılama altında korunur. Kimlik değişimi otomatik güven oluşturmaz. Kayıtlı cihazı değiştirme, kod ekranlarında açıkça belirtilir. İzin reddi, mDNS engeli ve gerçek Windows güvenlik duvarı kabulü fiziksel testin parçasıdır.
+
+## Hazır bileşen kararı
+
+Ortak native kısa kod state machine’i yerine kullanıcı koşullu onayıyla yerelde Google UKEY2 C++ uygulaması denendi. Hesap/bulut veya Nearby SDK kullanılmadı. [Bileşen, sürüm pinleri, lisanslar ve sınırlar](../pairing/README.md). Kütüphane Mac’te ilk eşleştirme sırasında yüklenir; video ve boşta yoluna yeni sürekli iş eklenmez.
+
+## Şu ana kadarki doğrulama
+
+- Mac C++/BoringSSL/Protobuf/Abseil Release derlemesi, yaklaşık 1,8 MB dylib; sadece Apple sistem dinamik bağımlılıkları.
+- 20 UKEY2 oturumunda aynı kod, kullanıcı onayı olmadan şifreli kanalın açılmaması, D2D kimlik verisi, tekrar oynatma ve boyut sınırları geçti.
+- C# bağlama/framing, hatalı boyut, eksik gövde ve iptal kontrolleri geçti.
+- Swift istemci ↔ C# alıcı gerçek loopback TCP görüşmesi: aynı kod, geçici sertifika aktarımı, macOS sertifika politikası ve karşılıklı şifreli alındı geçti; kullanıcı güven depolarına dokunulmadı.
+- Windows MSVC, gerçek UI, mDNS keşfi ve iki cihazlı kabul henüz tamamlanmadı.
+
+## API/kaynak kararı
+
+7 Kasım 2026’da Apple NWBrowser/NWTXTRecord/Bonjour descriptor ve HIG Sheets metinleri; Microsoft DnsServiceConstructInstance/Register/DeRegister/callback/cancel yapı sözleşmeleri okundu. NWBrowser ve TXT API’leri macOS 10.15+, proje hedefi macOS 14 korundu. Mevcut Xcode 27.2 / Swift 6.4.2 ile derlendi; .NET 10 hedefi korundu. Tek sheet ve açık iptal eylemi HIG rehberine göre seçildi. İlanlar en fazla 64 UI kaydına indirilir; özel IPv4/protokol/port/boyut sınırları doğrulanır. DNS ilanı kendiliğinden kimlik güveni vermez.
+
+Kaynaklar: [NWBrowser](https://developer.apple.com/documentation/network/nwbrowser), [NWTXTRecord](https://developer.apple.com/documentation/network/nwtxtrecord), [Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets), [DNS-SD Register](https://learn.microsoft.com/en-us/windows/win32/api/windns/nf-windns-dnsserviceregister).
+
+---
+
 # İlk bağlantıyı kolaylaştırma — araştırma ve öneri
 
 7 Kasım 2026. Kullanıcı Mac kaynak tüketimini birinci öncelik olarak belirledi. Bu belge uygulanmış özellik değil, sonraki ürün akışı önerisidir. Mevcut çift yönlü parmak izi girişi geliştirici doğrulaması olarak kalır.

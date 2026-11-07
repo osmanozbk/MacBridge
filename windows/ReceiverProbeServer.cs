@@ -59,8 +59,15 @@ internal static class ReceiverProbeServer
         var listener = new TcpListener(address, port);
         token.ThrowIfCancellationRequested();
         listener.Start(1);
+        ReceiverAdvertisement? advertisement = null;
         try
         {
+            if (receive != null && OperatingSystem.IsWindows() && !IPAddress.IsLoopback(address))
+            {
+                try { advertisement = await ReceiverAdvertisement.StartAsync(address, (ushort)port,
+                    certificate.GetCertHashString(HashAlgorithmName.SHA256), false, token).ConfigureAwait(false); }
+                catch (System.ComponentModel.Win32Exception) { progress.Report(new("Cihaz keşfi açılamadı; elle IP ile bağlantı kullanılabilir.")); }
+            }
             progress.Report(new($"{(receive == null ? "TLS deneyi" : "Görüntü alıcısı")} hazır · {address}:{port} · en fazla {ListenDuration.TotalMinutes:0} dakika",
                 certificate.GetCertHashString(HashAlgorithmName.SHA256)));
             // One active connection, one pending socket, bounded total attempts.
@@ -112,7 +119,7 @@ internal static class ReceiverProbeServer
             }
             progress.Report(new("TLS deneyi bağlantı sınırına ulaştı ve durdu."));
         }
-        finally { listener.Stop(); }
+        finally { listener.Stop(); if (advertisement != null) await advertisement.DisposeAsync(); }
     }
 
     private static X509Certificate2 CreateIdentity(IPAddress address)
