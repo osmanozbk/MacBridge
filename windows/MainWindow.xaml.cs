@@ -45,6 +45,7 @@ public partial class MainWindow : Window
         var idle = probeCancellation == null && !isClosing;
         StartProbeButton.IsEnabled = idle && deviceIdentity != null && approvedMac != null && InterfaceBox.SelectedItem is IPAddress;
         StartVideoButton.IsEnabled = StartProbeButton.IsEnabled;
+        EasyPairButton.IsEnabled = idle && deviceIdentity != null && InterfaceBox.SelectedItem is IPAddress;
         PairButton.IsEnabled = idle && deviceIdentity != null;
         ForgetButton.IsEnabled = idle && deviceIdentity != null;
         MacFingerprintBox.IsEnabled = idle;
@@ -100,6 +101,57 @@ public partial class MainWindow : Window
         UpdatePairingControls();
     }
 
+    private async void OnStartPairing(object sender, RoutedEventArgs e)
+    {
+        if (isClosing || probeCancellation != null || deviceIdentity == null || InterfaceBox.SelectedItem is not IPAddress address) return;
+        SetFullScreen(false);
+        var cancellation = new CancellationTokenSource();
+        probeCancellation = cancellation;
+        InterfaceBox.IsEnabled = false;
+        RefreshAddressesButton.IsEnabled = false;
+        StopProbeButton.IsEnabled = true;
+        StatusText.Text = "Mac’te Ekran ekle’yi açıp bu bilgisayarı seç. Eşleştirme en fazla 15 dakika açık.";
+        UpdatePairingControls();
+        string? paired = null;
+        var identity = deviceIdentity;
+        var task = Task.Run(() => EasyPairingServer.RunAsync(address, identity, ConfirmCodeAsync, cancellation.Token));
+        probeTask = task;
+        try
+        {
+            var candidate = await task;
+            trustStore.Save(FingerprintBox.Text, candidate);
+            paired = candidate;
+            approvedMac = paired;
+            MacFingerprintBox.Text = paired;
+            PairingExpander.IsExpanded = false;
+            StatusText.Text = "Mac eşleştirildi. Görüntü alıcısı açılıyor…";
+        }
+        catch (OperationCanceledException) { StatusText.Text = "Eşleştirme iptal edildi veya süresi doldu."; }
+        catch (Exception error) { StatusText.Text = $"Eşleştirme tamamlanamadı: {error.Message}"; }
+        finally
+        {
+            cancellation.Dispose();
+            probeCancellation = null;
+            probeTask = null;
+            if (!isClosing)
+            {
+                InterfaceBox.IsEnabled = true;
+                RefreshAddressesButton.IsEnabled = true;
+                StopProbeButton.IsEnabled = false;
+                UpdatePairingControls();
+            }
+        }
+        if (paired != null && approvedMac == paired && !isClosing) await StartListenerAsync(true);
+    }
+
+    private async Task<bool> ConfirmCodeAsync(string code, CancellationToken token)
+    {
+        var dialog = await Dispatcher.InvokeAsync(() => new PairingConfirmationWindow(this, code));
+        using var cancellation = token.Register(() => Dispatcher.BeginInvoke(new Action(dialog.Close)));
+        await Dispatcher.InvokeAsync(dialog.Show);
+        return await dialog.Result;
+    }
+
     private async void OnStartProbe(object sender, RoutedEventArgs e) => await StartListenerAsync(false);
     private async void OnStartVideo(object sender, RoutedEventArgs e) => await StartListenerAsync(true);
 
@@ -122,13 +174,16 @@ public partial class MainWindow : Window
             StatusText.Text = update.Message;
             if (update.Fingerprint != null) FingerprintBox.Text = update.Fingerprint;
         });
-        probeTask = Task.Run(() => video
+        probeTask = Task.Run(async () =>
+        {
+            await (video
             ? ReceiverProbeServer.RunVideoAsync(address, deviceIdentity, approvedMac, progress, cancellation.Token,
                 async (tls, token) => {
                     try { await VideoReceiver.ReceiveAsync(tls, window, progress, token); }
                     finally { await Dispatcher.InvokeAsync(VideoHost.ClearSurface); }
                 })
             : ReceiverProbeServer.RunPairedAsync(address, deviceIdentity, approvedMac, progress, cancellation.Token));
+        });
         try { await probeTask; }
         catch (OperationCanceledException) { if (!isClosing) StatusText.Text = "TLS deneyi durduruldu veya süresi doldu."; }
         catch (Exception error)

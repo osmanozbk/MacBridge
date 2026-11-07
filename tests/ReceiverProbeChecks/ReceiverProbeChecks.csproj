@@ -11,5 +11,8 @@
     <Compile Include="../../windows/DeviceIdentity.cs" Link="DeviceIdentity.cs" />
     <Compile Include="../../windows/TrustedMacStore.cs" Link="TrustedMacStore.cs" />
     <Compile Include="../../windows/VideoProtocol.cs" Link="VideoProtocol.cs" />
+    <Compile Include="../../windows/PairingCrypto.cs" Link="PairingCrypto.cs" />
+    <Compile Include="../../windows/EasyPairingServer.cs" Link="EasyPairingServer.cs" />
+    <Compile Include="../../windows/ReceiverAdvertisement.cs" Link="ReceiverAdvertisement.cs" />
   </ItemGroup>
 </Project>
