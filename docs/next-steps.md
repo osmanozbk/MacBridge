@@ -25,7 +25,8 @@ Kabul: gerçek sistem olayında kaynaklar bırakılır, kendiliğinden yakalama 
 - [ ] Aynı durumları standart süre/ısınma ve eş koşullarla doğrulama.
 - [ ] Kesintisiz hareketli içerikle uzun koşu ve eş koşullu tekrarlar.
 - [x] Aynı metin/kaydırma içeriğinde ekran, yerel kodlama ve gerçek Windows aktarımını kısa CPU/RSS/footprint ve paylaşılan WindowServer örnekleriyle ayırma. [Üç aşamalı sonuç ve düşük aktarım hızı sınırı](three-stage-resource-validation.md).
-- [ ] Aynı iş miktarında tekrarlı ağ/decoder/ACK incelemesi; kısa üçüncü koşuda 190/30 onay görüldü.
+- [x] Aynı metinde ayrıntılı ilk ağ/decoder/ACK ayrımı: 1683/1683, 55.93 FPS; [yöntem ve önceki 190 karelik koşunun açıklanamayan farkı](video-timing.md#10-kasım-2026-aynı-metinle-ayrıntılı-tanılama).
+- [ ] Önceki 6.3 FPS durumunu yeniden üretme ve eş koşullu tekrarlar; son tanılama bu durumu tekrarlamadı.
 - [ ] Kontrollü pil/enerji ölçümü.
 
 ## 3. Ölçümün gösterdiği noktaları optimize etme — ilk profil/düzeltme yapıldı
