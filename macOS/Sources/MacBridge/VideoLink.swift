@@ -32,6 +32,7 @@ final class VideoLink: @unchecked Sendable {
     private var lastAcknowledgedAt: UInt64 = 0
     private var lastMediaTime = 0.0
     private var packetTiming = DurationAccumulator()
+    private var sendTiming = DurationAccumulator()
     private var acknowledgementTiming = DurationAccumulator()
     private var cycleTiming = DurationAccumulator()
     var hasReservedFrame: Bool { lock.withLock { reservation != nil && !closed } }
@@ -44,7 +45,7 @@ final class VideoLink: @unchecked Sendable {
             acknowledgedFramesPerSecond: active > 0 ? Double(sent) / active : 0,
             mediaSpanSeconds: lastMediaTime,
             mediaFramesPerSecond: lastMediaTime > 0 ? Double(max(0, sent - 1)) / lastMediaTime : 0,
-            packetPreparation: packetTiming.snapshot, acknowledgementRoundTrip: acknowledgementTiming.snapshot,
+            packetPreparation: packetTiming.snapshot, sendProcessing: sendTiming.snapshot, acknowledgementRoundTrip: acknowledgementTiming.snapshot,
             reservationCycle: cycleTiming.snapshot)
     } }
 
@@ -155,8 +156,14 @@ final class VideoLink: @unchecked Sendable {
                 return packet
             }
             if let packet {
+                let startedAt = collectTimings ? DispatchTime.now().uptimeNanoseconds : 0
                 connection?.send(content: packet, completion: .contentProcessed { [weak self] error in
-                    if let error { self?.fail(error.localizedDescription) }
+                    guard let self else { return }
+                    if collectTimings {
+                        let completedAt = DispatchTime.now().uptimeNanoseconds
+                        lock.withLock { sendTiming.record(nanoseconds: completedAt - startedAt) }
+                    }
+                    if let error { fail(error.localizedDescription) }
                 })
             }
         } catch { fail(error.localizedDescription) }
