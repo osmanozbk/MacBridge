@@ -36,7 +36,7 @@ enum VideoValidationRun {
                 guard session.hasDisplay, session.errorMessage == nil else {
                     throw ProbeFailure(session.errorMessage ?? "Sanal ekran açılamadı.")
                 }
-                print("{\"type\":\"desktop-ready\",\"preparationSeconds\":\(options.preparationSeconds)}")
+                print("{\"type\":\"desktop-ready\",\"preparationSeconds\":\(options.preparationSeconds),\"pid\":\(ProcessInfo.processInfo.processIdentifier)}")
                 fflush(stdout)
                 try await Task.sleep(for: .seconds(options.preparationSeconds))
                 guard session.hasDisplay else { throw ProbeFailure("Hazırlık sırasında ekran kapandı.") }
@@ -55,7 +55,13 @@ enum VideoValidationRun {
                 fixture = window
             }
             let deadline = ContinuousClock.now.advanced(by: .seconds(options.seconds + 25))
+            var announcedActive = false
             while session.isBusy || session.isStreaming || session.experiment.isTransitioning {
+                if session.experiment.isRunning && !announcedActive {
+                    announcedActive = true
+                    print("{\"type\":\"video-active\",\"pid\":\(ProcessInfo.processInfo.processIdentifier)}")
+                    fflush(stdout)
+                }
                 guard ContinuousClock.now < deadline else { throw ProbeFailure("Video deneyi zaman aşımına uğradı.") }
                 try await Task.sleep(for: .milliseconds(100))
             }
