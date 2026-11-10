@@ -38,6 +38,8 @@ struct VideoTransferStatistics: Sendable, Codable {
     let mediaSpanSeconds: Double
     let mediaFramesPerSecond: Double
     let packetPreparation: DurationStatistics
+    // Local stack processing callback, not wire delivery or receiver acknowledgement.
+    let sendProcessing: DurationStatistics
     // Includes TLS, both network directions, receiver scheduling, decode and presentation submission.
     // It is neither pure network RTT nor optical end-to-end latency.
     let acknowledgementRoundTrip: DurationStatistics
