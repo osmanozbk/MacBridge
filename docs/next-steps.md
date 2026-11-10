@@ -24,7 +24,8 @@ Kabul: gerçek sistem olayında kaynaklar bırakılır, kendiliğinden yakalama 
 - [x] Dört durumu ayıran kısa CPU/RSS ön örnekleri alındı.
 - [ ] Aynı durumları standart süre/ısınma ve eş koşullarla doğrulama.
 - [ ] Kesintisiz hareketli içerikle uzun koşu ve eş koşullu tekrarlar.
-- [ ] Uygulama ile WindowServer etkisini ayrı karşılaştırma.
+- [x] Aynı metin/kaydırma içeriğinde ekran, yerel kodlama ve gerçek Windows aktarımını kısa CPU/RSS/footprint ve paylaşılan WindowServer örnekleriyle ayırma. [Üç aşamalı sonuç ve düşük aktarım hızı sınırı](three-stage-resource-validation.md).
+- [ ] Aynı iş miktarında tekrarlı ağ/decoder/ACK incelemesi; kısa üçüncü koşuda 190/30 onay görüldü.
 - [ ] Kontrollü pil/enerji ölçümü.
 
 ## 3. Ölçümün gösterdiği noktaları optimize etme — ilk profil/düzeltme yapıldı
