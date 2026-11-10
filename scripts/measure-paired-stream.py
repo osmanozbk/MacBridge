@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Short paired-stream resource check. Move only a test window during preparation."""
 import argparse
+from datetime import datetime, timezone
 import importlib.util
 import json
 from pathlib import Path
@@ -61,18 +62,22 @@ def main():
         return json.loads(path.read_text())['total footprint']
 
     def measure(name):
+        def utc_now():
+            return datetime.now(timezone.utc).isoformat()
         before = footprint(name + '-before')
         readings = []
         start = time.monotonic()
         for index in range(21):
             if index:
                 time.sleep(max(0, start + index - time.monotonic()))
-            row = {}
+            row = {'utcBeforeSample': utc_now()}
             for label, target in targets.items():
                 stamp, cpu, rss, identity = metrics.sample(target)
                 row[label] = dict(time=stamp, cpu=cpu, rssKiB=rss, identity=identity)
+            row['utcAfterSample'] = utc_now()
             readings.append(row)
-        summary = dict(phase=name, footprintBeforeBytes=before,
+        summary = dict(phase=name, utcFirstSample=readings[0]['utcBeforeSample'],
+                       utcLastSample=readings[-1]['utcAfterSample'], footprintBeforeBytes=before,
                        footprintAfterBytes=footprint(name + '-after'))
         for label in targets:
             first, last = readings[0][label], readings[-1][label]
@@ -103,6 +108,9 @@ def main():
     fps = video.get('transfer', {}).get('acknowledgedFramesPerSecond', 0)
     report = dict(validResourceWindow=bounds and functioning,
         target50To60Met=50 <= fps <= 60, baseline=baseline, active=active, video=video,
+        phaseTiming=dict(preparedObservedMonotonic=prepared_at, activeObservedMonotonic=active_at,
+                         baselineLastSampleMonotonic=baseline_end, activeFirstSampleMonotonic=active_start,
+                         activeLastSampleMonotonic=active_end),
         limitations='Short ordered run; 100% CPU=one core. RSS differs from footprint. '
                      'WindowServer is shared. No watts, battery life or system-total GPU/media measurement.')
     (output / 'result.json').write_text(json.dumps(report, indent=2))

@@ -28,7 +28,8 @@ Kabul: gerçek sistem olayında kaynaklar bırakılır, kendiliğinden yakalama 
 - [x] Aynı metinde ayrıntılı ilk ağ/decoder/ACK ayrımı: 1683/1683, 55.93 FPS; [yöntem ve önceki 190 karelik koşunun açıklanamayan farkı](video-timing.md#10-kasım-2026-aynı-metinle-ayrıntılı-tanılama).
 - [ ] Önceki 6.3 FPS durumunu yeniden üretme ve eş koşullu tekrarlar; son tanılama bu durumu tekrarlamadı.
 - [x] Hedef akıcılıkta kaynak örneği: 1693/1693, 56.21 FPS; 20 sn aktif CPU ~%14.54, RSS tepe 105.55 MiB. [Sınırlar ve yöntem](mac-resource-validation.md#10-kasım-devamı-56-fps-gerçek-aktarımda-kaynak-kontrolü).
-- [ ] Kontrollü pil/enerji ölçümü.
+- [x] Kısa tahmini CPU/GPU/ANE güç kaydı ve UTC eşleme ön kontrolü; [sonuç ek güç bütçesini ayrıştıramadı](energy-validation.md).
+- [ ] Kontrollü uzun/tekrarlı enerji ve gerçek pil ölçümü; kısa ön kontrol bu kabulün yerine geçmez.
 
 ## 3. Ölçümün gösterdiği noktaları optimize etme — ilk profil/düzeltme yapıldı
 
