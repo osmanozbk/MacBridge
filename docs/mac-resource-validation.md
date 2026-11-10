@@ -96,3 +96,51 @@ Release build/imza geçti. CLI seçenek sınırları iki testte geçti. Gerçek 
 7 Kasım devam doğrulaması: yeni masaüstü seçeneğinin iki parametre testi, imzalı Release build, ayrı profil hazırlama/imza kontrolü, gerçek 120/90 saniyelik desensiz yakalama ve varsayılan desenin kısa kontrolü. Bu değişiklik video taşıma veya Windows koduna dokunmadığından Windows decoder kabulü tekrarlanmadı.
 
 10 Kasım 2026 son kontrol: yarım kalan varsayılan desen koşusunun sonucu okundu (5 sn, 223 kodlanan / 1 atlanan, invalid 0, işlemde son 0, ekranlar geri alındı). Parametre testleri tekrar geçti. Profil aracı son haliyle çalıştırıldı; normal pakette get-task-allow=false, yalnızca kopyada true ve iki paketin nested imza doğrulaması geçti. Üretilen profil kopyası kaldırıldı. Yeni performans/enerji ölçümü yapılmadı; yukarıdaki sayılar 7 Kasım koşularına aittir.
+
+
+## 10 Kasım devamı: 56 FPS gerçek aktarımda kaynak kontrolü
+
+Önceki %4.15 aktarım örneği 190/30 karede kaldığı için hedef akıcılığın kaynak bütçesini temsil etmiyordu. Ayrıntılı zamanlamada 1683/1683 ve 55.93 FPS görüldükten sonra, aynı metin iş yüküyle kaynaklar yeniden örneklendi. Kaynak `13ac46d` üzerine yalnızca CLI başlangıç/PID işareti; encoder, bitrate, kuyruk ve Windows çalışma zamanı değişmedi.
+
+### Otomatik ölçüm sınırı
+
+Yeni [dış örnekleyici](../scripts/measure-paired-stream.py) mevcut `measure-process.py` fonksiyonunu kullanır. CLI `desktop-ready` satırında kendi PID’sini, yakalama başladığında bir kez `video-active` satırını verir. Normal GUI’ye sürekli ölçüm eklenmedi. Hazırlık 60 saniye; bu sürenin 35–55. saniyelerinde yalnızca ekran açıkken başlangıç örneği, gerçek `video-active` işaretinden 3 saniye sonra 20 saniyelik aktarım örneği alınır. Footprint okumaları CPU pencereleri dışında yapılır. İşaret okuması 100 ms aralıklıdır ve yalnızca geliştirme aracı çalışırken vardır.
+
+Araç süreç başlangıç kimliğini kontrol eder; başlangıç penceresinin bağlantı hazırlığına, aktif pencerenin 30 saniyelik deney kapanışına taşmadığını doğrular. Başarılı aktarım, ekranın kaldırılması, invalid/işlemde son kare sıfır ve kodlanan/onaylanan eşitliği de gerekir. `validResourceWindow` ile `target50To60Met` ayrı alanlardır: düşük FPS koşusu doğru örneklense bile hedef FPS kabulü verilmez. Bu gerçek koşuda ikisi de true. Tek `video-active` işareti ve desktop-ready ile aynı PID ayrıca doğrulandı.
+
+### Ortam
+
+M4 Air / 16 GiB / macOS 27.2 (26B123), Xcode 27.2 / Swift 6.4.2, macOS 14 hedefi. İmzalı Release, ayrıntılı CLI zamanlamaları açık; üretim GUI’de bu zamanlamalar hâlâ kapalı. Açık kontrol uygulamasından ayrı yeni CLI süreci ölçüldü; bu tablo diğer MacBridge örneklerinin toplam belleği değildir. Başlangıç ve son kontrolde AC bağlı, pil %80 ve şarj olmuyor; Low Power Mode kapalı. Parlaklık, arka plan/kullanıcı işleri sabitlenmedi. Debugger, Instruments ve derleyici ölçüm sırasında çalışmadı.
+
+Aynı [120 satırlık yerel Safari test belgesi](../scripts/fixtures/text-scroll.html), ayrı pencere, Window > Move to MacBridge + Fill, 1920 × 1080. 20 saniyelik duruş/kaydırma döngüsü; önceki tanılama ile aynı belge. Test penceresi başlangıç örneğinden önce yerleştirildi ve gözle kontrol edildi; örnekler sırasında agent UI eylemi yapmadı. Kaynak çizimi Safari/WebKit’tedir; bu süreçlerin CPU’su ayrıca ölçülmedi. Başlangıç ve aktarım aynı PID’de sıralıdır; yeni süreçlerle üç tekrarlı/dengelenmiş standart kabul değildir.
+
+### Sonuç
+
+| Ölçüm | Yalnızca sanal ekran | Gerçek Windows aktarımı |
+| --- | ---: | ---: |
+| Kaynak örnek süresi | 20.008 sn | 20.009 sn |
+| MacBridge CPU (% tek çekirdek) | 0.000 | 14.543 |
+| RSS başlangıç / örneklenen tepe / son | 84.92 / 84.92 / 84.88 MiB | 102.19 / 105.55 / 102.81 MiB |
+| Physical footprint başlangıç / son | 28.66 / 28.61 MiB | 39.39 / 37.34 MiB |
+| Paylaşılan WindowServer CPU (% tek çekirdek) | 44.281 | 45.071 |
+
+Aktif penceredeki 1 saniyelik CPU aralıkları yaklaşık %12–17 tek çekirdek aralığındaydı. `%100` tek çekirdektir; tablo tüm işlemcinin yüzdesi veya watt değildir. Başlangıçtaki %0 ps CPU zamanı çözünürlüğündedir. Footprint yalnızca iki anlık örnektir; tepe, RSS veya sistem toplamı GPU/medya yüzeyi belleği değildir. Ayrıntılı CLI saat/sayaç maliyeti bu örneğe dahildir; normal GUI ile birebir CPU eşitliği iddiası yoktur. WindowServer sistem genelinde paylaşılır; 44.28 → 45.07 farkı tek kısa koşudan yalnızca MacBridge’e nedensel olarak mal edilmez. Önceki farklı içerik/iş miktarındaki %17–20 veya %4.15 ile tasarruf yüzdesi hesaplanmaz.
+
+FPS ve kare sayıları, bu kaynak penceresini içeren **30 saniyelik tüm aktarım oturumuna** aittir: 1693 kodlanan / 1693 Windows decoder girdisi onayı; aktif 30.118 sn, 56.212 onay/sn. Yalnızca 20 saniyelik pencerenin ayrı kare sayısı ölçülmedi. Tam kaynak 1706 / 30.101 sn, kodlanan H.264 12,731,334 bayt. Encoder ortalama yaklaşık 8.64 ms, ACK çevrimi 8.04 ms; bu optik gecikme değildir. En fazla 1 işlemde encoder karesi, kapanışta 0, invalid 0; `passed=true`, `restoredDisplay=true`, stderr boş. Ham kare kredisi reddi 980, güncel ham kare tekrar gönderimi 967, ham kare değiştirmesi 13; bunlar gönderilmiş H.264 kare kaybıyla eş anlamlı değildir. Alıcı bu koşuda 1693 kareyi onayladı; Windows ekranındaki fiziksel gösterim sayısı ayrıca kullanıcıdan okunmadı. Önceki 1683/1683 kullanıcı doğrulaması bu koşunun sayacı diye kullanılmaz.
+
+Sanal ekran temizlendi; test Safari penceresi kapatıldı, diğer kullanıcı sekmeleri korundu. Bu kısa örnekte 50–60 hedefli gerçek aktarımın Mac maliyeti artık ölçülmüş oldu. Pil/watt, uzun kullanımda bellek trendi, yardımcı süreçler ve toplam sistem maliyeti açık kalır; sonraki ana iş kontrollü enerji karşılaştırmasıdır.
+
+### Yeniden çalıştırma ve doğrulama
+
+Windows’ta kayıtlı görüntü alıcısını aç; süreyi yenile. Depo kökünden:
+
+```sh
+open -a Safari scripts/fixtures/text-scroll.html
+python3 scripts/measure-paired-stream.py --host=WINDOWS_IP --prepare-seconds=60
+```
+
+Yalnızca test sekmesini ayrı pencereye al, hazırlığın ilk 35 saniyesinde kendi sanal ekrana taşı ve Fill kullan. Ölçüm bitene kadar içerik/yerleşim sabit kalsın. Araç ignored build altında yeni klasör açar; `result.json` iki kaynak penceresiyle gerçek video sonucunu birlikte saklar. Bu koşunun ham kayıtları `build/paired-resources-rxnpoxn5/` altında yerel kaldı.
+
+Release build/imza, dış aracın Python sözdizimi ve gerçek kayıtlı Windows koşusu doğrulandı. Üç JSON olayının sırası/PID eşliği, kaynak süreleri, hedef FPS, boş stderr, kaynak temizliği ve kapanış sınırları kontrol edildi. Bu değişiklik yalnızca süreli geliştirici CLI işareti ve dış araç olduğundan sekiz medya/protokol senaryosu yeniden çalıştırılmadı; önceki tanılama kaydındaki sonuçlar tarihleriyle korunur.
+
+[Apple processIdentifier](https://developer.apple.com/documentation/foundation/processinfo/processidentifier) tam Markdown/DocC metni 10 Kasım 2026 UTC okundu: mevcut sürecin PID’sini verir (macOS 10.0+). Karar: pgrep sonucundan rastgele MacBridge süreci seçmek yerine kendi CLI PID işareti; örnekleme boyunca süreç başlangıç kimliğini de kontrol et. SDK/dağıtım hedefi ve erişim/güven ayarları değiştirilmedi.

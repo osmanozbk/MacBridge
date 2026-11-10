@@ -133,3 +133,5 @@ Kredi doluyken son statik güncellemenin kaybolmaması için tek en güncel ham 
 `--validate-capture --desktop-content` geliştirme seçeneği kendi sanal ekranımızda test Canvas’ı oluşturmadan yakalama/kodlamayı çalıştırır. TextEdit gibi ayrı uygulamayla kısa ilk kontrol ve ayrı profil kopyası yöntemi [kaynak kaydındadır](mac-resource-validation.md). Bu ölçüm modunun eklenmesi üretim CPU/RAM kazancı değildir.
 
 10 Kasım 2026: [aynı metin/kaydırma içeriğinde üç aşamalı kısa karşılaştırma](three-stage-resource-validation.md) tamamlandı. Yerel örnek ~%9 CPU; gerçek Windows koşusu 190 onay / 30 saniye ile düşük iş miktarında kaldığından düşük CPU değeri aktarım optimizasyonu kazancı sayılmadı. Enerji kabulü açık.
+
+10 Kasım devamı: [56.21 FPS gerçek aktarımda aktif CPU/RSS/footprint kontrolü](mac-resource-validation.md#10-kasım-devamı-56-fps-gerçek-aktarımda-kaynak-kontrolü): MacBridge ~%14.54 tek çekirdek CPU, örneklenen RSS tepe 105.55 MiB. Dış araç başlangıç/aktif pencereleri aynı süreçte işaretle doğruladı; watt/pil ve sistem toplamı kabulü değildir.
