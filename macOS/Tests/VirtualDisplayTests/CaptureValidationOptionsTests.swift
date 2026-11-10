@@ -7,6 +7,8 @@ struct CaptureValidationOptionsTests {
         let defaults = try CaptureValidationOptions(arguments: ["--validate-capture"])
         #expect(defaults.frameRate == 60)
         #expect(!defaults.staticPattern)
+        #expect(!defaults.desktopContent)
+        #expect(try CaptureValidationOptions(arguments: ["--desktop-content"]).desktopContent)
         #expect(try CaptureValidationOptions(arguments: ["--static-pattern"]).staticPattern)
         #expect(try CaptureValidationOptions(arguments: ["--fps=30"]).frameRate == 30)
         #expect(defaults.durationSeconds == 30)
@@ -22,7 +24,7 @@ struct CaptureValidationOptionsTests {
 
     @Test
     func invalidOptionsFailInsteadOfSilentlyShorteningRun() {
-        for arguments in [["--expect-system-pause", "--interrupt-after=5"], ["--change-display-mode"], ["--duration=0"], ["--duration=1801"], ["--duration=abc"],
+        for arguments in [["--desktop-content", "--static-pattern"], ["--expect-system-pause", "--interrupt-after=5"], ["--change-display-mode"], ["--duration=0"], ["--duration=1801"], ["--duration=abc"],
                           ["--fps=24"], ["--duration=10", "--interrupt-after=10"],
                           ["--duration=10", "--interrupt-after=0"],
                           ["--duration=5", "--duration=30"], ["--druation=1800"]] {
