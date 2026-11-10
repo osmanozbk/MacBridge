@@ -127,3 +127,7 @@ Kredi doluyken son statik güncellemenin kaybolmaması için tek en güncel ham 
 0.1.6 aşama sayaçları, 508 onaylı kısa koşu ve ölçüm sınırları: [Video zamanlaması](video-timing.md).
 
 7 Kasım 2026 kısa 60 hedefli statik/hareketli ve gerçek Windows kaynak ölçümü: [Mac kaynak kaydı](mac-resource-validation.md). Statik içerik üreten CLI karşılaştırması eklendi; tablo üretim kodunda önce/sonra optimizasyon kazancı veya pil ömrü ölçümü değildir.
+
+## Desen maliyetini ayıran yerel ölçüm
+
+`--validate-capture --desktop-content` geliştirme seçeneği kendi sanal ekranımızda test Canvas’ı oluşturmadan yakalama/kodlamayı çalıştırır. TextEdit gibi ayrı uygulamayla kısa ilk kontrol ve ayrı profil kopyası yöntemi [kaynak kaydındadır](mac-resource-validation.md). Bu ölçüm modunun eklenmesi üretim CPU/RAM kazancı değildir.

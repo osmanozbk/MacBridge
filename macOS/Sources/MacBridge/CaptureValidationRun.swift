@@ -2,7 +2,7 @@ import AppKit
 import CoreGraphics
 import SwiftUI
 
-/// Explicit developer mode: real capture from an app-owned moving window.
+/// Explicit developer mode: capture only the app-owned virtual display, optionally with a test window.
 /// Output contains only counters. It never saves pixels or modifies sleep settings.
 @MainActor
 enum CaptureValidationRun {
@@ -27,17 +27,19 @@ enum CaptureValidationRun {
             }
             stage = "permission"
             guard CGPreflightScreenCaptureAccess() else { throw MediaPipelineError.permissionRequired }
-            stage = "fixture"
-            guard let screen = NSScreen.screens.first(where: {
-                ($0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value == session.displayID
-            }) else { throw MediaPipelineError.invalidDisplay }
-            let window = NSWindow(contentRect: screen.frame, styleMask: [.borderless], backing: .buffered, defer: false)
-            window.isReleasedWhenClosed = false
-            window.ignoresMouseEvents = true
-            window.contentView = NSHostingView(rootView: DiagnosticPatternView(frameRate: configuration.frameRate, isStatic: configuration.staticPattern))
-            window.setFrame(screen.frame, display: true)
-            window.orderFrontRegardless()
-            fixture = window
+            if !configuration.desktopContent {
+                stage = "fixture"
+                guard let screen = NSScreen.screens.first(where: {
+                    ($0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value == session.displayID
+                }) else { throw MediaPipelineError.invalidDisplay }
+                let window = NSWindow(contentRect: screen.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+                window.isReleasedWhenClosed = false
+                window.ignoresMouseEvents = true
+                window.contentView = NSHostingView(rootView: DiagnosticPatternView(frameRate: configuration.frameRate, isStatic: configuration.staticPattern))
+                window.setFrame(screen.frame, display: true)
+                window.orderFrontRegardless()
+                fixture = window
+            }
             stage = "capture"
             session.startExperiment(frameRate: configuration.frameRate, durationSeconds: configuration.durationSeconds)
             try await waitUntil { !session.isBusy }
@@ -111,6 +113,7 @@ enum CaptureValidationRun {
         let report = Report(stage: stage, passed: failure == nil && restored,
                             frameRate: options?.frameRate ?? 0,
                             staticPattern: options?.staticPattern ?? false,
+                            desktopContent: options?.desktopContent ?? false,
                             requestedDurationSeconds: options?.durationSeconds ?? 0,
                             elapsedSeconds: session.experiment.elapsedSeconds,
                             simulatedSleepNotification: options?.interruptAfterSeconds != nil && options?.changeDisplayMode == false,
@@ -183,6 +186,7 @@ enum CaptureValidationRun {
         let passed: Bool
         let frameRate: Int
         let staticPattern: Bool
+        let desktopContent: Bool
         let requestedDurationSeconds: Int
         let elapsedSeconds: Int
         let simulatedSleepNotification: Bool

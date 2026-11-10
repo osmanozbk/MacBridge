@@ -30,7 +30,8 @@ Kabul: gerçek sistem olayında kaynaklar bırakılır, kendiliğinden yakalama 
 ## 3. Ölçümün gösterdiği noktaları optimize etme — ilk profil/düzeltme yapıldı
 
 - [x] Kısa CPU iziyle test kaynağındaki gereksiz sabit metin çizimi bulundu ve ayrıldı.
-- [ ] Tahsis kaynaklarını Allocations ile inceleme.
+- [x] Ayrı yerel profil kopyasıyla ilk Allocations tahsis incelemesi; gerçek TextEdit içeriğinde kısa CPU/RSS ve tek physical footprint örneği. [Yöntem ve sınırlar](mac-resource-validation.md).
+- [ ] Aynı gerçek içerikle tekrarlı footprint/trend ve sistem toplamı enerji karşılaştırması.
 - [x] Sabit sentetik içerikte kodlama ve uygulama CPU azalmasının kısa ön kontrolü; günlük kullanım/enerji kabulü açık.
 - [ ] 50–60 hedefli akışta netlik/tüketim dengesini seçme; sabit 60 ince ayarı final aşamasına ertelendi.
 
