@@ -10,115 +10,165 @@ struct ControlView: View {
     @State private var receiverHost = ""
     @State private var addingScreen = false
 
+    private var status: String {
+        if session.isBusy { return "Hazırlanıyor" }
+        if session.isStreaming { return "Görüntü aktarılıyor" }
+        if session.experiment.isRunning { return "Yerel deney çalışıyor" }
+        if !permissionGranted { return "Ekran izni bekleniyor" }
+        return session.hasDisplay ? "Sanal ekran açık" : "Bağlantıya hazır"
+    }
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                Label("MacBridge", systemImage: "display.2")
-                    .font(.title2.weight(.semibold))
-                Text("Windows ile eşleştir, ardından sanal ekran görüntüsünü gönder.")
-                    .foregroundStyle(.secondary)
-                if session.experiment.isRunning || session.experiment.hasFinished {
-                    GroupBox(session.experiment.isRunning ? "Deney sürüyor" : "Deney tamamlandı") {
+            VStack(alignment: .leading, spacing: 24) {
+                HStack(spacing: 12) {
+                    Image(systemName: "display.2")
+                        .font(.title2).foregroundStyle(.tint)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("MacBridge").font(.title2.weight(.semibold))
+                        Text("Daha fazla alan. Aynı Mac.").font(.callout).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                }
+
+                GroupBox {
+                    VStack(spacing: 20) {
+                        Image(systemName: session.isStreaming ? "display.2" : "desktopcomputer")
+                            .font(.system(size: 48, weight: .light))
+                            .foregroundStyle(.tint)
+                            .frame(height: 72)
+                            .accessibilityHidden(true)
                         VStack(spacing: 8) {
-                            LabeledContent("Gelen kare", value: session.experiment.statistics.receivedFrames.formatted())
-                            LabeledContent("Kodlanan kare", value: session.experiment.statistics.encodedFrames.formatted())
-                            LabeledContent("Atlanan kare", value: session.experiment.statistics.skippedFrames.formatted())
-                            LabeledContent("Geçen süre", value: "\(session.experiment.elapsedSeconds) sn")
+                            Text(session.isStreaming ? "Çalışma alanın genişledi." : "İkinci ekranın, hemen yanında.")
+                                .font(.title3.weight(.semibold))
+                            Text(session.isStreaming
+                                 ? "Mac’inin sanal ekranı Windows’a aktarılıyor. Bu deneme oturumu 30 saniye sürer."
+                                 : "Windows bilgisayarını aynı ağ üzerinden Mac’ine ikinci ekran olarak bağla.")
+                                .font(.callout).foregroundStyle(.secondary)
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
-                        .frame(maxWidth: .infinity)
-                        .monospacedDigit()
-                        .padding(8)
-                        .accessibilityElement(children: .combine)
-                    }
-                }
-                Button("Ekran ekle…", systemImage: "display.badge.plus") { addingScreen = true }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(session.isBusy || session.isStreaming)
-                DisclosureGroup("Gelişmiş bağlantı ve tanılama") {
-                PairingView()
-                    .disabled(session.isBusy || session.isStreaming)
-                GroupBox("Windows’a görüntü aktar") {
-                    VStack(alignment: .leading, spacing: 12) {
-                        TextField("Windows’un yerel IPv4 adresi", text: $receiverHost)
-                            .disabled(session.isBusy || session.isStreaming)
-                        Picker("Aktarım kare hızı üst sınırı", selection: $streamFrameRate) {
-                            Text("30 FPS").tag(30)
-                            Text("60 FPS").tag(60)
-                        }.pickerStyle(.segmented).disabled(session.isBusy || session.isStreaming)
                         if session.isStreaming {
-                            Text("1080p · \(streamFrameRate) FPS üst sınırı · karşılıklı TLS")
-                            Button("Aktarımı durdur") { Task { await session.stop() } }
-                        } else {
-                            Button("Görüntü gönder (30 sn)") { session.startStreaming(host: receiverHost, frameRate: streamFrameRate) }
-                                .disabled(session.isBusy || session.experiment.isRunning || !permissionGranted)
-                        }
-                        Text("Windows’ta önce görüntü alıcısını başlat. Yalnızca MacBridge sanal ekranı gönderilir.")
-                            .font(.callout).foregroundStyle(.secondary)
-                        if session.streamedFrames > 0 { Text("Windows’un onayladığı kare: \(session.streamedFrames)") }
-                        if let error = session.streamError { Text(error).foregroundStyle(.red).textSelection(.enabled) }
-                    }.padding(8)
-                }
-                }
-                GroupBox("Sanal ekran") {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text(session.isBusy ? "İşlem sürüyor…" :
-                             (session.hasDisplay ? "Açık · 1920 × 1080" : "Kapalı"))
-                        HStack {
-                            Button("Ekran oluştur") { session.start() }
-                                .disabled(session.isBusy || session.hasDisplay)
-                            Button("Ekranı kaldır") { Task { await session.stop() } }
-                                .disabled(session.isBusy || !session.hasDisplay)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(8)
-                }
-                GroupBox("Ekran kaydı izni") {
-                    HStack {
-                        Label(permissionGranted ? "İzin hazır" : "İzin gerekiyor",
-                              systemImage: permissionGranted ? "checkmark.circle" : "lock")
-                        Spacer()
-                        Button("İzin ver…") {
-                            session.requestScreenPermission()
-                            permissionGranted = CGPreflightScreenCaptureAccess()
-                        }
-                        .disabled(permissionGranted || session.isBusy || session.experiment.isRunning)
-                    }
-                    .padding(8)
-                }
-                GroupBox("Yerel görüntü deneyi") {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Picker("Kare hızı üst sınırı", selection: $frameRate) {
-                            Text("30 FPS").tag(30)
-                            Text("60 FPS").tag(60)
-                        }
-                        .pickerStyle(.segmented)
-                        .disabled(session.experiment.isRunning || session.isBusy)
-                        if session.experiment.isRunning {
-                            ProgressView(value: Double(session.experiment.elapsedSeconds), total: Double(session.experiment.durationSeconds))
-                            Button("Deneyi durdur") { Task { await session.stopExperiment() } }
+                            Button("Aktarımı durdur", systemImage: "stop.fill") { Task { await session.stop() } }
+                                .controlSize(.large)
                                 .disabled(session.isBusy)
                         } else {
-                            Button("Deneyi başlat") { session.startExperiment(frameRate: frameRate) }
+                            Button("Ekran ekle…", systemImage: "plus") { addingScreen = true }
                                 .buttonStyle(.borderedProminent)
-                                .disabled(!permissionGranted || !session.hasDisplay || session.isBusy || session.experiment.isTransitioning)
+                                .controlSize(.large)
+                                .disabled(session.isBusy || session.experiment.isRunning || session.experiment.isTransitioning)
                         }
-                        Text("Görüntü kaydedilmez veya gönderilmez.")
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
+                        Label(status, systemImage: session.isStreaming ? "checkmark.circle.fill" : "circle.dotted")
+                            .font(.caption).foregroundStyle(.secondary)
                     }
-                    .padding(8)
+                    .padding(20)
+                    .frame(maxWidth: .infinity)
                 }
-                if let message = session.errorMessage ?? session.experiment.errorMessage {
+
+                HStack {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Görüntü").font(.subheadline.weight(.medium))
+                        Text("1080p · Kare hızı üst sınırı").font(.caption).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 12)
+                    Picker("Aktarım kare hızı üst sınırı", selection: $streamFrameRate) {
+                        Text("30 FPS").tag(30)
+                        Text("60 FPS").tag(60)
+                    }
+                    .pickerStyle(.segmented).labelsHidden().frame(width: 154)
+                    .disabled(session.isBusy || session.isStreaming)
+                }
+
+                if !permissionGranted {
+                    GroupBox {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Label("Ekran kaydı izni gerekiyor", systemImage: "lock")
+                                .font(.subheadline.weight(.medium))
+                            Text("Sanal ekranı Windows’ta göstermek için macOS’tan izin ver.")
+                                .font(.callout).foregroundStyle(.secondary)
+                            Button("İzin ver…") {
+                                session.requestScreenPermission()
+                                permissionGranted = CGPreflightScreenCaptureAccess()
+                            }.disabled(session.isBusy || session.experiment.isRunning)
+                        }.frame(maxWidth: .infinity, alignment: .leading).padding(8)
+                    }
+                }
+
+                if let message = session.streamError ?? session.errorMessage ?? session.experiment.errorMessage {
                     Label(message, systemImage: "exclamationmark.triangle")
-                        .foregroundStyle(.red)
-                        .textSelection(.enabled)
+                        .font(.callout).foregroundStyle(.red).textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+
+                if session.experiment.isRunning || session.experiment.hasFinished {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(session.experiment.isRunning ? "Oturum sürüyor" : "Son oturum")
+                                .font(.subheadline.weight(.medium))
+                            Text("\(session.experiment.statistics.encodedFrames.formatted()) kare kodlandı · \(session.experiment.elapsedSeconds) sn")
+                                .font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                        }
+                        Spacer()
+                        if session.experiment.isRunning {
+                            Button("Durdur") { Task { await session.stopExperiment() } }.disabled(session.isBusy)
+                        }
+                    }
+                }
+
+                Divider()
+                DisclosureGroup("Araçlar ve tanılama") {
+                    VStack(alignment: .leading, spacing: 18) {
+                        GroupBox("Sanal ekran") {
+                            HStack {
+                                Label(session.hasDisplay ? "1920 × 1080 · Açık" : "Kapalı", systemImage: "display")
+                                    .foregroundStyle(.secondary)
+                                Spacer()
+                                Button("Oluştur") { session.start() }.disabled(session.isBusy || session.hasDisplay)
+                                Button("Kaldır") { Task { await session.stop() } }.disabled(session.isBusy || !session.hasDisplay)
+                            }.padding(8)
+                        }
+                        GroupBox("Yerel görüntü deneyi") {
+                            VStack(alignment: .leading, spacing: 12) {
+                                Picker("Kare hızı üst sınırı", selection: $frameRate) {
+                                    Text("30 FPS").tag(30)
+                                    Text("60 FPS").tag(60)
+                                }.pickerStyle(.segmented).disabled(session.experiment.isRunning || session.isBusy)
+                                Button("30 saniyelik deneyi başlat") { session.startExperiment(frameRate: frameRate) }
+                                    .disabled(!permissionGranted || !session.hasDisplay || session.isBusy || session.experiment.isRunning || session.experiment.isTransitioning)
+                                Text("Bu testte görüntü kaydedilmez veya gönderilmez.")
+                                    .font(.caption).foregroundStyle(.secondary)
+                                if session.experiment.hasFinished || session.experiment.isRunning {
+                                    LabeledContent("Gelen / Atlanan", value: "\(session.experiment.statistics.receivedFrames) / \(session.experiment.statistics.skippedFrames)")
+                                        .font(.caption).monospacedDigit()
+                                }
+                            }.padding(8)
+                        }
+                        GroupBox("Elle bağlantı") {
+                            VStack(alignment: .leading, spacing: 12) {
+                                TextField("Windows’un yerel IPv4 adresi", text: $receiverHost)
+                                    .textFieldStyle(.roundedBorder).disabled(session.isBusy || session.isStreaming)
+                                Button("Görüntü gönder (30 sn)") { session.startStreaming(host: receiverHost, frameRate: streamFrameRate) }
+                                    .disabled(session.isBusy || session.isStreaming || session.experiment.isRunning || !permissionGranted)
+                                if session.streamedFrames > 0 {
+                                    Text("Windows’un onayladığı kare: \(session.streamedFrames)").font(.caption).monospacedDigit()
+                                }
+                            }.padding(8)
+                        }
+                        PairingView().disabled(session.isBusy || session.isStreaming)
+                    }.padding(.top, 14)
+                }
+                .font(.callout)
+
+                Label(permissionGranted ? "İzin hazır · Yalnızca sanal ekran paylaşılır" : "Yalnızca MacBridge sanal ekranı paylaşılır",
+                      systemImage: permissionGranted ? "checkmark.shield" : "display")
+                    .font(.caption).foregroundStyle(.secondary)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(24)
+            .padding(28)
+            .frame(maxWidth: 620)
+            .frame(maxWidth: .infinity)
         }
-        .frame(minWidth: 420, minHeight: 560)
+        .frame(minWidth: 440, minHeight: 540)
         .sheet(isPresented: $addingScreen) {
             EasyPairingView { receiver in
                 receiverHost = receiver.host

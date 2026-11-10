@@ -10,7 +10,8 @@ struct EasyPairingView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            Text("Ekran ekle").font(.title2.bold())
+            Label("Ekran ekle", systemImage: "display.badge.plus")
+                .font(.title2.weight(.semibold))
             if let code = pairing.code {
                 Text(pairing.awaitingApproval ? "Windows ekranındaki kodla karşılaştır." : pairing.status)
                 Text(code)
@@ -32,7 +33,15 @@ struct EasyPairingView: View {
                     Text(pairing.status).textSelection(.enabled)
                 }
                 ScrollView {
-                    VStack(spacing: 8) {
+                    VStack(spacing: 10) {
+                        if discovery.receivers.isEmpty {
+                            VStack(spacing: 12) {
+                                Image(systemName: "desktopcomputer").font(.system(size: 32, weight: .light)).foregroundStyle(.secondary).accessibilityHidden(true)
+                                Text("Windows bilgisayarını bulalım").font(.headline)
+                                Text("Windows’ta MacBridge’i aç. İki cihazın aynı ağa bağlı olduğundan emin ol.")
+                                    .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                            }.padding(24).frame(maxWidth: .infinity)
+                        }
                         ForEach(discovery.receivers) { receiver in
                             Button {
                                 message = nil
@@ -42,10 +51,10 @@ struct EasyPairingView: View {
                                 } else { message = "Windows’ta Mac ile eşleştir’i aç, sonra bilgisayarını burada seç." }
                             } label: {
                                 HStack {
-                                    Label(receiver.name, systemImage: "desktopcomputer")
+                                    Label(receiver.name, systemImage: "desktopcomputer").font(.headline)
                                     Spacer()
-                                    Text(receiver.isPairing ? "Eşleştir" : "Bağlan")
-                                }.padding(8).frame(maxWidth: .infinity)
+                                    Text(receiver.isPairing ? "Eşleştir" : "Bağlan").font(.callout).foregroundStyle(.secondary)
+                                }.padding(12).frame(maxWidth: .infinity)
                             }
                             .disabled(pairing.isBusy || (receiver.isPairing && pairing.pairedHost == receiver.host))
                         }
