@@ -71,7 +71,9 @@ Kabul: gerçek sistem olayında kaynaklar bırakılır, kendiliğinden yakalama 
 
 - [x] Günlük akışı süreli tanılama testlerinden ayıran sürekli oturum uygulaması. [Davranış ve doğrulama sınırları](continuous-session.md).
 - [x] Ethernet masaüstünde 45 saniyelik açık durdurmalı aktarım: Windows 1919/1919, Mac kuyruğu boş ve ekran kaldırıldı; ardından normal arayüzde kodsuz yeniden bağlantı ve 41. saniyede düğmeyle durdurma geçti.
-- [ ] Uzun kararlılık/bellek eğilimi; ilk 54 sn koşusundaki ACK zaman aşımı ve bu masaüstü şerit koşusundaki 42.6 FPS açık.
+- [x] Uzun tekrarın bulduğu 120 sn paket zaman damgası sınırını Mac/C#/native decoder boyunca düzeltme; taşma/sınır testleri ve Windows CI geçti.
+- [ ] Güncel Windows sürümüyle 180 sn gerçek tekrar ve sabit içerik kontrolü; kullanıcı pull/run sonrası hazır yanıtı bekleniyor.
+- [ ] Uzun kararlılık/bellek eğilimi; ilk 54 sn koşusundaki ACK zaman aşımı ve masaüstü şerit koşusundaki düşük FPS açık.
 
 - [ ] Son kaynak bütçelerini belirleme.
 - [ ] Kurulum, imzalama ve sürümleme.
