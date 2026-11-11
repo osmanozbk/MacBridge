@@ -8,14 +8,17 @@ struct VideoValidationOptions: Sendable {
     let fingerprint: String?
     let staticPattern: Bool
     let desktopContent: Bool
+    let continuousTest: Bool
     let preparationSeconds: Int
 
     init(arguments: [String]) throws {
         let diagnostic = arguments.contains("--validate-video")
+        continuousTest = arguments.contains("--continuous-test")
+        guard !diagnostic || !continuousTest else { throw ProbeFailure("Süresiz oturum kontrolü kayıtlı alıcı gerektirir.") }
         let modes = arguments.filter { $0 == "--validate-video" || $0 == "--stream-paired" }
         let prefixes = ["--host=", "--port=", "--seconds=", "--fps=", "--prepare-seconds="] + (diagnostic ? ["--fingerprint="] : [])
         guard modes.count == 1, !arguments.contains(where: {
-            $0.hasPrefix("--") && $0 != "--static-pattern" && $0 != "--desktop-content" &&
+            $0.hasPrefix("--") && $0 != "--static-pattern" && $0 != "--desktop-content" && $0 != "--continuous-test" &&
                 !modes.contains($0) && !prefixes.contains(where: $0.hasPrefix)
         }) else { throw ProbeFailure("Geçersiz video deneyi seçenekleri.") }
         func value(_ prefix: String) throws -> String? {
@@ -25,8 +28,8 @@ struct VideoValidationOptions: Sendable {
         }
         guard let host = try value("--host="),
               let port = UInt16(try value("--port=") ?? "54433"), port > 0,
-              let seconds = Int(try value("--seconds=") ?? "10"), (1...30).contains(seconds) else {
-            throw ProbeFailure("Yerel IPv4 ve 1–30 saniyelik süre gerekli.")
+              let seconds = Int(try value("--seconds=") ?? "10"), (1...(continuousTest ? 1800 : 30)).contains(seconds) else {
+            throw ProbeFailure("Yerel IPv4 ve geçerli deney süresi gerekli.")
         }
         guard let fps = Int(try value("--fps=") ?? "60"), fps == 30 || fps == 60 else {
             throw MediaPipelineError.invalidFrameRate

@@ -15,6 +15,8 @@ if (args.Contains("--serve-easy-pairing")) { await EasyPairingChecks.ServeAsync(
 if (args.Contains("--advertisement-check")) { await EasyPairingChecks.AdvertisementAsync(); return; }
 if (args.Contains("--easy-pairing")) { await EasyPairingChecks.RunAsync(); return; }
 
+if (args.Contains("--video-listener")) { await VideoListenerChecks.RunAsync(); return; }
+
 if (args.Contains("--video-protocol")) { await VideoProtocolChecks.RunAsync(); return; }
 
 foreach (var address in new[] { "10.0.0.1", "172.16.0.1", "172.31.255.254", "192.168.1.33" })

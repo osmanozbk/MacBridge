@@ -12,7 +12,6 @@ internal static class VideoReceiver
     internal static async Task ReceiveAsync(SslStream stream, IntPtr window, IProgress<ProbeUpdate> progress, CancellationToken token)
     {
         using var session = CancellationTokenSource.CreateLinkedTokenSource(token);
-        session.CancelAfter(TimeSpan.FromSeconds(35));
         var hello = new byte[16];
         var frameRate = 0;
         using (var preface = CancellationTokenSource.CreateLinkedTokenSource(session.Token))
