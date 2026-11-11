@@ -70,7 +70,8 @@ Kabul: gerçek sistem olayında kaynaklar bırakılır, kendiliğinden yakalama 
 ## 6. Günlük kullanım ve dağıtım
 
 - [x] Günlük akışı süreli tanılama testlerinden ayıran sürekli oturum uygulaması. [Davranış ve doğrulama sınırları](continuous-session.md).
-- [ ] Ethernet bağlı Windows masaüstünde 35 saniyeyi aşan gerçek aktarım, durdur/başlat ve uzun bellek eğilimi kabulü.
+- [x] Ethernet masaüstünde 45 saniyelik açık durdurmalı aktarım: Windows 1919/1919, Mac kuyruğu boş ve ekran kaldırıldı; ardından normal arayüzde kodsuz yeniden bağlantı ve 41. saniyede düğmeyle durdurma geçti.
+- [ ] Uzun kararlılık/bellek eğilimi; ilk 54 sn koşusundaki ACK zaman aşımı ve bu masaüstü şerit koşusundaki 42.6 FPS açık.
 
 - [ ] Son kaynak bütçelerini belirleme.
 - [ ] Kurulum, imzalama ve sürümleme.
