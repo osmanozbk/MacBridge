@@ -7,6 +7,7 @@ internal sealed record VideoFrame(byte[] Payload, ulong Timestamp, bool Key, lon
 
 internal static class VideoProtocol
 {
+    internal const ulong MaximumTimestampMicroseconds = (ulong)(long.MaxValue / 10);
     internal const int MaximumPayload = 2 * 1024 * 1024;
     internal static ReadOnlySpan<byte> Hello => [77, 66, 86, 49, 7, 128, 4, 56, 30, 1, 0, 0, 0, 0, 0, 0];
 
@@ -46,7 +47,7 @@ internal static class VideoProtocol
         var length = BinaryPrimitives.ReadUInt32BigEndian(header[4..]);
         var time = BinaryPrimitives.ReadUInt64BigEndian(header[16..]);
         if (length < 5 || length > MaximumPayload || BinaryPrimitives.ReadUInt64BigEndian(header[8..]) != sequence ||
-            (sequence == 0 ? time != 0 : time <= previousTime) || time > 120_000_000)
+            (sequence == 0 ? time != 0 : time <= previousTime) || time > MaximumTimestampMicroseconds)
             throw new InvalidDataException("Video boyut/sıra/zaman sınırı aşıldı.");
         return (int)length;
     }

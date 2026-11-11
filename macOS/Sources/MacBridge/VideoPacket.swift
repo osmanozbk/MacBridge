@@ -3,6 +3,8 @@ import Foundation
 
 /// MBV1: 1080p at 30 or 60 FPS, Annex B access units. No image conversion or disk output.
 enum VideoPacket {
+    // Windows Media Foundation converts microseconds to signed 100 ns units.
+    static let maximumTimestampMicroseconds = Int64.max / 10
     static let maximumPayload = 2 * 1024 * 1024
     static func hello(frameRate: Int) throws -> Data {
         guard frameRate == 30 || frameRate == 60 else { throw MediaPipelineError.invalidFrameRate }
@@ -63,14 +65,21 @@ enum VideoPacket {
             }
             offset += length
         }
-        let time = CMTimeConvertScale(CMTimeSubtract(sample.presentationTimeStamp, origin), timescale: 1_000_000, method: .roundTowardZero)
-        guard time.isNumeric, time.value >= 0, time.value <= 120_000_000 else { throw ProbeFailure("Kare zamanı geçersiz.") }
+        let timestamp = try timestampMicroseconds(sample.presentationTimeStamp, origin: origin)
         result.replaceSubrange(0..<4, with: Data("MBF1".utf8))
         put(UInt64(result.count - 32), in: &result, at: 4, bytes: 4)
         put(sequence, in: &result, at: 8, bytes: 8)
-        put(UInt64(time.value), in: &result, at: 16, bytes: 8)
+        put(timestamp, in: &result, at: 16, bytes: 8)
         result[24] = key ? 1 : 0
         return result
+    }
+
+    static func timestampMicroseconds(_ presentationTime: CMTime, origin: CMTime) throws -> UInt64 {
+        let time = CMTimeConvertScale(CMTimeSubtract(presentationTime, origin), timescale: 1_000_000, method: .roundTowardZero)
+        guard time.isNumeric, time.value >= 0, time.value <= maximumTimestampMicroseconds else {
+            throw ProbeFailure("Kare zamanı geçersiz.")
+        }
+        return UInt64(time.value)
     }
 
     private static func put(_ value: UInt64, in data: inout Data, at offset: Int, bytes: Int) {
