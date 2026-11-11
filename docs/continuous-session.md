@@ -47,7 +47,7 @@ Yeni uzun kullanımda CPU/RSS eğilimi ve gerçek pil maliyeti henüz ölçülme
 - Son normal arayüz bağlantısı kayıtlı masaüstüyle yeniden kısa kod istemeden kuruldu. 37. saniyede aktif görüldü; 41. saniyede “Aktarımı durdur” düğmesiyle hatasız kapatıldı (47 kodlanan kare, çoğunlukla sabit masaüstü; FPS deneyi değildir). Arayüz bağlantıya hazır duruma döndü. Sonraki 10.010 saniyelik süreç örneğinde CPU zaman sayacı artmadı (%0.0 ölçüm çözünürlüğünde); RSS 113.12→112.94 MiB. Bu kısa boşta kontrol pil veya uzun bellek kabulü değildir.
 - Ham yerel dosyalar git dışında: `build/continuous-desktop-after-stop-process.json`, `build/continuous-desktop-pattern-process.json`, `build/continuous-desktop-static-process.json` (karma pencere, geçersiz aktif ölçüm); raporlu video çıktısı `build/continuous-desktop-45.jsonl`.
 
-Açık kabul: ilk 54 saniyelik onay gecikmesinin nedeni, daha uzun kararlı oturum/bellek eğilimi, gerçek ağ kablosu çekme ve fiziksel kilit/uyku sonrası yeniden başlatma. Süre sınırının kaldırılması ve tek 45 saniyelik koşu bu başlıkların tamamlandığı anlamına gelmez.
+Açık kabul: ilk 54 saniyelik onay gecikmesinin nedeni, daha uzun kararlı oturum/bellek eğilimi, tekrarlı ağ kablosu çekme ve fiziksel kilit/uyku sonrası yeniden başlatma. Süre sınırının kaldırılması ve tek 45 saniyelik koşu bu başlıkların tamamlandığı anlamına gelmez.
 
 ## Üç dakikalık tekrar ve kalan zaman sınırı düzeltmesi
 
@@ -76,4 +76,6 @@ Aynı güncel kod ve Ethernet alıcısıyla `--continuous-test --seconds=60 --st
 
 Akış içindeki 40.012 sn süreç örneği: CPU ort %1.175 (bir çekirdek=100), RSS başlangıç/tepe 104.00 MiB, son 102.98 MiB. Ham raporlar git dışında `build/continuous-desktop-static-60.jsonl` ve `build/continuous-desktop-static-60-process.json`. Hareketli şerit koşusuna göre içerik farklıdır; bu bir sürüm öncesi/sonrası optimizasyon karşılaştırması veya pil kazancı değildir. Sabit içerikte sürekli 60 kare üretiminin zorlanmadığını ve uygulama CPU yükünün düşük kaldığını gösteren kısa işlev kontrolüdür. Windows kullanıcı sonucu 69 gelen / 69 gösterilen, decoder 0.84 ms ort / 28.35 ms maks, kuyruk 0.04 ms, TLS onay yazımı 0.03 ms olarak eşleşti. Kullanıcı test boyunca ekrana bakamadığını belirtti; görüntünün 60 saniye boyunca görünür kaldığına dair insan gözlemi doğrulanmadı.
 
-Güncel açık işler: ilk 54 sn ACK hatasının kök nedenini yeniden üretmek, gerçek fiziksel kopma/kilit/uyku akışları, standart koşullu uzun bellek ve enerji/pil kabulü. Başarılı üç dakika ve bir dakika statik koşular bu kapsamların yerine geçmez.
+Güncel açık işler: ilk 54 sn ACK hatasının kök nedenini yeniden üretmek, tekrarlı kopma ve gerçek kilit/uyku akışları, standart koşullu uzun bellek ve enerji/pil kabulü. Başarılı üç dakika ve bir dakika statik koşular bu kapsamların yerine geçmez.
+
+Sonraki gerçek alıcı Durdur / Ethernet kablo kopması, boşta CPU ve yeniden bağlantı kontrolleri: [Kopma doğrulaması](disconnection-validation.md). Bu kontrollerde kapatma ve yeniden bağlantı geçti; kesin kopma gecikmesi ve yalnız keepalive ile sessiz kopma kabulü ölçülmedi.
