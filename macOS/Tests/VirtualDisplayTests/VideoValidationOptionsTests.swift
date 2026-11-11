@@ -2,6 +2,20 @@ import Testing
 @testable import MacBridge
 
 struct VideoValidationOptionsTests {
+    @Test func continuousCheckIsBoundedAndRequiresPairedMode() throws {
+        let options = try VideoValidationOptions(arguments: ["--stream-paired", "--host=192.168.1.4", "--continuous-test", "--seconds=45"])
+        #expect(options.continuousTest)
+        #expect(options.seconds == 45)
+        for arguments in [
+            ["--validate-video", "--host=127.0.0.1", "--fingerprint=abc", "--continuous-test"],
+            ["--stream-paired", "--host=192.168.1.4", "--continuous-test", "--seconds=1801"],
+            ["--stream-paired", "--host=192.168.1.4", "--continuous-test", "--seconds=0"],
+            ["--stream-paired", "--host=192.168.1.4", "--continuous-test", "--fingerprint=abc"]
+        ] {
+            #expect(throws: (any Error).self) { try VideoValidationOptions(arguments: arguments) }
+        }
+    }
+
     @Test func desktopPreparationAndDefaults() throws {
         let normal = try VideoValidationOptions(arguments: ["--stream-paired", "--host=192.168.1.4"])
         #expect(normal.frameRate == 60)

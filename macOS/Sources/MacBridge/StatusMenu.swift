@@ -30,7 +30,11 @@ struct StatusMenu: View {
         .disabled(session.isBusy || !session.hasDisplay)
         Divider()
         if session.experiment.isRunning {
-            Text("Yerel deney · \(session.experiment.frameRate) FPS · \(session.experiment.elapsedSeconds)/\(session.experiment.durationSeconds) sn")
+            if let limit = session.experiment.durationSeconds {
+                Text("Yerel deney · \(session.experiment.frameRate) FPS · \(session.experiment.elapsedSeconds)/\(limit) sn")
+            } else {
+                Text("Windows aktarımı · \(session.experiment.frameRate) FPS üst sınırı · \(session.experiment.elapsedSeconds) sn")
+            }
         }
         if session.experiment.isRunning || session.experiment.hasFinished {
             Text(session.experiment.isRunning ? "Deney sürüyor" : "Deney tamamlandı")
@@ -47,7 +51,7 @@ struct StatusMenu: View {
             session.startExperiment(frameRate: 60)
         }
         .disabled(!canStartExperiment)
-        Button("Deneyi durdur") {
+        Button(session.isStreaming ? "Aktarımı durdur" : "Deneyi durdur") {
             Task { await session.stopExperiment() }
         }
         .disabled(session.isBusy || !session.experiment.isRunning)

@@ -69,6 +69,9 @@ Kabul: gerçek sistem olayında kaynaklar bırakılır, kendiliğinden yakalama 
 
 ## 6. Günlük kullanım ve dağıtım
 
+- [x] Günlük akışı süreli tanılama testlerinden ayıran sürekli oturum uygulaması. [Davranış ve doğrulama sınırları](continuous-session.md).
+- [ ] Ethernet bağlı Windows masaüstünde 35 saniyeyi aşan gerçek aktarım, durdur/başlat ve uzun bellek eğilimi kabulü.
+
 - [ ] Son kaynak bütçelerini belirleme.
 - [ ] Kurulum, imzalama ve sürümleme.
 - [ ] Ertelenen sohbet–proje bağlantısını düzenleme.

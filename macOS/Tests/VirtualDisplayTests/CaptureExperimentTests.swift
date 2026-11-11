@@ -4,6 +4,14 @@ import Testing
 
 @MainActor
 struct CaptureExperimentTests {
+    @Test func localCaptureRequiresFiniteDuration() async {
+        let experiment = CaptureExperiment()
+        await experiment.start(displayID: 0, frameRate: 60, durationSeconds: nil)
+        #expect(!experiment.isRunning)
+        #expect(!experiment.isTransitioning)
+        #expect(experiment.errorMessage == MediaPipelineError.invalidDuration.localizedDescription)
+    }
+
     @Test
     func mainDisplayAndMissingDisplayAreNeverCaptured() async {
         let experiment = CaptureExperiment()

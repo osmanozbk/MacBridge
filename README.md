@@ -84,3 +84,5 @@ Güncel iki cihaz akışı ve doğrulama sınırları: [Kalıcı eşleştirme / 
 0.1.6 aşama sayaçları, 508 onaylı kısa koşu ve ölçüm sınırları: [Video zamanlaması](docs/video-timing.md).
 
 7 Kasım önceliği: bu aşamada 50–60 FPS yeterli; Mac CPU/RAM/enerji maliyeti ana hedef. [Kısa hareketli/statik kaynak kontrolü](docs/mac-resource-validation.md) ve [kullanıcı dostu ilk bağlantı önerisi](docs/easy-pairing.md). 0.1.7’de yerel cihaz keşfi ve iki tarafta kısa kod onayı eklendi; Mac/C# yerel testleri geçti, gerçek iki cihaz kabulü aşağıdaki kayıtta izlenir.
+
+Günlük Mac → Windows aktarımı artık 30 saniyede kapanmaz. Kullanıcı durdurması, bağlantı hatası veya kilit/uyku gibi sistem olaylarıyla kapanır; otomatik yeniden başlamaz. Yerel ve ölçüm testleri süreli kalır. [Sürekli oturum ve doğrulama sınırları](docs/continuous-session.md).
