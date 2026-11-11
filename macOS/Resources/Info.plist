@@ -6,21 +6,23 @@
     <string>MacBridge</string>
     <key>CFBundleIdentifier</key>
     <string>local.macbridge.sender</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
     <key>CFBundleName</key>
     <string>MacBridge</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>0.1.7</string>
+    <string>0.1.8</string>
     <key>CFBundleVersion</key>
-    <string>7</string>
+    <string>8</string>
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
     <key>NSLocalNetworkUsageDescription</key>
     <string>MacBridge, eşleştirdiğiniz Windows alıcısına sanal ekran görüntüsünü şifreli bağlantıyla göndermek için yerel ağ erişimi ister.</string>
     <key>LSUIElement</key>
     <true/>
-<key>NSBonjourServices</key>
+    <key>NSBonjourServices</key>
     <array><string>_macbridge._tcp</string></array>
 </dict>
 </plist>

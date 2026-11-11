@@ -4,6 +4,10 @@ MacBook Air M4'ün masaüstünü, aynı yerel ağdaki Windows bilgisayarın moni
 
 Mac ana bilgisayardır. İkinci ekrandaki uygulamalar da Mac'te çalışır. Windows yalnızca görüntüyü alıp gösterir; Mac'in klavyesi ve trackpad'i kullanılmaya devam eder. Aynı yerel ağda Ethernet veya Wi-Fi kullanılabilir; Windows laptop ile Wi-Fi aktarımı da doğrulandı.
 
+## Mac'i kurma
+
+Mac 0.1.8'de kısa ilk açılış rehberi, kurulum/yardım ve kalıcı görünüm/FPS tercihleri bulunur. İmzalı yerel sürümü derleyip MacBridge'den çıktıktan sonra `python3 scripts/install-macos.py` ile `~/Applications` altına kurabilirsin. DMG/ZIP için `python3 scripts/package-macos.py` kullanılır. [Kurulum, doğrulama ve notarization sınırı](docs/macos-installation.md). Bu paket şu aşamada kişisel geliştirme/önizleme sürümüdür.
+
 ## Mevcut durum
 
 Mac uygulaması küçük bir kontrol penceresi ve menü çubuğu kontrolleriyle çalışır. Windows aşaması başlatıldı; windows klasöründe sade .NET 10/WPF alıcı iskeleti var. Mac üzerinde çapraz derlendi; ilk Windows açılışı/tam ekran ve iki cihaz arasında tek taraflı TLS kullanıcı cihazında doğrulandı. Mac menüsünden 1920 × 1080 sanal ekran oluşturma, genişletilmiş masaüstüne alma ve kaldırma uygulanmıştır. Sanal ekranı ScreenCaptureKit ile yakalayıp VideoToolbox ile donanım H.264 kodlayan 30 saniyelik yerel deney eklendi. Kalıcı kimlik, manuel eşleştirme ve mTLS tanılaması eklendi; kayıtlı kimliklerle gerçek Mac → Windows laptop mTLS bağlantısı doğrulandı; yeniden başlatma/unutma senaryoları açık. 0.1.4 H.264 aktarım ve Windows Media Foundation/Direct3D 11 video deneyi eklendi; ilk gerçek Windows görüntüsü kullanıcı tarafından doğrulandı; uzun kullanım/netlik/enerji kabulü açık. İzinli gerçek akış, hareketli 30/60 FPS hedefleriyle otomatik denendi. 30 dakikalık karışık aktif/kilitli kaynak koşusu ve CPU/RSS örneklemesi tamamlandı; sürekli hareketli içerik ve kontrollü pil karşılaştırması henüz tamamlanmadı. Ölçüm sınırları doğrulama kaydındadır.
