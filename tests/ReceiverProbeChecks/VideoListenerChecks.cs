@@ -8,6 +8,16 @@ using MacBridge.Receiver;
 
 internal static class VideoListenerChecks
 {
+    // Schannel cannot use the ephemeral keys returned by CreateSelfSigned.
+    // Default key storage is released with the certificate; no PersistKeySet or trust-store writes.
+    private static X509Certificate2 ImportTestIdentity(X509Certificate2 certificate)
+    {
+        var password = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+        var pfx = certificate.Export(X509ContentType.Pfx, password);
+        try { return X509CertificateLoader.LoadPkcs12(pfx, password); }
+        finally { CryptographicOperations.ZeroMemory(pfx); }
+    }
+
     internal static async Task RunAsync()
     {
         static void Require(bool value, string message) { if (!value) throw new InvalidOperationException(message); }
@@ -24,8 +34,10 @@ internal static class VideoListenerChecks
                 Require(name == SocketOptionName.KeepAlive ? actual != 0 : actual == expected, $"Socket option {name}: {actual}");
             }
         }
-        using var receiver = DeviceIdentity.CreateServer();
-        using var mac = DeviceIdentity.CreateClient();
+        using var generatedReceiver = DeviceIdentity.CreateServer();
+        using var generatedMac = DeviceIdentity.CreateClient();
+        using var receiver = ImportTestIdentity(generatedReceiver);
+        using var mac = ImportTestIdentity(generatedMac);
         var receiverPin = receiver.GetCertHashString(HashAlgorithmName.SHA256);
         var macPin = mac.GetCertHashString(HashAlgorithmName.SHA256);
         const int port = 54436;
@@ -33,7 +45,7 @@ internal static class VideoListenerChecks
         var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var exited = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var progress = new Progress<ProbeUpdate>(update => { if (update.Fingerprint != null) ready.TrySetResult(); });
+        var progress = new Progress<ProbeUpdate>(update => { Console.WriteLine(update.Message); if (update.Fingerprint != null) ready.TrySetResult(); });
         async Task Receive(SslStream stream, CancellationToken token)
         {
             entered.TrySetResult();
