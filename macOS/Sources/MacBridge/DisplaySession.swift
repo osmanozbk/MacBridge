@@ -82,6 +82,7 @@ final class DisplaySession {
                         diagnosticFingerprint: String? = nil,
                         prepareDisplay: (@MainActor (CGDirectDisplayID) throws -> Void)? = nil) {
         guard canStartSession, !isBusy, !isStopping, !experiment.isRunning, !experiment.isTransitioning else { return }
+        errorMessage = nil
         streamError = nil
         streamedFrames = 0
         streamStatistics = nil
@@ -89,6 +90,7 @@ final class DisplaySession {
         operation = Task { [self] in
             defer { if !isStopping { isBusy = false } }
             do {
+                try Task.checkCancellation()
                 guard frameRate == 30 || frameRate == 60 else { throw MediaPipelineError.invalidFrameRate }
                 if let durationSeconds {
                     guard (1...30).contains(durationSeconds) else { throw MediaPipelineError.invalidDuration }
@@ -180,7 +182,7 @@ final class DisplaySession {
         operation?.cancel()
         Task {
             await stop()
-            errorMessage = "Sistem olayı nedeniyle oturum durduruldu. Devam etmek için yeniden başlatın."
+            errorMessage = "Sistem olayı nedeniyle oturum durduruldu. Devam etmek için Ekran ekle’yi seçin."
         }
     }
 

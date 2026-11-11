@@ -12,7 +12,7 @@ Kullanıcı bu aşamada 50–60 FPS aralığını yeterli kabul etti. Sabit 60 i
 - [ ] Uyku/uyanma, ekran uyuması ve oturum değişimini doğrulama.
 - [ ] Ekran kaydı izni geri çekildiğinde durdurma.
 - [x] Otomatik yeniden başlatmama ve yeni kullanıcı eyleminde izin kontrolü uygulandı/test edildi.
-- [ ] Aynı süreçte gerçek kilit açılması ve uyku/uyanma sonrası yeniden başlatma kabulü.
+- [x] Gerçek Windows aktarımında aynı Mac sürecinde kilit açılması, otomatik başlamama ve açık Bağlan eylemiyle 80/80 yeniden aktarım. [Yöntem ve mesaj düzeltmesi](session-lifecycle.md#11-kasım--gerçek-windows-aktarımında-aynı-süreçte-kilit-açma).
 - [x] Başlatma/kapanış sırasında gelen olaylar, bağımsız engeller ve birden fazla durdurma için otomatik testler.
 
 Uygulama ve doğrulama sınırları: [session-lifecycle.md](session-lifecycle.md).
