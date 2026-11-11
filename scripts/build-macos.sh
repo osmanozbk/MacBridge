@@ -20,6 +20,7 @@ mkdir -p "$app_path/Contents/MacOS" "$app_path/Contents/Frameworks" "$app_path/C
 cp "$project_root/build/pairing-native/libMacBridge.Pairing.dylib" "$app_path/Contents/Frameworks/"
 cp "$project_root/build/pairing-native/ThirdPartyNotices.txt" "$app_path/Contents/Resources/"
 cp "$binary_path/MacBridge" "$app_path/Contents/MacOS/MacBridge"
+cp "$package_path/Resources/AppIcon.icns" "$app_path/Contents/Resources/"
 cp "$package_path/Resources/Info.plist" "$app_path/Contents/Info.plist"
 signing_identity=${MACBRIDGE_SIGNING_IDENTITY:-}
 if [ -z "$signing_identity" ]; then

@@ -79,7 +79,8 @@ Kabul: gerçek sistem olayında kaynaklar bırakılır, kendiliğinden yakalama 
 - [ ] Uzun kararlılık/bellek eğilimi; ilk 54 sn koşusundaki ACK zaman aşımı ve masaüstü şerit koşusundaki düşük FPS açık.
 
 - [ ] Son kaynak bütçelerini belirleme.
-- [ ] Kurulum, imzalama ve sürümleme.
+- [x] Mac 0.1.8 ilk açılış/yardım, kalıcı UI tercihleri, simge, kişisel kurulum ve DMG/ZIP paketleme. [Yöntem ve dağıtım sınırı](macos-installation.md).
+- [ ] Genel dağıtım için Developer ID, notarization ve temiz Mac Gatekeeper kabulü.
 - [ ] Ertelenen sohbet–proje bağlantısını düzenleme.
 
 
