@@ -15,6 +15,7 @@
 #include <memory>
 #include <new>
 #include <cstring>
+#include <limits>
 
 using Microsoft::WRL::ComPtr;
 static void Check(HRESULT hr) { if (FAILED(hr)) throw hr; }
@@ -224,7 +225,7 @@ public:
     }
     UINT Submit(const BYTE* data, UINT size, LONGLONG time, BOOL key) {
         if (owner != GetCurrentThreadId()) throw RPC_E_WRONG_THREAD;
-        if (!data || size < 5 || size > 2 * 1024 * 1024 || time < 0 || time > 120000000) throw E_INVALIDARG;
+        if (!data || size < 5 || size > 2 * 1024 * 1024 || time < 0 || time > std::numeric_limits<LONGLONG>::max() / 10) throw E_INVALIDARG;
         ComPtr<IMFMediaBuffer> buffer;
         ComPtr<IMFSample> sample;
         Check(MFCreateMemoryBuffer(size, &buffer));

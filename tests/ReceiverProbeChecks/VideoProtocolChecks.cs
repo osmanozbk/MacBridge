@@ -41,6 +41,18 @@ internal static class VideoProtocolChecks
         Require((await reader.ReadAsync(valid, CancellationToken.None))?.Key == true, "Fragmented keyframe");
         Require((await reader.ReadAsync(valid, CancellationToken.None))?.Timestamp == 33333, "Fragmented delta frame");
         Require(await reader.ReadAsync(valid, CancellationToken.None) == null, "Clean boundary EOF");
+        foreach (var time in new ulong[] { 120_000_001, 3_600_000_000, VideoProtocol.MaximumTimestampMicroseconds }) {
+            using var longSession = new FragmentedStream(first.Concat(Packet(1, time, false)).ToArray());
+            var longReader = new VideoProtocol.Reader();
+            await longReader.ReadAsync(longSession, CancellationToken.None);
+            Require((await longReader.ReadAsync(longSession, CancellationToken.None))?.Timestamp == time, "Long-session timestamp rejected");
+        }
+        foreach (var time in new[] { VideoProtocol.MaximumTimestampMicroseconds + 1, ulong.MaxValue }) {
+            var header = Packet(1, time, false).AsSpan(0, 32).ToArray();
+            var rejected = false;
+            try { VideoProtocol.ValidateHeader(header, 1, 0); } catch (InvalidDataException) { rejected = true; }
+            Require(rejected, "Media Foundation timestamp overflow accepted");
+        }
         foreach (var size in new[] { 1, 12, 31, 33, first.Length - 1 }) await Reject(first[..size]);
         foreach (var offset in new[] { 0, 8, 16, 24, 25, 31, 32, 36 })
         { var bad = first.ToArray(); bad[offset] = 0xff; await Reject(bad); }
