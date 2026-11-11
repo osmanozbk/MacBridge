@@ -1,6 +1,7 @@
 import CoreMedia
 import CoreVideo
 import Foundation
+import ScreenCaptureKit
 import Testing
 @testable import MacBridge
 
@@ -89,6 +90,49 @@ struct HardwareEncoderTests {
         let corrupt: [UInt8] = [255, 255, 255, 255]
         #expect(corrupt.withUnsafeBytes { CMBlockBufferReplaceDataBytes(with: $0.baseAddress!, blockBuffer: block, offsetIntoDestination: 0, dataLength: 4) } == noErr)
         #expect(throws: (any Error).self) { try VideoPacket.encode(sample, sequence: 0, origin: .zero) }
+    }
+
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["MACBRIDGE_MEDIA_TEST"] == "1"))
+    func frameMetadataKeepsInvalidIdleCompleteAndBlankBehavior() throws {
+        let encoder = try HardwareEncoder(frameRate: 30)
+        defer { encoder.shutdown() }
+        let output = CaptureOutput(encoder: encoder)
+        let pixels = try makePixels()
+        var description: CMVideoFormatDescription?
+        try #require(CMVideoFormatDescriptionCreateForImageBuffer(allocator: kCFAllocatorDefault,
+            imageBuffer: pixels, formatDescriptionOut: &description) == noErr)
+        var timing = CMSampleTimingInfo(duration: CMTime(value: 1, timescale: 30),
+                                       presentationTimeStamp: .zero, decodeTimeStamp: .invalid)
+        var sample: CMSampleBuffer?
+        try #require(CMSampleBufferCreateReadyWithImageBuffer(allocator: kCFAllocatorDefault,
+            imageBuffer: pixels, formatDescription: try #require(description), sampleTiming: &timing,
+            sampleBufferOut: &sample) == noErr)
+        let buffer = try #require(sample)
+        let attachments = try #require(CMSampleBufferGetSampleAttachmentsArray(buffer, createIfNecessary: true))
+        let metadata = try #require((attachments as NSArray).firstObject as? NSMutableDictionary)
+        output.process(buffer) // No status.
+        metadata[SCStreamFrameInfo.status.rawValue] = "invalid"
+        output.process(buffer)
+        metadata[SCStreamFrameInfo.status.rawValue] = 999
+        output.process(buffer)
+        metadata[SCStreamFrameInfo.status.rawValue] = SCFrameStatus.idle.rawValue
+        output.process(buffer)
+        #expect(encoder.counters.snapshot().invalidFrames == 2)
+        #expect(encoder.counters.snapshot().ignoredFrames == 2) // Unknown numeric status and idle.
+        #expect(encoder.counters.snapshot().submittedFrames == 0)
+        metadata[SCStreamFrameInfo.status.rawValue] = SCFrameStatus.complete.rawValue
+        output.process(buffer)
+        metadata[SCStreamFrameInfo.status.rawValue] = SCFrameStatus.blank.rawValue
+        output.process(buffer)
+        let received = encoder.counters.snapshot().receivedFrames
+        metadata[SCStreamFrameInfo.status.rawValue] = SCFrameStatus.complete.rawValue
+        output.process(buffer) // Blank must have closed the acceptance gate.
+        encoder.shutdown()
+        #expect(output.failureMessage != nil)
+        #expect(encoder.counters.snapshot().receivedFrames == received)
+        #expect(encoder.counters.snapshot().completeCaptureFrames == 1)
+        #expect(encoder.counters.snapshot().encodedFrames == 1)
+        #expect(encoder.counters.snapshot().inFlight == 0)
     }
 
     private func makePixels(width: Int = 1920, height: Int = 1080) throws -> CVPixelBuffer {

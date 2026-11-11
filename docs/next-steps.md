@@ -39,6 +39,8 @@ Kabul: gerçek sistem olayında kaynaklar bırakılır, kendiliğinden yakalama 
 - [x] Sabit sentetik içerikte kodlama ve uygulama CPU azalmasının kısa ön kontrolü; günlük kullanım/enerji kabulü açık.
 - [ ] 50–60 hedefli akışta netlik/tüketim dengesini seçme; sabit 60 ince ayarı final aşamasına ertelendi.
 
+- [x] Windows olmadan yerel CPU/Allocations incelemesi; metadata koleksiyon dönüşümünü tek durum okumasına daraltma. [Profil, ölçüm dalgalanması ve kazanç sınırları](local-metadata-optimization.md).
+
 Ölçüm olmadan ek katman veya optimizasyon eklenmez.
 
 ## 4. Mac kullanım senaryolarını tamamlama — temel kontroller geçti
