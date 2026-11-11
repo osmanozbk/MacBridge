@@ -56,9 +56,10 @@ final class CaptureOutput: NSObject, SCStreamOutput, SCStreamDelegate, @unchecke
             guard acceptingSamples else { return }
             encoder.counters.recordReceived()
             guard sample.isValid,
-                  let attachments = CMSampleBufferGetSampleAttachmentsArray(sample, createIfNecessary: false)
-                    as? [[SCStreamFrameInfo: Any]],
-                  let rawStatus = attachments.first?[.status] as? Int,
+                  let attachments = CMSampleBufferGetSampleAttachmentsArray(sample, createIfNecessary: false),
+                  // Read one Foundation value without bridging every metadata key/value into Swift.
+                  let metadata = (attachments as NSArray).firstObject as? NSDictionary,
+                  let rawStatus = metadata[SCStreamFrameInfo.status.rawValue] as? Int,
                   let status = SCFrameStatus(rawValue: rawStatus) else {
                 encoder.counters.recordInvalid()
                 return
