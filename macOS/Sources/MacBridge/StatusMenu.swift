@@ -66,6 +66,7 @@ struct StatusMenu: View {
             }
         }
         Divider()
+        Text(AppInfo.versionLabel)
         Button("Çıkış") {
             NSApplication.shared.terminate(nil)
         }

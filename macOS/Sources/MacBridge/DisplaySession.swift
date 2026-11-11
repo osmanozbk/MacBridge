@@ -121,7 +121,7 @@ final class DisplaySession {
                 guard experiment.isRunning else { throw ProbeFailure(experiment.errorMessage ?? "Görüntü aktarımı başlatılamadı.") }
                 isStreaming = true
             } catch {
-                if !(error is CancellationError) { streamError = error.localizedDescription }
+                if !Task.isCancelled && !(error is CancellationError) { streamError = error.localizedDescription }
                 videoLink?.close()
                 // Run cleanup after this operation has returned; never await ourselves.
                 Task { await self.stop() }

@@ -6,7 +6,10 @@ struct ControlView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var permissionGranted = false
     @State private var frameRate = 60
-    @State private var streamFrameRate = 60
+    @AppStorage("appearancePreference") private var appearancePreference = "system"
+    @AppStorage("preferredStreamFrameRate") private var streamFrameRate = 60
+    @AppStorage("hasSeenQuickStart") private var hasSeenQuickStart = false
+    @State private var showingSetup = false
     @State private var receiverHost = ""
     @State private var addingScreen = false
 
@@ -30,6 +33,23 @@ struct ControlView: View {
                         Text("Daha fazla alan. Aynı Mac.").font(.callout).foregroundStyle(.secondary)
                     }
                     Spacer()
+                    Button("Kurulum ve yardım", systemImage: "questionmark.circle") { showingSetup = true }
+                        .labelStyle(.iconOnly).buttonStyle(.borderless).help("Kurulum ve yardım")
+                }
+
+                if !hasSeenQuickStart {
+                    GroupBox {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("Başlarken").font(.headline)
+                            Text("Windows alıcısını aç, sonra Ekran ekle ile bilgisayarını seç. İlk bağlantıda iki ekrandaki kısa kodu onayla.")
+                                .font(.callout).foregroundStyle(.secondary)
+                            HStack {
+                                Button("Kurulumu göster") { showingSetup = true }
+                                Spacer()
+                                Button("Anladım") { hasSeenQuickStart = true }
+                            }
+                        }.padding(8).frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
 
                 GroupBox {
@@ -40,19 +60,25 @@ struct ControlView: View {
                             .frame(height: 72)
                             .accessibilityHidden(true)
                         VStack(spacing: 8) {
-                            Text(session.isStreaming ? "Çalışma alanın genişledi." : "İkinci ekranın, hemen yanında.")
+                            Text(session.isStreaming ? "Çalışma alanın genişledi." : (permissionGranted ? "İkinci ekranın, hemen yanında." : "Önce Mac’ini hazırla."))
                                 .font(.title3.weight(.semibold))
                             Text(session.isStreaming
                                  ? "Mac’inin sanal ekranı Windows’a aktarılıyor. Sen durdurana veya bağlantı kesilene kadar açık kalır."
-                                 : "Windows bilgisayarını aynı ağ üzerinden Mac’ine ikinci ekran olarak bağla.")
+                                 : (permissionGranted ? "Windows bilgisayarını aynı ağ üzerinden Mac’ine ikinci ekran olarak bağla." : "Sanal ekranı Windows’ta gösterebilmek için ekran kaydı izni gerekiyor."))
                                 .font(.callout).foregroundStyle(.secondary)
                                 .multilineTextAlignment(.center)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
-                        if session.isStreaming {
+                        if session.isBusy {
+                            ProgressView("Bağlantı hazırlanıyor…").controlSize(.small)
+                            Button("Vazgeç") { Task { await session.stop() } }
+                        } else if session.isStreaming {
                             Button("Aktarımı durdur", systemImage: "stop.fill") { Task { await session.stop() } }
                                 .controlSize(.large)
                                 .disabled(session.isBusy)
+                        } else if !permissionGranted {
+                            Button("Ekran izni ver…", systemImage: "lock.open") { requestPermission() }
+                                .buttonStyle(.borderedProminent).controlSize(.large)
                         } else {
                             Button("Ekran ekle…", systemImage: "plus") { addingScreen = true }
                                 .buttonStyle(.borderedProminent)
@@ -78,21 +104,6 @@ struct ControlView: View {
                     }
                     .pickerStyle(.segmented).labelsHidden().frame(width: 154)
                     .disabled(session.isBusy || session.isStreaming)
-                }
-
-                if !permissionGranted {
-                    GroupBox {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Label("Ekran kaydı izni gerekiyor", systemImage: "lock")
-                                .font(.subheadline.weight(.medium))
-                            Text("Sanal ekranı Windows’ta göstermek için macOS’tan izin ver.")
-                                .font(.callout).foregroundStyle(.secondary)
-                            Button("İzin ver…") {
-                                session.requestScreenPermission()
-                                permissionGranted = CGPreflightScreenCaptureAccess()
-                            }.disabled(session.isBusy || session.experiment.isRunning)
-                        }.frame(maxWidth: .infinity, alignment: .leading).padding(8)
-                    }
                 }
 
                 if let message = session.streamError ?? session.errorMessage ?? session.experiment.errorMessage {
@@ -169,6 +180,7 @@ struct ControlView: View {
             .frame(maxWidth: .infinity)
         }
         .frame(minWidth: 440, minHeight: 540)
+        .preferredColorScheme(appearancePreference == "light" ? .light : appearancePreference == "dark" ? .dark : nil)
         .sheet(isPresented: $addingScreen) {
             EasyPairingView { receiver in
                 receiverHost = receiver.host
@@ -180,9 +192,20 @@ struct ControlView: View {
                 }
             }
         }
-        .task { permissionGranted = CGPreflightScreenCaptureAccess() }
+        .sheet(isPresented: $showingSetup) {
+            SetupView(permissionGranted: permissionGranted, requestPermission: requestPermission)
+        }
+        .task {
+            permissionGranted = CGPreflightScreenCaptureAccess()
+            if streamFrameRate != 30 && streamFrameRate != 60 { streamFrameRate = 60 }
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { permissionGranted = CGPreflightScreenCaptureAccess() }
         }
+    }
+
+    private func requestPermission() {
+        session.requestScreenPermission()
+        permissionGranted = CGPreflightScreenCaptureAccess()
     }
 }
