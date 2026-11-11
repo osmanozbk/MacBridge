@@ -92,3 +92,28 @@ extension VirtualDisplayLifecycleTests {
         await session.stop()
     }
 }
+
+
+extension VirtualDisplayLifecycleTests {
+    @Test func newStreamAttemptClearsSystemPauseAndCanBeImmediatelyCancelled() async throws {
+        let session = DisplaySession()
+        session.handleSystemEvent(.locked)
+        for _ in 0..<100 {
+            if session.errorMessage != nil { break }
+            await Task.yield()
+        }
+        try #require(session.errorMessage != nil)
+        #expect(!session.canStartSession)
+        session.handleSystemEvent(.unlocked)
+        session.startStreaming(host: "127.0.0.1")
+        #expect(session.errorMessage == nil)
+        #expect(session.isBusy)
+        // Cancel before the MainActor startup task can perform permission/identity/network work.
+        await session.stop()
+        #expect(!session.isBusy)
+        #expect(!session.hasDisplay)
+        #expect(!session.isStreaming)
+        #expect(!session.experiment.isRunning)
+        #expect(session.streamError == nil)
+    }
+}
