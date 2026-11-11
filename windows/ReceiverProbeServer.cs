@@ -11,7 +11,7 @@ namespace MacBridge.Receiver;
 
 internal sealed record ProbeUpdate(string Message, string? Fingerprint = null);
 
-/// Bounded diagnostic listener; paired mode authorizes the client. No video transport.
+/// Diagnostics are time-limited; paired video stays open until explicit cancellation.
 internal static class ReceiverProbeServer
 {
     internal const int Port = 54433;
@@ -54,7 +54,7 @@ internal static class ReceiverProbeServer
             throw new ArgumentException("Özel bir yerel IPv4 adresi seçin.");
         cancellation.ThrowIfCancellationRequested();
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
-        deadline.CancelAfter(ListenDuration);
+        if (receive == null) deadline.CancelAfter(ListenDuration);
         var token = deadline.Token;
         var listener = new TcpListener(address, port);
         token.ThrowIfCancellationRequested();
@@ -68,13 +68,15 @@ internal static class ReceiverProbeServer
                     certificate.GetCertHashString(HashAlgorithmName.SHA256), false, token).ConfigureAwait(false); }
                 catch (System.ComponentModel.Win32Exception) { progress.Report(new("Cihaz keşfi açılamadı; elle IP ile bağlantı kullanılabilir.")); }
             }
-            progress.Report(new($"{(receive == null ? "TLS deneyi" : "Görüntü alıcısı")} hazır · {address}:{port} · en fazla {ListenDuration.TotalMinutes:0} dakika",
+            var lifetime = receive == null ? $"en fazla {ListenDuration.TotalMinutes:0} dakika" : "Durdur ile kapat";
+            progress.Report(new($"{(receive == null ? "TLS deneyi" : "Görüntü alıcısı")} hazır · {address}:{port} · {lifetime}",
                 certificate.GetCertHashString(HashAlgorithmName.SHA256)));
             // One active connection, one pending socket, bounded total attempts.
             for (var attempt = 0; attempt < 16; attempt++)
             {
                 using var client = await listener.AcceptTcpClientAsync(token).ConfigureAwait(false);
                 client.NoDelay = true;
+                if (receive != null) ConfigureVideoSocket(client.Client);
                 using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
                 timeout.CancelAfter(TimeSpan.FromSeconds(5));
                 var clientAccepted = 0;
@@ -117,9 +119,17 @@ internal static class ReceiverProbeServer
                 }
                 await Task.Delay(250, token).ConfigureAwait(false);
             }
-            progress.Report(new("TLS deneyi bağlantı sınırına ulaştı ve durdu."));
+            progress.Report(new("Bağlantı denemesi sınırına ulaşıldı; alıcı durdu."));
         }
         finally { listener.Stop(); if (advertisement != null) await advertisement.DisposeAsync(); }
+    }
+
+    internal static void ConfigureVideoSocket(Socket socket)
+    {
+        socket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.KeepAlive, true);
+        socket.SetSocketOption(SocketOptionLevel.Tcp, SocketOptionName.TcpKeepAliveTime, 10);
+        socket.SetSocketOption(SocketOptionLevel.Tcp, SocketOptionName.TcpKeepAliveInterval, 5);
+        socket.SetSocketOption(SocketOptionLevel.Tcp, SocketOptionName.TcpKeepAliveRetryCount, 3);
     }
 
     private static X509Certificate2 CreateIdentity(IPAddress address)

@@ -43,7 +43,7 @@ struct ControlView: View {
                             Text(session.isStreaming ? "Çalışma alanın genişledi." : "İkinci ekranın, hemen yanında.")
                                 .font(.title3.weight(.semibold))
                             Text(session.isStreaming
-                                 ? "Mac’inin sanal ekranı Windows’a aktarılıyor. Bu deneme oturumu 30 saniye sürer."
+                                 ? "Mac’inin sanal ekranı Windows’a aktarılıyor. Sen durdurana veya bağlantı kesilene kadar açık kalır."
                                  : "Windows bilgisayarını aynı ağ üzerinden Mac’ine ikinci ekran olarak bağla.")
                                 .font(.callout).foregroundStyle(.secondary)
                                 .multilineTextAlignment(.center)
@@ -148,7 +148,7 @@ struct ControlView: View {
                             VStack(alignment: .leading, spacing: 12) {
                                 TextField("Windows’un yerel IPv4 adresi", text: $receiverHost)
                                     .textFieldStyle(.roundedBorder).disabled(session.isBusy || session.isStreaming)
-                                Button("Görüntü gönder (30 sn)") { session.startStreaming(host: receiverHost, frameRate: streamFrameRate) }
+                                Button("Görüntü gönder") { session.startStreaming(host: receiverHost, frameRate: streamFrameRate) }
                                     .disabled(session.isBusy || session.isStreaming || session.experiment.isRunning || !permissionGranted)
                                 if session.streamedFrames > 0 {
                                     Text("Windows’un onayladığı kare: \(session.streamedFrames)").font(.caption).monospacedDigit()

@@ -185,7 +185,7 @@ public partial class MainWindow : Window
             : ReceiverProbeServer.RunPairedAsync(address, deviceIdentity, approvedMac, progress, cancellation.Token));
         });
         try { await probeTask; }
-        catch (OperationCanceledException) { if (!isClosing) StatusText.Text = "TLS deneyi durduruldu veya süresi doldu."; }
+        catch (OperationCanceledException) { if (!isClosing) StatusText.Text = video ? "Görüntü alıcısı durduruldu." : "TLS deneyi durduruldu veya süresi doldu."; }
         catch (Exception error)
         { if (!isClosing) StatusText.Text = $"TLS deneyi başlatılamadı: {error.Message}"; }
         finally

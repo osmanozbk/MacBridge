@@ -10,7 +10,7 @@ final class CaptureExperiment {
     private(set) var isTransitioning = false
     private(set) var frameRate = 30
     private(set) var elapsedSeconds = 0
-    private(set) var durationSeconds = 30
+    private(set) var durationSeconds: Int? = 30
     private(set) var statistics = EncodingStatistics()
     private(set) var errorMessage: String?
     @ObservationIgnored var onStopped: (@MainActor () -> Void)?
@@ -22,7 +22,7 @@ final class CaptureExperiment {
     // Required by SCStream's callback API. No new dispatch job or Task per frame.
     @ObservationIgnored private let mediaQueue = DispatchQueue(label: "local.macbridge.media", qos: .userInitiated, autoreleaseFrequency: .workItem)
 
-    func start(displayID: CGDirectDisplayID, frameRate: Int, durationSeconds: Int = 30,
+    func start(displayID: CGDirectDisplayID, frameRate: Int, durationSeconds: Int? = 30,
                videoLink: VideoLink? = nil,
                externalFailure: (@Sendable () -> String?)? = nil) async {
         guard !isRunning, !isTransitioning else { return }
@@ -34,7 +34,11 @@ final class CaptureExperiment {
         self.frameRate = frameRate
         defer { isTransitioning = false }
         do {
-            guard (1...1800).contains(durationSeconds) else { throw MediaPipelineError.invalidDuration }
+            if let durationSeconds {
+                guard (1...1800).contains(durationSeconds) else { throw MediaPipelineError.invalidDuration }
+            } else if videoLink == nil {
+                throw MediaPipelineError.invalidDuration
+            }
             self.durationSeconds = durationSeconds
             guard frameRate == 30 || frameRate == 60 else { throw MediaPipelineError.invalidFrameRate }
             guard displayID != 0, displayID != CGMainDisplayID(),
@@ -74,11 +78,11 @@ final class CaptureExperiment {
             try Task.checkCancellation()
             isRunning = true
             monitor = Task { [weak self] in
-                for second in 1...durationSeconds {
+                while !Task.isCancelled {
                     do { try await Task.sleep(for: .seconds(1)) }
                     catch { return }
                     guard let self, self.isRunning else { return }
-                    self.elapsedSeconds = second
+                    self.elapsedSeconds += 1
                     self.statistics = newOutput.encoder.counters.snapshot()
                     if !CGPreflightScreenCaptureAccess() {
                         newOutput.suspend()
@@ -97,6 +101,7 @@ final class CaptureExperiment {
                         self.errorMessage = "Beklenmeyen görüntü biçimi alındı; deney durduruldu."
                         break
                     }
+                    if let durationSeconds, self.elapsedSeconds >= durationSeconds { break }
                 }
                 if let self, self.errorMessage != nil { self.onRuntimeFailure?() }
                 await self?.stop()

@@ -78,7 +78,7 @@ final class DisplaySession {
         }
     }
 
-    func startStreaming(host: String, port: UInt16 = 54433, durationSeconds: Int = 30, frameRate: Int = 60, collectTimings: Bool = false,
+    func startStreaming(host: String, port: UInt16 = 54433, durationSeconds: Int? = nil, frameRate: Int = 60, collectTimings: Bool = false,
                         diagnosticFingerprint: String? = nil,
                         prepareDisplay: (@MainActor (CGDirectDisplayID) throws -> Void)? = nil) {
         guard canStartSession, !isBusy, !isStopping, !experiment.isRunning, !experiment.isTransitioning else { return }
@@ -90,12 +90,14 @@ final class DisplaySession {
             defer { if !isStopping { isBusy = false } }
             do {
                 guard frameRate == 30 || frameRate == 60 else { throw MediaPipelineError.invalidFrameRate }
-                guard (1...30).contains(durationSeconds) else { throw MediaPipelineError.invalidDuration }
+                if let durationSeconds {
+                    guard (1...30).contains(durationSeconds) else { throw MediaPipelineError.invalidDuration }
+                }
                 guard CGPreflightScreenCaptureAccess() else { throw MediaPipelineError.permissionRequired }
                 guard let identity = try PairingStore.identity() else { throw ProbeFailure("Mac kimliği henüz hazırlanmadı.") }
                 let pin: String
                 if let diagnosticFingerprint {
-                    guard host == "127.0.0.1", prepareDisplay != nil, !hasDisplay else {
+                    guard host == "127.0.0.1", durationSeconds != nil, prepareDisplay != nil, !hasDisplay else {
                         throw ProbeFailure("Açık tanılama pini yalnızca yerel sentetik test içindir.")
                     }
                     pin = diagnosticFingerprint

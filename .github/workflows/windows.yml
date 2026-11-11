@@ -20,6 +20,8 @@ jobs:
           key: pairing-native-v1-${{ runner.os }}-${{ env.ImageVersion }}-${{ hashFiles('pairing/CMakeLists.txt') }}
       - name: Check video framing
         run: dotnet run --project tests/ReceiverProbeChecks -c Release -- --video-protocol
+      - name: Check video listener cancellation and socket keepalive
+        run: dotnet run --project tests/ReceiverProbeChecks -c Release -- --video-listener
       - name: Build native decoder and WPF receiver
         run: dotnet publish windows/MacBridge.Receiver.csproj -c Release -r win-x64 --self-contained false -o build/windows-x64
       - name: Check first pairing crypto and framing

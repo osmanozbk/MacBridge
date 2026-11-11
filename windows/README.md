@@ -77,7 +77,7 @@ Eski uygulamayı kapat, yeni paketi ayrı klasöre çıkar. Yerel IPv4 listesind
 
 ## 0.1.2 — daha uzun deney ve değişen IP
 
-Dinleme süresi 15 dakikadır; süre ile hazır mesajı ReceiverProbeServer.ListenDuration üzerinden tek noktadan gelir. Bağlantı başına 5 saniye, aynı anda 1 bağlantı ve toplam 16 deneme sınırı korunur. 16 deneme dolarsa dinleyici 15 dakika dolmadan da kapanabilir. Durdur ile kapatılabilir; normal pencere kapanışında iptal edilip sunucu kaynakları bırakıldıktan sonra pencere kapanır. OS zorla sonlandırması/logoff bu normal kapanış kontrolünün yerine geçmez.
+TLS tanılama dinlemesi 15 dakikadır; görüntü dinleyicisi kullanıcı Durdur diyene kadar açık kalır. Sürekli görüntü oturumu için 35 saniyelik kapanış kaldırıldı. Bağlantı başına 5 saniye, aynı anda 1 bağlantı ve toplam 16 deneme sınırı korunur. 16 deneme dolarsa dinleyici kapanır. Durdur ile kapatılabilir; normal pencere kapanışında iptal edilip sunucu kaynakları bırakıldıktan sonra pencere kapanır. OS zorla sonlandırması/logoff bu normal kapanış kontrolünün yerine geçmez.
 
 Laptop/ağ değiştiğinde önce deneyi durdur, “Adresleri yenile” düğmesine bas, doğru yerel IPv4'ü seç ve deneyi tekrar başlat. Manuel yenileme önceki adres hâlâ mevcutsa seçimi korur; sürekli ağ taraması/polling eklenmedi. Her yeniden başlatmada yeni parmak izi oluşur. Yeni IP ve yeni parmak izi Mac tarafına bildirilmelidir; projede kullanıcıya ait adres sabitlenmez.
 
@@ -105,7 +105,7 @@ Yukarıdaki 0.1.1/0.1.2 bölümleri eski davranışın tarihçesidir. Güncel uy
 
 ## 0.1.4 — video deneyi ve native derleme
 
-Yeni “Görüntü alıcısını başlat” düğmesi, kayıtlı Mac kimliğiyle 1080p/30 H.264 alır. İlk aşama 30 saniyelik deneydir. Media Foundation/Direct3D 11 native DLL için .NET SDK yanında Visual Studio Installer’dan **Desktop development with C++** ve Windows SDK gerekir. `dotnet run` gerekli DLL’yi otomatik derler. Alternatif olarak private repodaki elle başlatılan Windows build Actions işinin tüm artifact’i açılabilir; C++ geliştirme araçları o paketi çalıştırmak için gerekmez. Mac çapraz build’i DLL üretmez. [Profil, sınırlar ve gerçek doğrulama kaydı](../docs/video-stream.md).
+Yeni “Görüntü alıcısını başlat” düğmesi, kayıtlı Mac kimliğiyle 1080p/30 veya 60 H.264 alır. Günlük aktarım süre sınırı olmadan çalışır; kullanıcı durdurması, bağlantı hatası veya Mac sistem olayıyla sona erer. Media Foundation/Direct3D 11 native DLL için .NET SDK yanında Visual Studio Installer’dan **Desktop development with C++** ve Windows SDK gerekir. `dotnet run` gerekli DLL’yi otomatik derler. Alternatif olarak private repodaki elle başlatılan Windows build Actions işinin tüm artifact’i açılabilir; C++ geliştirme araçları o paketi çalıştırmak için gerekmez. Mac çapraz build’i DLL üretmez. [Profil, sınırlar ve gerçek doğrulama kaydı](../docs/video-stream.md).
 
 İlk gerçek video sonucu: Mac’in 10 saniyelik sentetik deneyinde 254 kodlanan/decoder tarafından onaylanan kare ve temiz Mac ekran kapanışı raporlandı. Kullanıcı hareketli test görüntüsünü gördüğünü doğruladı; fiziksel gösterilen kare sayısı, GPU sayaçları ve enerji ölçümü alınmadı. [Gerçek cihaz kaydı](../docs/video-stream.md).
 
@@ -122,7 +122,7 @@ Oturum sonunda Gelen/Gösterilen yanında decoder çağrısı ortalama/maksimumu
 1. Çalışan alıcıyı kapatıp güncel paketin **tamamını** aç. MacBridge.Pairing.dll ve ThirdPartyNotices.txt de pakette olmalıdır. Çalıştırmak için mevcut .NET 10 x64 Desktop Runtime yeterlidir; hazır pakette CMake/C++ SDK gerekmez.
 2. Windows’ta **Mac ile eşleştir…** seç; Mac’te **Ekran ekle…** açıp Windows cihazını seç.
 3. İki ekrandaki altı hane aynıysa iki tarafta **Kod aynı, eşleştir** seç. Kod girme/kopyalama yoktur. Kod farklıysa iptal et. Kayıtlı cihaz varsa yeni eşleştirme onun yerini alır.
-4. Windows görüntü alıcısını otomatik açar; Mac alıcının hazır ilanını görünce ilk bağlantıyı tamamlar. Bu aşamada görüntü oturumu hâlâ 30 saniyelik geliştirme deneyiyle sınırlıdır.
+4. Windows görüntü alıcısını otomatik açar; Mac alıcının hazır ilanını görünce ilk bağlantıyı tamamlar. Görüntü oturumu kullanıcı durdurana veya bağlantı kesilene kadar devam eder. Süreli geliştirici testleri ayrı kalır.
 5. Sonraki bağlantıda Windows’ta görüntü alıcısını açıp Mac’te cihazı seçmek yeterlidir. IP değişse de kayıtlı TLS kimliği doğrulanır.
 
 Eski parmak izi alanları “Cihaz eşleştirme ve tanılama” altında korunur. Keşif ilanı kimlik güveni değildir. Mac ve Windows’un aynı yerel ağda olması, yerel ağ erişimi ve Windows uygulamasının özel ağ güvenlik duvarı izni gerekir. Başarısız izin/keşif durumunda uygulama açık hata verir; güven sessizce kabul edilmez.
@@ -130,3 +130,5 @@ Eski parmak izi alanları “Cihaz eşleştirme ve tanılama” altında korunur
 Kaynak koddan derleme artık **CMake 3.25+** da ister (Visual Studio Installer → C++ CMake tools for Windows). İlk derleme, commitleri sabit yerel UKEY2 bağımlılıklarını indirir; sonraki derlemeler artımlıdır. Uygulama çalışırken internet/hesap/Google servisi kullanılmaz. [Bileşen ve lisanslar](../pairing/README.md), [kabul kaydı](../docs/easy-pairing.md).
 
 Kaynak koddan ilk 0.1.7 çalıştırmasında C++ bağımlılıkları da derlenir; CI'da bu aşama yaklaşık 8 dakika sürdü, bilgisayara göre değişir. Terminalde `.cc/.cpp/.lib` ilerlemesi uygulamanın yavaş açılması değil derlemedir. Sonraki derlemeler artımlıdır. Hazır paketi çalıştırma bu aşamayı tamamen atlar.
+
+Güncel oturum davranışı ve doğrulama sınırları: [Sürekli aktarım](../docs/continuous-session.md).
