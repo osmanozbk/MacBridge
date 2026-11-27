@@ -1,5 +1,7 @@
 # Aşamalar ve tamamlanma koşulları
 
+> 27 Kasım 2026: Bu belge önceki aşamaların tarihsel kaydıdır; eski açık kutular tek başına güncel eksik listesi değildir. Güncel durum ve Windows bağımlılığı için [güncel iş planına](work-plan.md) bak.
+
 Her aşama küçük, ölçülebilir bir sonuç üretir. Bir sonraki aşamaya geçmek için temel belirsizlik kapanmış olmalıdır. Takvim veya performans garantisi verilmez.
 
 ## 0 — Temel yapı

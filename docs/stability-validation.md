@@ -76,3 +76,8 @@ App örnekleyicisi uygulama başladıktan sonra bağlandı; başlangıç/kapanı
 Yaşam döngüsü düzeltmeleri küçük mevcut sınıflarda tutuldu; ek servis, paket veya soyutlama katmanı kurulmadı. Bellek/CPU sayıları bu yerel test kaynağının maliyetidir. Gerçek kilit/uyku/uyanma, izin geri çekme, diğer uygulama pencereleri, tekrarlı enerji karşılaştırması ve Instruments Allocations/Leaks ayrı kalır. Ağ/alıcı yokken aktarım ve 20 bağlantı döngüsü tamamlanmış sayılmaz. Sabit 60 FPS veya pil optimizasyonunun tamamlandığı iddia edilmez.
 
 Uzun koşu sonrası public ekran listesi başlangıçtaki fiziksel ekran ID/boyut/konum/yansıtma bilgileriyle eşleşti. Süreli caffeinate işlemi bitti ve ona ait güç assertion’ı kalmadı. `codesign --verify --strict` geçti. Normal uygulama yeniden açıldı; kontrol penceresinde “İzin hazır”, sanal ekran “Kapalı” görsel olarak doğrulandı.
+
+
+## 27 Kasım — kesintisiz yerel hareketli tekrar
+
+`c25cc22` üretim koduyla 1080p/60 üst sınırında 1800 sn yerel koşu tamamlandı: 80560 kodlanan, 6 atlanan, kapanışta 0 işlemde, başlangıç ekranları geri döndü. CPU/RSS ve üç physical footprint örneği alındı. Bu sefer eski karışık kilitli koşu değil kesintisiz yerel yakalamadır; Windows/ağ ve kontrollü enerji kabulü değildir. UI etkileşimi ve ölçüm sınırları dahil ayrıntılar [27 Kasım Mac kaydındadır](mac-only-validation.md).

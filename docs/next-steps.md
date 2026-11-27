@@ -1,5 +1,7 @@
 # Kalan işler — altı adım
 
+> 27 Kasım 2026: Bu belge önceki aşamaların tarihsel kaydıdır; eski açık kutular tek başına güncel eksik listesi değildir. Güncel durum ve Windows bağımlılığı için [güncel iş planına](work-plan.md) bak.
+
 6 Kasım 2026. Ayrıntılı aşama geçmişi [roadmap.md](roadmap.md), mevcut ölçümler [stability-validation.md](stability-validation.md) içindedir. Buradaki sıra kullanıcının onayladığı çalışma planıdır; Windows aşaması ayrıca kullanıcı tarafından başlatılır.
 
 ## Güncel öncelik — 7 Kasım 2026
@@ -81,7 +83,7 @@ Kabul: gerçek sistem olayında kaynaklar bırakılır, kendiliğinden yakalama 
 - [ ] Son kaynak bütçelerini belirleme.
 - [x] Mac 0.1.8 ilk açılış/yardım, kalıcı UI tercihleri, simge, kişisel kurulum ve DMG/ZIP paketleme. [Yöntem ve dağıtım sınırı](macos-installation.md).
 - [ ] Genel dağıtım için Developer ID, notarization ve temiz Mac Gatekeeper kabulü.
-- [ ] Ertelenen sohbet–proje bağlantısını düzenleme.
+- [x] Sohbet–proje bağlantısı düzenlendi; aynı sohbet MacBridge çalışma klasörüne taşındı (11 Kasım).
 
 
 2. adımın kısa sonuçları: [performance-short-validation.md](performance-short-validation.md). Süre/kullanım limiti nedeniyle uzun ve tekrarlı kabul ile pil ölçümü açık tutuldu.

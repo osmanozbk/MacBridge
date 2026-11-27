@@ -1,6 +1,6 @@
 # Mimari ve kapsam
 
-Durum: Mac sanal ekran oluşturma/kaldırma ve genişletilmiş masaüstü yapılandırması uygulandı. ScreenCaptureKit → donanım H.264 yerel deneyi kodlandı ve sentetik encoder testleri geçti. Gerçek yakalama, izinli uygulama kimliğiyle 30 saniyelik hareketli kaynak testlerinde doğrulandı; karşılıklı TLS ve 0.1.4 video deneyi uygulanmıştır. Windows GPU/monitör kabulü ayrı doğrulanacaktır.
+Durum: sanal genişletilmiş ekran, ScreenCaptureKit → donanım H.264 → pinli mTLS → Windows Media Foundation/Direct3D 11 görüntü yolu uygulanmış ve gerçek iki cihazda doğrulanmıştır. Yerel keşif/kısa kodlu eşleştirme ve sürekli oturum vardır. Uzun kaynak/enerji, bütün sistem olayları ve alıcı kalite kabulü açık kalır. Güncel iş sırası [iki gruplu plandadır](work-plan.md).
 
 ## Kullanım
 
@@ -12,14 +12,14 @@ Mac'te ikinci masaüstü alanı oluşturulur. Kullanıcı pencereyi bu alana ta�
 
 | Sorumluluk | Tercih | Durum / sınır |
 | --- | --- | --- |
-| Mac arayüzü | Swift + SwiftUI, MenuBarExtra | Başlangıç kodu var |
+| Mac arayüzü | Swift + SwiftUI, MenuBarExtra | Kontrol penceresi, ilk kullanım/yardım ve kalıcı tercihler var |
 | Sanal monitör | CoreGraphics içindeki CGVirtualDisplay | Ayrı Objective-C köprüsü uygulandı; 20 döngülü yerel deney geçti |
 | Görüntü yakalama | ScreenCaptureKit | Yalnızca oturumun sanal ekran kimliği; izinli gerçek akış doğrulandı |
 | Sıkıştırma | VideoToolbox, donanım H.264 | Hardware-required oturum oluşturma ve sentetik 30/60 profil testleri geçti |
-| Yerel taşıma | Network.framework, TLS/TCP | İlk tercih; gecikme ölçümüyle değerlendirilecek |
-| Windows arayüzü | C# + WPF, .NET | İlk Windows açılışı/tam ekran doğrulandı; 0.1.4 native video arayüzü cihaz kabulü bekliyor |
+| Yerel taşıma | Network.framework, pinli mTLS/TCP | Tek kare kredili aktarım uygulanmış; uçtan uca gecikme kabulü açık |
+| Windows arayüzü | C# + WPF, .NET | Gerçek Windows açılışı, video ve tam ekran doğrulandı; farklı DPI/erişilebilirlik kabulü açık |
 | Windows bağlantısı | .NET SslStream | Eşleştirilmiş kimlik doğrulaması gerekli |
-| Windows çözme/gösterim | Media Foundation + Direct3D/DXGI | Native C++ DLL ile MF/D3D11 yolu eklendi; gerçek GPU kabulü bekliyor |
+| Windows çözme/gösterim | Media Foundation + Direct3D/DXGI | Native C++ DLL ile gerçek görüntü doğrulandı; GPU kullanım ölçümü/netlik/uzun kabul açık |
 | Anahtar saklama | Keychain / Windows CurrentUser sertifika deposu | Kalıcı cihaz kimliği ve açık eş güven kaydı uygulandı |
 
 SwiftPM ve Info.plist alt sınırı macOS 14 olarak birlikte güncellendi: oturum durumu için Observation kullanılıyor. İlk iskeletteki macOS 13 desteği korunmuyor. Gerçek sanal ekran testi bu makinenin macOS 27.2 grafik oturumunda geçti; bu sonuç macOS 14–26 uyumluluk doğrulaması değildir. Full ürün desteği yakalama ve izin deneyleri sonrası belirlenecek.
