@@ -27,7 +27,7 @@ Otomatik kontroller bittiğinde bile kullanıcı katılımı, kontrollü ortam, 
 ## B — Gerçek Windows ortamı gereken işler
 
 1. **Tam aktarımın Mac maliyeti:** aynı içerikle kapalı / sanal ekran / yerel kodlama / gerçek Windows aktarımı fazları. [Performans yöntemindeki](performance.md) ısınma, süre ve tekrarlarla sistem etkisi; ayrı şarjdan çıkarılmış pil karşılaştırması. Son CPU/footprint/enerji bütçeleri bundan sonra belirlenir.
-2. **Uzun uçtan uca kararlılık:** en az 30 dakika gerçek alıcı, 20 bağlantı/kopma döngüsü; iki tarafta bellek/kuyruk eğilimi. Yerel ekran döngüsü bunun yerine geçmez.
+2. **Uzun uçtan uca kararlılık:** 27 Kasım Ethernet denemesi 302 sn’de ACK zaman aşımıyla durdu; 30 dk geçmedi ([kanıt ve tanılama](windows-validation-20261127.md)). Hedef en az 30 dakika gerçek alıcı, 20 bağlantı/kopma döngüsü; iki tarafta bellek/kuyruk eğilimi. Yerel ekran döngüsü bunun yerine geçmez.
 3. **ACK / düşük FPS araştırması:** önceki 54 sn zaman aşımı ve değişken 6–47 FPS durumlarını aynı kaynakla tekrar üretme; capture/encoder/ağ/decoder/onay aşamalarını ayırma. Önceki başarılı koşu kök nedenin çözüldüğü anlamına gelmez.
 4. **Görüntü kabulü:** metin/kaydırma, renk aralığı, netlik, ölçülmüş uçtan uca gecikme ve gerçek GPU decoder kullanımı. Mac/Windows saatleri doğrulanmadan farklarına gecikme denmez.
 5. **Alıcı arayüzü:** farklı DPI, yüksek kontrast, pencere yeniden boyutlandırma, F11/Esc, ekran/GPU değişimi. CI geometrisi gerçek kullanıcı cihazının yerine geçmez.

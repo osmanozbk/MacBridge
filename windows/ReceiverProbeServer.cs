@@ -115,7 +115,8 @@ internal static class ReceiverProbeServer
                     token.ThrowIfCancellationRequested();
                     progress.Report(new(error is OperationCanceledException
                         ? "Bağlantı 5 saniyede doğrulanamadı; yeni bağlantı bekleniyor."
-                        : $"TLS bağlantısı başarısız: {error.GetBaseException().Message}"));
+                        : $"TLS bağlantısı başarısız: {error.GetBaseException().Message}" +
+                          (error.Data["VideoTiming"] is string timing ? "\n" + timing : "")));
                 }
                 await Task.Delay(250, token).ConfigureAwait(false);
             }
