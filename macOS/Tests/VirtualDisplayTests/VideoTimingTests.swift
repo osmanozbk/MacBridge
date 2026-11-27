@@ -22,6 +22,23 @@ struct VideoTimingTests {
         #expect(decoded.steadyAverageMilliseconds == 3)
     }
 
+    @Test func failedFrameSnapshotDistinguishesZeroSequenceAndUnfinishedSend() throws {
+        let waiting = VideoFailureDiagnostic(sequence: 0, packetBytes: 1024, sentAt: 1_000_000,
+            observedAt: 251_000_000, timeoutDeadline: 250_000_000, sendCompletedAt: nil)
+        let restored = try JSONDecoder().decode(VideoFailureDiagnostic.self, from: JSONEncoder().encode(waiting))
+        #expect(restored.sequence == 0)
+        #expect(restored.pendingMilliseconds == 250)
+        #expect(restored.timeoutHandlerDelayMilliseconds == 1)
+        #expect(!restored.localSendCompleted)
+        #expect(restored.localSendMilliseconds == nil)
+        let disconnected = VideoFailureDiagnostic(sequence: 7, packetBytes: 64, sentAt: 3_000_000,
+            observedAt: 2_000_000, timeoutDeadline: nil, sendCompletedAt: 4_000_000)
+        #expect(disconnected.pendingMilliseconds == 0) // No unsigned underflow on a reversed observation.
+        #expect(disconnected.timeoutHandlerDelayMilliseconds == nil)
+        #expect(disconnected.localSendCompleted)
+        #expect(disconnected.localSendMilliseconds == 1)
+    }
+
     @Test func sourceAndGateCountersHaveDistinctMeaning() {
         let counters = EncodingCounters()
         counters.recordReceived()

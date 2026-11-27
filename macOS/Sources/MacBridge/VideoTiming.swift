@@ -44,4 +44,30 @@ struct VideoTransferStatistics: Sendable, Codable {
     // It is neither pure network RTT nor optical end-to-end latency.
     let acknowledgementRoundTrip: DurationStatistics
     let reservationCycle: DurationStatistics
+    let failureDiagnostic: VideoFailureDiagnostic?
+}
+
+/// One immutable snapshot at failure; no frame history or wall-clock correlation.
+struct VideoFailureDiagnostic: Sendable, Codable {
+    let sequence: UInt64
+    let packetBytes: Int
+    let pendingMilliseconds: Double
+    let timeoutHandlerDelayMilliseconds: Double?
+    // Local stack completion only; not delivery to Windows.
+    let localSendCompleted: Bool
+    let localSendMilliseconds: Double?
+
+    init(sequence: UInt64, packetBytes: Int, sentAt: UInt64, observedAt: UInt64,
+         timeoutDeadline: UInt64?, sendCompletedAt: UInt64?) {
+        self.sequence = sequence
+        self.packetBytes = packetBytes
+        pendingMilliseconds = Self.milliseconds(from: sentAt, to: observedAt)
+        timeoutHandlerDelayMilliseconds = timeoutDeadline.map { Self.milliseconds(from: $0, to: observedAt) }
+        localSendCompleted = sendCompletedAt != nil
+        localSendMilliseconds = sendCompletedAt.map { Self.milliseconds(from: sentAt, to: $0) }
+    }
+
+    private static func milliseconds(from start: UInt64, to end: UInt64) -> Double {
+        Double(end >= start ? end - start : 0) / 1_000_000
+    }
 }

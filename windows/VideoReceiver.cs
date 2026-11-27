@@ -27,8 +27,7 @@ internal static class VideoReceiver
         ulong decodedSequence = 0;
         var received = 0;
         var rendered = 0;
-        long decoderTicks = 0, maximumDecoderTicks = 0, decoderQueueTicks = 0, acknowledgementWriteTicks = 0;
-        var processed = 0;
+        var timings = new VideoReceiveTiming();
         var worker = Task.Factory.StartNew(() =>
         {
             IntPtr decoder = IntPtr.Zero;
@@ -42,22 +41,22 @@ internal static class VideoReceiver
                     {
                         session.Token.ThrowIfCancellationRequested();
                         var dequeuedAt = Stopwatch.GetTimestamp();
+                        timings.BeginFrame(decodedSequence, dequeuedAt - frame.ReceivedAt);
                         if (Stopwatch.GetElapsedTime(frame.ReceivedAt, dequeuedAt) > TimeSpan.FromMilliseconds(250))
                             throw new IOException("Çözme kuyruğu 250 ms sınırını aştı.");
+                        timings.BeginDecode();
                         Marshal.ThrowExceptionForHR(MBVideoSubmit(decoder, frame.Payload, (uint)frame.Payload.Length,
                             checked((long)frame.Timestamp), frame.Key, out var displayed));
                         var decoderDuration = Stopwatch.GetTimestamp() - dequeuedAt;
-                        decoderTicks += decoderDuration;
-                        maximumDecoderTicks = Math.Max(maximumDecoderTicks, decoderDuration);
-                        decoderQueueTicks += dequeuedAt - frame.ReceivedAt;
+                        timings.RecordDecode(dequeuedAt - frame.ReceivedAt, decoderDuration);
                         Volatile.Write(ref rendered, checked((int)displayed));
                         var acknowledgement = new byte[12];
                         "MBA1"u8.CopyTo(acknowledgement);
                         System.Buffers.Binary.BinaryPrimitives.WriteUInt64BigEndian(acknowledgement.AsSpan(4), decodedSequence++);
                         var writeStartedAt = Stopwatch.GetTimestamp();
                         stream.WriteAsync(acknowledgement, session.Token).AsTask().GetAwaiter().GetResult();
-                        acknowledgementWriteTicks += Stopwatch.GetTimestamp() - writeStartedAt;
-                        processed++;
+                        var writtenAt = Stopwatch.GetTimestamp();
+                        timings.RecordWrite(decodedSequence - 1, writtenAt - writeStartedAt, writtenAt - frame.ReceivedAt);
                     }
                 }
             }
@@ -96,17 +95,19 @@ internal static class VideoReceiver
             channel.Writer.TryComplete();
             try { await worker; } catch (Exception) when (worker.IsFaulted || worker.IsCanceled) { }
         }
+        var diagnostic = $"Video tanılama · Gelen: {received} · Gösterilen: {rendered}\n{timings.GetSnapshot().Describe()}";
         if (Volatile.Read(ref failure) is { } decoderError && decoderError is not OperationCanceledException)
+        {
+            decoderError.Data["VideoTiming"] = diagnostic;
             ExceptionDispatchInfo.Capture(decoderError).Throw();
-        if (receivingError != null) ExceptionDispatchInfo.Capture(receivingError).Throw();
+        }
+        if (receivingError != null)
+        {
+            receivingError.Data["VideoTiming"] = diagnostic;
+            ExceptionDispatchInfo.Capture(receivingError).Throw();
+        }
         if (received == 0 || rendered == 0) throw new IOException("Görüntü gösterilemedi; decoder/sürücü çıktısını kontrol edin.");
-        var millisecondsPerTick = 1000.0 / Stopwatch.Frequency;
-        var decoderAverage = processed == 0 ? 0 : decoderTicks * millisecondsPerTick / processed;
-        var queueAverage = processed == 0 ? 0 : decoderQueueTicks * millisecondsPerTick / processed;
-        var writeAverage = processed == 0 ? 0 : acknowledgementWriteTicks * millisecondsPerTick / processed;
-        progress.Report(new($"Video tamamlandı · Gelen: {received} · Gösterilen: {rendered}\n" +
-            $"Decoder çağrısı: {decoderAverage:F2} ms ort / {maximumDecoderTicks * millisecondsPerTick:F2} ms maks · " +
-            $"Decoder kuyruğu: {queueAverage:F2} ms · TLS onay yazımı: {writeAverage:F2} ms"));
+        progress.Report(new($"Video tamamlandı · Gelen: {received} · Gösterilen: {rendered}\n" + timings.GetSnapshot().Describe()));
     }
 
     [DllImport("MacBridge.Video.dll", ExactSpelling = true)]
