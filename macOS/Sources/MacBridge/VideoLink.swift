@@ -18,6 +18,9 @@ final class VideoLink: @unchecked Sendable {
     private var ready = false
     private var closed = false
     private var failure: String?
+    private var failureDiagnostic: VideoFailureDiagnostic?
+    private var sendCompletedSequence: UInt64?
+    private var sendCompletedAt: UInt64?
     private var creditHandler: (@Sendable () -> Void)?
     private var reservation: UInt64?
     private var nextReservation: UInt64 = 0
@@ -46,7 +49,7 @@ final class VideoLink: @unchecked Sendable {
             mediaSpanSeconds: lastMediaTime,
             mediaFramesPerSecond: lastMediaTime > 0 ? Double(max(0, sent - 1)) / lastMediaTime : 0,
             packetPreparation: packetTiming.snapshot, sendProcessing: sendTiming.snapshot, acknowledgementRoundTrip: acknowledgementTiming.snapshot,
-            reservationCycle: cycleTiming.snapshot)
+            reservationCycle: cycleTiming.snapshot, failureDiagnostic: failureDiagnostic)
     } }
 
     init(options: ReceiverProbeOptions, identity: SecIdentity, frameRate: Int = 60, collectTimings: Bool = false) throws {
@@ -70,7 +73,7 @@ final class VideoLink: @unchecked Sendable {
         deadline.schedule(deadline: .distantFuture)
         deadline.setEventHandler { [weak self] in
             guard let self, lock.withLock({ !closed && pending != nil && DispatchTime.now().uptimeNanoseconds >= deadlineNanoseconds }) else { return }
-            fail("Windows kareyi zamanında onaylamadı; aktarım durduruldu.")
+            fail("Windows kareyi zamanında onaylamadı; aktarım durduruldu.", timeoutObservedAt: DispatchTime.now().uptimeNanoseconds)
         }
         deadline.resume()
     }
@@ -143,7 +146,7 @@ final class VideoLink: @unchecked Sendable {
     }
     func submit(_ sample: CMSampleBuffer, ticket: UInt64) {
         do {
-            let packet: Data? = try lock.withLock {
+            let packet: (data: Data, sequence: UInt64)? = try lock.withLock {
                 guard ready, !closed, reservation == ticket, pending == nil else { return nil }
                 if !origin.isNumeric { origin = sample.presentationTimeStamp }
                 let preparationStart = collectTimings ? DispatchTime.now().uptimeNanoseconds : 0
@@ -156,16 +159,22 @@ final class VideoLink: @unchecked Sendable {
                 let due = sentAt + (sequence == 0 ? DispatchTimeInterval.seconds(2) : .milliseconds(250))
                 deadlineNanoseconds = due.uptimeNanoseconds
                 deadline.schedule(deadline: due)
+                let submittedSequence = sequence
                 sequence += 1
-                return packet
+                return (packet, submittedSequence)
             }
             if let packet {
                 let startedAt = collectTimings ? DispatchTime.now().uptimeNanoseconds : 0
-                connection?.send(content: packet, completion: .contentProcessed { [weak self] error in
+                connection?.send(content: packet.data, completion: .contentProcessed { [weak self] error in
                     guard let self else { return }
                     if collectTimings {
                         let completedAt = DispatchTime.now().uptimeNanoseconds
-                        lock.withLock { sendTiming.record(nanoseconds: completedAt - startedAt) }
+                        lock.withLock {
+                            sendTiming.record(nanoseconds: completedAt - startedAt)
+                            if error == nil, self.pending?.sequence == packet.sequence {
+                                sendCompletedSequence = packet.sequence; sendCompletedAt = completedAt
+                            }
+                        }
                     }
                     if let error { fail(error.localizedDescription) }
                 })
@@ -212,8 +221,18 @@ final class VideoLink: @unchecked Sendable {
             }
         }
     }
-    private func fail(_ message: String) {
-        lock.withLock { if !closed, failure == nil { failure = message } }
+    private func fail(_ message: String, timeoutObservedAt: UInt64? = nil) {
+        lock.withLock {
+            if !closed, failure == nil {
+                failure = message
+                if collectTimings, let pending {
+                    failureDiagnostic = VideoFailureDiagnostic(sequence: pending.sequence, packetBytes: pending.bytes,
+                        sentAt: pending.sentAt, observedAt: timeoutObservedAt ?? DispatchTime.now().uptimeNanoseconds,
+                        timeoutDeadline: timeoutObservedAt == nil ? nil : deadlineNanoseconds,
+                        sendCompletedAt: sendCompletedSequence == pending.sequence ? sendCompletedAt : nil)
+                }
+            }
+        }
         close()
     }
     func close() {

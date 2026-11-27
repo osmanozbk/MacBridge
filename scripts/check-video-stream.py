@@ -44,6 +44,20 @@ for mode in ['correct', 'correct-30', 'correct-static', 'delay-ack', 'wrong-ack'
             assert transfer['acknowledgementRoundTrip']['samples'] == transfer['frames']
             assert transfer['activeSeconds'] > 0 and transfer['acknowledgedFramesPerSecond'] > 0
             assert report['encoding']['completeCaptureFrames'] >= report['encodedFrames']
+        diagnostic = report.get('transfer', {}).get('failureDiagnostic')
+        if successful:
+            assert diagnostic is None
+        elif mode != 'wrong-ready':
+            assert diagnostic is not None and diagnostic['sequence'] == 0
+            assert diagnostic['packetBytes'] > 0 and diagnostic['pendingMilliseconds'] >= 0
+            if mode == 'stall':
+                assert diagnostic['pendingMilliseconds'] >= 1999
+                assert diagnostic['timeoutHandlerDelayMilliseconds'] >= 0
+                assert diagnostic['localSendCompleted']
+            else:
+                assert diagnostic.get('timeoutHandlerDelayMilliseconds') is None
+        else:
+            assert diagnostic is None
         if mode == 'correct' and report['acknowledgedFrames'] == 0:
             raise RuntimeError('No video acknowledged')
         if mode == 'wrong-ready' and report['encodedFrames'] != 0:

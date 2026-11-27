@@ -78,6 +78,48 @@ internal static class VideoListenerChecks
         }
         var listener = new TcpListener(IPAddress.Loopback, port);
         try { listener.Start(1); } finally { listener.Stop(); }
+        await CheckFailureSnapshotAsync(receiver, mac, receiverPin, macPin, port);
         Console.WriteLine("PASS: configured TCP keepalive, paired video cancellation, handler cleanup and listener port release (no native decoder assertion)");
     }
+
+    private static async Task CheckFailureSnapshotAsync(X509Certificate2 receiver, X509Certificate2 mac,
+        string receiverPin, string macPin, int port)
+    {
+        using var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        var reported = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var progress = new Progress<ProbeUpdate>(update =>
+        {
+            if (update.Message.Contains("frame snapshot marker")) reported.TrySetResult(update.Message);
+        });
+        Task FailAfterAuthentication(SslStream stream, CancellationToken token)
+        {
+            var error = new IOException("outer wrapper", new IOException("decoder root marker"));
+            error.Data["VideoTiming"] = "frame snapshot marker";
+            return Task.FromException(error);
+        }
+        var server = ReceiverProbeServer.RunVideoAsync(IPAddress.Loopback, receiver, macPin, progress,
+            cancellation.Token, FailAfterAuthentication, port);
+        try
+        {
+            using var tcp = new TcpClient();
+            await tcp.ConnectAsync(IPAddress.Loopback, port, cancellation.Token);
+            using var tls = new SslStream(tcp.GetStream(), false, (_, cert, _, _) =>
+                cert?.GetCertHashString(HashAlgorithmName.SHA256) == receiverPin);
+            await tls.AuthenticateAsClientAsync(new SslClientAuthenticationOptions {
+                TargetHost = DeviceIdentity.ServerName, AllowTlsResume = false,
+                LocalCertificateSelectionCallback = (_, _, _, _, _) => mac,
+                ClientCertificates = new X509CertificateCollection { mac },
+                EnabledSslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13
+            }, cancellation.Token);
+            var message = await reported.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            if (!message.Contains("decoder root marker")) throw new InvalidOperationException("Root error was lost");
+        }
+        finally
+        {
+            cancellation.Cancel();
+            try { await server.WaitAsync(TimeSpan.FromSeconds(3)); } catch (OperationCanceledException) { }
+        }
+        Console.WriteLine("PASS: nested video failure keeps root cause and the decoder timing snapshot in listener progress");
+    }
+
 }
