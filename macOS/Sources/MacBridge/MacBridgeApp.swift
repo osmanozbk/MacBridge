@@ -8,7 +8,7 @@ struct MacBridgeApp: App {
         Window("MacBridge", id: "control") {
             ControlView(session: appDelegate.session)
         }
-        .defaultSize(width: 440, height: 600)
+        .defaultSize(width: 440, height: 660)
         MenuBarExtra("MacBridge", systemImage: "display.2") {
             StatusMenu(session: appDelegate.session)
         }

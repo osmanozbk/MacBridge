@@ -1,5 +1,17 @@
 # Mac konsept arayüzü — 3 Aralık 2026
 
+## Derin siyah konsept — son uyarlama
+
+Kullanıcı aynı gün ikinci konsepti tekrar referans verdi: daha siyah zemin, köşelerden gelen ışıklı kavisler ve daha özenli bir görünüm istedi. Sistem grisi içerik zemini yerine `StudioBackdrop` eklendi. Koyu görünümde siyaha yakın taban üzerinde iki kesilmiş dairesel yüzey ve ince kenar ışığı vardır; açık görünümde aynı düzen açık nötr tonlarla çalışır. Arka plan native SwiftUI şekil/gradient'lerinden oluşur. Yeni bitmap, image-generation çıktısı, özel shader, blur, animasyon, timer veya sürekli çizim döngüsü eklenmedi. Bu şekillerin sıfır GPU maliyeti olduğu iddia edilmez; yeni enerji ölçümü yapılmadı.
+
+Marka başlığı ve Kablosuz ikinci ekran alt başlığı içerikte belirginleştirildi. Tek monitör/halkalar daha kompakt, üst kenarı ışıklı bir madalyon olarak düzenlendi. Başlık tipografisi sadeleştirildi; durum satırı kısaltıldı. Ana eylemler için native button stiline açık/koyu monokrom tint eklendi; sistem aktif/pasif ve disabled davranışını yönetir. macOS 26+ glass/glassProminent ve eski sürüm bordered fallback'i korunur. Menü paneli de aynı dekoratif zemin ve monokrom eylem dilini kullanır. Pencere başlangıcı 440×660 oldu; kullanıcının sistemce hatırlanan pencere boyutu zorla sıfırlanmaz. Minimum 380×520 ve kaydırılabilir içerik korunur.
+
+Decorative arka plan artırılmış kontrast veya azaltılmış saydamlık tercihinde sade zemine döner; ekran çiziminin dış halkası artırılmış kontrastta güçlenir. Bunlar kaynak seviyesindeki davranışlardır; OS erişilebilirlik tercihleri bu turda değiştirilmedi. İçerik katmanına özel Liquid Glass uygulanmadı; cam native kontrollerde kalır.
+
+Doğrulama: İmzalı Release derlemesi ve codesign doğrulaması geçti. Gerçek uygulamanın koyu ve açık ana pencereleri ekran görüntüsüyle incelendi; yardım açma/kapama, görünüm tercihi ve Ekran ekle sheet'inin açılıp kapatılması denendi. Tercih önceki Sistem değerine geri alındı. Yeni ana pencerede arka plan/başlık/ana eylem/durum satırı göründü. Menü panelinin bu turdaki yeni zemini ayrıca görsel olarak incelenmedi; bütün pencere boyutları, VoiceOver ve yüksek kontrast OS testi tamamlanmış sayılmaz. Stil değişikliği için yeni medya/Windows/enerji koşusu veya göstermelik UI testi eklenmedi. Tarayıcı denemesi kapalı kalır; native aktarım, eşleştirme ve kuyruklar değişmedi.
+
+Kaynaklar 3 Aralık 2026 tarihinde okundu: [Apple HIG Materials](https://developer.apple.com/design/human-interface-guidelines/materials), [RadialGradient](https://developer.apple.com/documentation/swiftui/radialgradient), [ButtonStyle](https://developer.apple.com/documentation/swiftui/view/buttonstyle(_:)). Apple fetch script'i DNS hatası verdiği için resmi Markdown web aracıyla okundu. RadialGradient macOS 10.15+; mevcut macOS 14 hedefi ve Xcode/SDK 27.2, Swift 6.4.2 değiştirilmedi. Native App Builder ve SwiftUI Pro rehberleri kullanıldı. Aşağıdaki Liquid Glass ve önceki uyarlama notları tarihçedir.
+
 ## Liquid Glass uyarlaması
 
 3 Aralık 2026 tarihinde Mac arayüzü Apple’ın güncel native tasarım rehberine göre yeniden ele alındı. Cam malzeme içerik kartlarına veya dekoratif ekran çizimine yayılmadı: ana eylemler sistemin `glassProminent`, ikincil eylemler `glass` düğme stillerini kullanır. Ekran ayarları ve yardım standart pencere araç çubuğuna taşındı; özel koyu gradyan yerine semantik pencere zemini kullanılır. Sade halka/monitör çizimi korunur. Menü paneli native MenuBarExtra yüzeyini kullanır; üzerine ikinci bir özel cam katmanı eklenmez.
