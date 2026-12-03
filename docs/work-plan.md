@@ -1,3 +1,5 @@
+> **3 Aralık 2026 — kullanıcı kararı:** Tarayıcı/WebRTC denemesi iptal edildi. Kullanıcı bağlantı kararsızlığını ve Mac'te daha fazla ısınma hissettiğini bildirdi; kontrollü enerji karşılaştırması yapılmadı. Aktif ürün native Mac gönderici + Windows alıcısıdır. Tarayıcı kodu `codex/browser-receiver-experiment` dalında iptal edilmiş deney olarak arşivlendi. Native geri dönüş noktası `checkpoint/native-before-browser-20261203` (`d7caf5b`). Kullanıcı yeniden istemedikçe tarayıcı yolu geliştirilmez veya test edilmez.
+
 # Kişisel kullanım planı — 3 Aralık 2026
 
 Kullanıcı kararı: uzun test kampanyasını burada durdurup mevcut sürümü kişisel günlük kullanımda değerlendireceğiz. Kurulum ve genel dağıtım sonraya bırakıldı. Önceki kabul listesi artık bu kişisel sürümü kullanmaya başlamanın ön koşulu değildir; yapılmamış kontroller geçmiş sayılmaz.
