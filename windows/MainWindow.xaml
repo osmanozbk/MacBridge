@@ -110,8 +110,9 @@
                 <local:VideoSurface x:Name="VideoHost" Visibility="Hidden" />
                 <Border x:Name="EmptyStatePanel" Padding="24" BorderBrush="{DynamicResource OutlineBrush}"
                         BorderThickness="1" CornerRadius="16" Background="{DynamicResource SurfaceBrush}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="400">
-                        <Viewbox Width="145" Height="112" Margin="0,0,0,22" IsHitTestVisible="False" Focusable="False">
+                        <Viewbox Width="145" Height="80" Margin="0,0,0,16" IsHitTestVisible="False" Focusable="False">
                             <Canvas Width="180" Height="140">
                                 <Ellipse Width="136" Height="136" Canvas.Left="22" Canvas.Top="0"
                                          Stroke="{DynamicResource OutlineBrush}" StrokeThickness="1" />
@@ -130,10 +131,11 @@
                             </Canvas>
                         </Viewbox>
                         <TextBlock Text="İkinci ekranın hazır" TextAlignment="Center" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" />
-                        <TextBlock Text="Bu bilgisayarı Mac’inin ikinci ekranı olarak kullan. Aynı ağa bağlan, MacBridge’den ekranını ekle."
+                        <TextBlock x:Name="WelcomeDescription" Text="Bu bilgisayarı Mac’inin ikinci ekranı olarak kullan. Aynı ağa bağlan, MacBridge’den ekranını ekle."
                                    TextAlignment="Center" Margin="0,10,0,0" TextWrapping="Wrap" FontSize="14"
                                    Foreground="{DynamicResource SecondaryTextBrush}" />
                     </StackPanel>
+                    </ScrollViewer>
                 </Border>
             </Grid>
         </Border>
