@@ -1,5 +1,19 @@
 # MacBridge Windows alıcısı
 
+## Güncel günlük arayüz — 3 Aralık
+
+Mac tasarımıyla uyumlu koyu, sade pencere. İlk kullanımda **Mac ile eşleştir…**; kayıtlı cihazda **Bağlantıya hazır ol** kullanılır. Dinleme sırasında **Durdur**, pencere altında **Tam ekran (F11)**; Esc geri döndürür. **Ağı yenile** ağ değişince adresleri tekrar okur; dinleme açıksa önce durdur. **Mac’i unut…** mevcut güveni açık onayla kaldırır.
+
+IP/sertifika alanları, manuel güven onayı, TLS testi, FPS ve kare/zamanlama sayaçları günlük ekranda gizli ve devre dışıdır. Kodları silinmedi. Gerekirse uygulama kapalıyken PowerShell'den yalnız alt süreç için geliştirici modunu aç:
+
+```powershell
+cmd /c 'set "MACBRIDGE_DEVELOPER_TOOLS=1" && dotnet run --project .\windows\MacBridge.Receiver.csproj -c Release'
+```
+
+Normal run/EXE açılışında, ortam bayrağı yoksa araçlar kapalıdır. Bayrak bir güvenlik/yetkilendirme mekanizması değildir; pinli mTLS korunur. Kaynak/derleme gereksinimleri değişmedi. [Tasarım ve doğrulama](../docs/ui-refresh.md).
+
+Aşağıdaki eski sürüm bölümleri geliştirme tarihçesidir; günlük kullanımda parmak izi taşıma veya TLS deneyi başlatma gerekmez.
+
 Native WPF alıcı başlangıcı: .NET 10, C#, bir pencere, F11 ile tam ekran geçişi ve Esc ile tam ekrandan çıkış. İlk gerçek cihaz hedefi Windows 11 x64; farklı mimari/sistemler doğrulanmadı.
 
 **0.1.4 video deneyi eklendi; ilk gerçek Windows görüntüsü kullanıcı tarafından doğrulandı.** 0.1.3 sürümünde kalıcı kimlik, manuel iki taraflı eşleştirme ve mTLS tanılaması eklendi; 0.1.4 sürümünde H.264 çözme ve GPU sunumu kodu eklendi; GPU kullanım ölçümü, renk/netlik ve uzun kullanım kabulü ayrı yapılacak. Pencere durum metni bunu açıkça belirtir. Başlangıçta port açmaz; kullanıcı TLS deneyi başlatırsa seçilen yerel IP üzerinde 54433 en fazla 15 dakika dinlenir. Firewall kuralı eklemez, görüntü kaydetmez veya telemetri çalıştırmaz. Üçüncü taraf NuGet paketi yoktur. WPF pencereyi yönetir; video ayrı native Media Foundation/Direct3D 11 yolundan gösterilir. Native build başarısı gerçek GPU kullanımı kanıtı değildir.

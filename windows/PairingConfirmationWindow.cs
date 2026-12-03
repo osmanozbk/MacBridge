@@ -16,8 +16,10 @@ internal sealed class PairingConfirmationWindow : Window
         SizeToContent = SizeToContent.WidthAndHeight;
         ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        Background = SystemColors.WindowBrush;
-        Foreground = SystemColors.WindowTextBrush;
+        Resources.MergedDictionaries.Add(owner.Resources);
+        SetResourceReference(BackgroundProperty, "WindowBackgroundBrush");
+        SetResourceReference(ForegroundProperty, "PrimaryTextBrush");
+        FontFamily = new FontFamily("Segoe UI");
         var content = new StackPanel { Margin = new Thickness(24), MaxWidth = 420 };
         content.Children.Add(new TextBlock { Text = "Mac ekranında aynı kod var mı?", TextWrapping = TextWrapping.Wrap, FontSize = 18 });
         var digits = new TextBlock { Text = code, FontSize = 38, FontFamily = new FontFamily("Consolas"), Margin = new Thickness(0, 20, 0, 20) };
@@ -28,6 +30,7 @@ internal sealed class PairingConfirmationWindow : Window
         var cancel = new Button { Content = "İptal", IsCancel = true, Padding = new Thickness(12, 6, 12, 6), Margin = new Thickness(0, 0, 8, 0) };
         cancel.Click += (_, _) => Close();
         var approve = new Button { Content = "Kod aynı, eşleştir", Padding = new Thickness(12, 6, 12, 6) };
+        approve.SetResourceReference(StyleProperty, "PrimaryButtonStyle");
         approve.Click += (_, _) => { result.TrySetResult(true); Close(); };
         buttons.Children.Add(cancel); buttons.Children.Add(approve);
         content.Children.Add(buttons);
