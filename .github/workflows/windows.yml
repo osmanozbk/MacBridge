@@ -1,6 +1,11 @@
 name: Windows build
 on:
   workflow_dispatch:
+    inputs:
+      verify_cache_migration:
+        description: Test stale Visual Studio cache recovery and incremental preservation
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -22,8 +27,29 @@ jobs:
         run: dotnet run --project tests/ReceiverProbeChecks -c Release -- --video-protocol
       - name: Check video listener cancellation and socket keepalive
         run: dotnet run --project tests/ReceiverProbeChecks -c Release -- --video-listener
+      - name: Seed stale Visual Studio cache for migration regression
+        if: inputs.verify_cache_migration
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force build/pairing-native | Out-Null
+          @'
+          CMAKE_GENERATOR:INTERNAL=Visual Studio 16 2019
+          CMAKE_GENERATOR_PLATFORM:INTERNAL=Win32
+          CMAKE_GENERATOR_INSTANCE:INTERNAL=C:/MacBridge-missing-Visual-Studio
+          '@ | Set-Content build/pairing-native/CMakeCache.txt
+          Set-Content build/pairing-native/stale-cache-marker.txt 'must be removed with incompatible generated files'
       - name: Build native decoder and WPF receiver
         run: dotnet publish windows/MacBridge.Receiver.csproj -c Release -r win-x64 --self-contained false -o build/windows-x64
+      - name: Check stale cache cleanup and matching cache preservation
+        if: inputs.verify_cache_migration
+        shell: pwsh
+        run: |
+          if (Test-Path build/pairing-native/stale-cache-marker.txt) { throw 'Stale cache was not reset' }
+          Set-Content build/pairing-native/incremental-marker.txt 'must survive a matching build'
+          & powershell -NoProfile -File windows/build-native.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Second native build failed' }
+          if (-not (Test-Path build/pairing-native/incremental-marker.txt)) { throw 'Matching cache was unnecessarily reset' }
+          Remove-Item build/pairing-native/incremental-marker.txt
       - name: Check first pairing crypto and framing
         shell: pwsh
         run: |
