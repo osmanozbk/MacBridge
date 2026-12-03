@@ -10,7 +10,7 @@ Kullanıcı kararı: uzun test kampanyasını burada durdurup mevcut sürümü k
 
 ## Bu aşamanın sonucu
 
-Kullanıcının iki konseptiyle kompakt Mac penceresi, statik çift ekran çizimi ve sade menü paneli uygulandı. [Tasarım ve doğrulama kaydı](ui-refresh.md). Kullanıcı gerçek günlük kullanımının akıcı ve sorunsuz olduğunu bildirdi; ölçülmüş FPS/gecikme/pil kabulü yerine geçmez.
+Kullanıcının iki konseptiyle kompakt Mac penceresi, statik çift ekran çizimi ve sade menü paneli uygulandı. Windows alıcısı aynı koyu ürün diline uyarlandı; geliştirici kontrolleri iki tarafta varsayılan gizli, kodları korunuyor. Windows günlük/dev görünürlük ve tam ekran kontrolü CI'da geçti. [Tasarım ve doğrulama kaydı](ui-refresh.md). Kullanıcı gerçek günlük kullanımının akıcı ve sorunsuz olduğunu bildirdi; ölçülmüş FPS/gecikme/pil kabulü yerine geçmez.
 
 Mac/Windows günlük arayüzü sadeleştirildi; Mac GUI ve Windows CI geçti. Wi-Fi laptopta [30 dakikalık aktarım](wifi-long-validation-20261203.md) 85514/85514 kare ve temiz kapanışla tamamlandı. Ortalama 47.5 FPS; 50–60 hedefinin biraz altında. Bu kayıt pil ömrü garantisi veya genel ürün desteği değildir.
 
