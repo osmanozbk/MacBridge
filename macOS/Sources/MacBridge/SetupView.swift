@@ -67,7 +67,7 @@ struct SetupView: View {
                 Spacer()
                 Button("Kapat") { dismiss() }.keyboardShortcut(.cancelAction)
                 Button("Ekran ekle…", action: chooseScreen)
-                    .buttonStyle(.borderedProminent)
+                    .nativeActionStyle(prominent: true)
                     .disabled(!permissionGranted || !canChooseScreen)
                     .keyboardShortcut(.defaultAction)
             }

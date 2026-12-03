@@ -26,7 +26,7 @@ struct EasyPairingView: View {
                     Button("İptal") { pairing.cancel() }.keyboardShortcut(.cancelAction)
                     Spacer()
                     Button("Kod aynı, eşleştir") { pairing.answer(true) }
-                        .buttonStyle(.borderedProminent)
+                        .nativeActionStyle(prominent: true)
                         .disabled(!pairing.awaitingApproval)
                 }
             } else {
