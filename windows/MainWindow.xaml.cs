@@ -203,26 +203,7 @@ public partial class MainWindow : Window
         var progress = new Progress<ProbeUpdate>(update =>
         {
             if (isClosing || !ReferenceEquals(probeCancellation, cancellation)) return;
-            StatusText.Text = update.Message;
-            if (update.Fingerprint != null) FingerprintBox.Text = update.Fingerprint;
-            switch (update.Kind)
-            {
-                case ProbeUpdateKind.Listening:
-                    ShowState(video ? "Mac’ten bağlantı bekleniyor" : "TLS deneyi hazır", video
-                        ? "Mac’te Ekran ekle’yi açıp bu bilgisayarı seç. Alıcı sen durdurana kadar açık kalır."
-                        : "Süreli bağlantı deneyi açık; ayrıntılar tanılama bölümünde.");
-                    break;
-                case ProbeUpdateKind.Receiving:
-                    ShowState("Mac’in ikinci ekranı bağlı", "Tam ekran için F11 · Geri dönmek için Esc · Klavye ve trackpad Mac’te kullanılır.");
-                    break;
-                case ProbeUpdateKind.Completed:
-                    ShowState("Oturum tamamlandı", "Sonuçlar tanılama bölümünde. Mac’ten yeniden bağlanabilirsin.");
-                    break;
-                case ProbeUpdateKind.Error:
-                    ShowState("Bağlantı kesildi veya kurulamadı", "Alıcı durumunu ve hata ayrıntısını tanılama bölümünden kontrol et.");
-                    PairingExpander.IsExpanded = true;
-                    break;
-            }
+            ApplyProbeUpdate(update, video);
         });
         probeTask = Task.Run(async () =>
         {
@@ -262,6 +243,32 @@ public partial class MainWindow : Window
                 RefreshAddressesButton.IsEnabled = true;
                 StopProbeButton.IsEnabled = false;
             }
+        }
+    }
+
+    internal void ApplyProbeUpdate(ProbeUpdate update, bool video)
+    {
+        StatusText.Text = update.Message;
+        if (update.Fingerprint != null) FingerprintBox.Text = update.Fingerprint;
+        switch (update.Kind)
+        {
+            case ProbeUpdateKind.Listening:
+                ShowState(video ? "Mac’ten bağlantı bekleniyor" : "TLS deneyi hazır", video
+                    ? "Mac’te Ekran ekle’yi açıp bu bilgisayarı seç. Alıcı sen durdurana kadar açık kalır."
+                    : "Süreli bağlantı deneyi açık; ayrıntılar tanılama bölümünde.");
+                break;
+            case ProbeUpdateKind.Receiving:
+                ShowState("Mac’in ikinci ekranı bağlı", "Tam ekran için F11 · Geri dönmek için Esc · Klavye ve trackpad Mac’te kullanılır.");
+                break;
+            case ProbeUpdateKind.Completed:
+                SetFullScreen(false);
+                ShowState("Oturum tamamlandı", "Sonuçlar tanılama bölümünde. Mac’ten yeniden bağlanabilirsin.");
+                break;
+            case ProbeUpdateKind.Error:
+                SetFullScreen(false);
+                ShowState("Bağlantı kesildi veya kurulamadı", "Alıcı durumunu ve hata ayrıntısını tanılama bölümünden kontrol et.");
+                PairingExpander.IsExpanded = true;
+                break;
         }
     }
 
