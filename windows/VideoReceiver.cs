@@ -77,12 +77,12 @@ internal static class VideoReceiver
             await stream.FlushAsync(session.Token);
             progress.Report(new($"Video alıcısı hazır · 1080p/{frameRate} · D3D11 NV12", Kind: ProbeUpdateKind.Receiving));
             var reader = new VideoProtocol.Reader();
-            var lastReport = Stopwatch.GetTimestamp();
+            var lastReport = DeveloperTools.IsEnabled ? Stopwatch.GetTimestamp() : 0;
             while (await reader.ReadAsync(stream, session.Token) is { } frame)
             {
                 await channel.Writer.WriteAsync(frame, session.Token).AsTask().WaitAsync(TimeSpan.FromMilliseconds(100), session.Token);
                 received++;
-                if (Stopwatch.GetElapsedTime(lastReport) >= TimeSpan.FromSeconds(1))
+                if (DeveloperTools.IsEnabled && Stopwatch.GetElapsedTime(lastReport) >= TimeSpan.FromSeconds(1))
                 {
                     lastReport = Stopwatch.GetTimestamp();
                     progress.Report(new($"Gelen: {received} · Gösterilen: {Volatile.Read(ref rendered)} · D3D11 NV12"));
