@@ -14,7 +14,7 @@ Mac ana bilgisayardır; ikinci ekrandaki uygulamalar da Mac'te çalışır. Wind
 
 Ana hedef Mac üzerinde düşük pil, CPU ve bellek maliyetidir. Bu aşamada 50–60 FPS yeterlidir; sabit 60 için ek kuyruk/yük oluşturulmaz. Kısa testlerde hedefe ulaşan ve altında kalan koşular vardır. Uzun enerji/pil ölçümü ve sayısal ürün bütçeleri henüz tamamlanmadı. Güvenlik performans uğruna kapatılmaz.
 
-Güncel işler iki gruptadır: **[Windows gerektirmeyen / gerçek Windows gereken işler](docs/work-plan.md)**. Son yeniden doğrulama: [27 Kasım Mac kontrolleri](docs/mac-only-validation.md).
+Güncel işler iki gruptadır: **[Windows gerektirmeyen / gerçek Windows gereken işler](docs/work-plan.md)**. Son aktarım sonucu: [3 Aralık Wi-Fi laptop, 6 dakika](docs/wifi-laptop-validation-20261203.md). [Kurulum öncesi ürün çalışması](docs/product-beta.md).
 
 ## Mac'i derleme ve kurma
 

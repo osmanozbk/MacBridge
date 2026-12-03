@@ -1,6 +1,10 @@
-# Güncel iş planı — 27 Kasım 2026
+# Güncel iş planı — 3 Aralık 2026
 
 Mac ana bilgisayar, Windows yalnızca görüntü alıcısıdır. Öncelik Mac üzerinde düşük enerji, CPU ve bellek maliyetidir; sabit 60 FPS için tüketim veya kuyruk artırılmaz. Bu aşamada 50–60 FPS yeterlidir. Plan uygulama ile gerçek cihaz kabulünü ayrı tutar.
+
+## Güncel ürün aşaması
+
+Kurulum ve dağıtım kullanıcı kararıyla sonraya bırakıldı. Günlük bağlantı ve ilk kullanım arayüzü sadeleştiriliyor; teknik kabul açıkları kapanmadan üretim hazır denmeyecek. [3 Aralık ürün çalışması ve doğrulaması](product-beta.md).
 
 ## A — Windows gerektirmeyen işler
 

@@ -38,6 +38,7 @@ public partial class MainWindow : Window
         catch (Exception error) { StatusText.Text = $"Kimlik veya eşleştirme yüklenemedi: {error.Message}"; }
         PairingExpander.IsExpanded = false;
         UpdatePairingControls();
+        ShowIdleState();
     }
 
     private void UpdatePairingControls()
@@ -67,6 +68,7 @@ public partial class MainWindow : Window
         }
         catch (Exception error) { StatusText.Text = $"Eşleştirme kaydedilemedi: {error.Message}"; }
         UpdatePairingControls();
+        ShowIdleState();
     }
 
     private void OnForget(object sender, RoutedEventArgs e)
@@ -77,9 +79,36 @@ public partial class MainWindow : Window
         try { trustStore.Forget(); approvedMac = null; MacFingerprintBox.Clear(); StatusText.Text = "Eşleştirme unutuldu."; }
         catch (Exception error) { StatusText.Text = $"Eşleştirme silinemedi: {error.Message}"; }
         UpdatePairingControls();
+        ShowIdleState();
     }
 
-    private void OnRefreshAddresses(object sender, RoutedEventArgs e) => RefreshAddresses();
+    private void ShowState(string title, string hint)
+    {
+        ConnectionTitle.Text = title;
+        ConnectionHint.Text = hint;
+    }
+
+    private void ShowIdleState()
+    {
+        if (deviceIdentity == null) ShowState("MacBridge hazır değil", "Kimlik yüklenemedi. Ayrıntıları tanılama bölümünden kontrol et.");
+        else if (InterfaceBox.SelectedItem is not IPAddress) ShowState("Ağ bağlantısı bulunamadı", "Yerel ağa bağlan, ardından Bağlantı ayrıntıları bölümünden adresleri yenile.");
+        else if (approvedMac == null) ShowState("Mac’ini eşleştir", "Mac ile eşleştir’i seç; ardından Mac’te Ekran ekle’yi aç.");
+        else ShowState("Kayıtlı Mac’in hazır", "Bağlantıya hazır ol’u seç; ardından Mac’te Ekran ekle’den bu bilgisayara bağlan.");
+    }
+
+    private void OnInterfaceChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        // Selection can change during InitializeComponent, before all named controls exist.
+        if (ConnectionTitle == null || StartVideoButton == null) return;
+        UpdatePairingControls();
+        if (probeCancellation == null) ShowIdleState();
+    }
+
+    private void OnRefreshAddresses(object sender, RoutedEventArgs e)
+    {
+        RefreshAddresses();
+        ShowIdleState();
+    }
 
     private void RefreshAddresses()
     {
@@ -91,7 +120,7 @@ public partial class MainWindow : Window
             InterfaceBox.ItemsSource = addresses;
             if (previous != null && addresses.Contains(previous)) InterfaceBox.SelectedItem = previous;
             else InterfaceBox.SelectedIndex = addresses.Length > 0 ? 0 : -1;
-            StatusText.Text = addresses.Length > 0 ? "TLS deneyi başlatılmadı" : "Özel yerel IPv4 bulunamadı; ağ bağlantısını kontrol edip adresleri yenileyin.";
+            StatusText.Text = addresses.Length > 0 ? "Ağ adresleri hazır." : "Özel yerel IPv4 bulunamadı; ağ bağlantısını kontrol edip adresleri yenileyin.";
         }
         catch (NetworkInformationException)
         {
@@ -112,6 +141,7 @@ public partial class MainWindow : Window
         StopProbeButton.IsEnabled = true;
         StatusText.Text = "Mac’te Ekran ekle’yi açıp bu bilgisayarı seç. Eşleştirme en fazla 15 dakika açık.";
         UpdatePairingControls();
+        ShowState("Mac’ini bekliyor", "Mac’te Ekran ekle’yi aç. İki bilgisayardaki kısa kodu karşılaştırıp onayla.");
         string? paired = null;
         var identity = deviceIdentity;
         var task = Task.Run(() => EasyPairingServer.RunAsync(address, identity, ConfirmCodeAsync, cancellation.Token));
@@ -142,6 +172,7 @@ public partial class MainWindow : Window
             }
         }
         if (paired != null && approvedMac == paired && !isClosing) await StartListenerAsync(true);
+        else if (!isClosing) ShowState("Eşleştirme tamamlanmadı", "Yeniden deneyebilir veya tanılama bölümündeki ayrıntıları kontrol edebilirsin.");
     }
 
     private async Task<bool> ConfirmCodeAsync(string code, CancellationToken token)
@@ -168,11 +199,30 @@ public partial class MainWindow : Window
         RefreshAddressesButton.IsEnabled = false;
         StopProbeButton.IsEnabled = true;
         UpdatePairingControls();
+        ShowState(video ? "Alıcı hazırlanıyor" : "Bağlantı deneyi hazırlanıyor", "Bağlantı ayrıntıları tanılama bölümünde gösterilir.");
         var progress = new Progress<ProbeUpdate>(update =>
         {
             if (isClosing || !ReferenceEquals(probeCancellation, cancellation)) return;
             StatusText.Text = update.Message;
             if (update.Fingerprint != null) FingerprintBox.Text = update.Fingerprint;
+            switch (update.Kind)
+            {
+                case ProbeUpdateKind.Listening:
+                    ShowState(video ? "Mac’ten bağlantı bekleniyor" : "TLS deneyi hazır", video
+                        ? "Mac’te Ekran ekle’yi açıp bu bilgisayarı seç. Alıcı sen durdurana kadar açık kalır."
+                        : "Süreli bağlantı deneyi açık; ayrıntılar tanılama bölümünde.");
+                    break;
+                case ProbeUpdateKind.Receiving:
+                    ShowState("Mac’in ikinci ekranı bağlı", "Tam ekran için F11 · Geri dönmek için Esc · Klavye ve trackpad Mac’te kullanılır.");
+                    break;
+                case ProbeUpdateKind.Completed:
+                    ShowState("Oturum tamamlandı", "Sonuçlar tanılama bölümünde. Mac’ten yeniden bağlanabilirsin.");
+                    break;
+                case ProbeUpdateKind.Error:
+                    ShowState("Bağlantı kesildi veya kurulamadı", "Alıcı durumunu ve hata ayrıntısını tanılama bölümünden kontrol et.");
+                    PairingExpander.IsExpanded = true;
+                    break;
+            }
         });
         probeTask = Task.Run(async () =>
         {
@@ -185,9 +235,21 @@ public partial class MainWindow : Window
             : ReceiverProbeServer.RunPairedAsync(address, deviceIdentity, approvedMac, progress, cancellation.Token));
         });
         try { await probeTask; }
-        catch (OperationCanceledException) { if (!isClosing) StatusText.Text = video ? "Görüntü alıcısı durduruldu." : "TLS deneyi durduruldu veya süresi doldu."; }
+        catch (OperationCanceledException)
+        {
+            if (!isClosing) {
+                StatusText.Text = video ? "Görüntü alıcısı durduruldu." : "TLS deneyi durduruldu veya süresi doldu.";
+                ShowState("Alıcı durduruldu", "Tekrar kullanmak için Bağlantıya hazır ol’u seç.");
+            }
+        }
         catch (Exception error)
-        { if (!isClosing) StatusText.Text = $"TLS deneyi başlatılamadı: {error.Message}"; }
+        {
+            if (!isClosing) {
+                StatusText.Text = $"Alıcı başlatılamadı: {error.Message}";
+                ShowState("Alıcı başlatılamadı", "Ağ bağlantısını ve tanılama bölümündeki hata ayrıntısını kontrol et.");
+                PairingExpander.IsExpanded = true;
+            }
+        }
         finally
         {
             cancellation.Dispose();
