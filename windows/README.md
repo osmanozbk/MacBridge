@@ -159,3 +159,8 @@ Doğrulama: `e6e83bf` için [47088933374 Windows CI koşusu](https://github.com/
 Kayıtlı Mac için **Bağlantıya hazır ol**, ilk bağlantı için **Mac ile eşleştir…** kullanılır. Mac'te **Ekran ekle…** ile Windows seçilir. Eşleştirme tamamlanınca görüntü alıcısı açılmaya devam eder; video dinlemesi Durdur ile kapatılır. IP seçimi gerekirse **Bağlantı ayrıntıları ve tanılama** altında bulunur.
 
 Oturum sonucu ve Gelen/Gösterilen, decoder, kuyruk, TLS/ACK değerleri artık aynı tanılama bölümündeki seçilebilir metindedir. F11/Esc tam ekran davranışı korunur; oturum bittiğinde veya hata olduğunda durumun okunabilmesi için tam ekrandan çıkılır. Günlük durumda altta sade bağlantı yönergesi gösterilir; hata ayrıntıları açılır. Bu arayüzün gerçek cihaz kabulü, çapraz derlemeden ayrıdır. [Kapsam ve doğrulama](../docs/product-beta.md).
+
+
+## 3 Aralık — bağlantı sayacı düzeltmesi
+
+Görüntü alıcısında toplam başarılı bağlantı kotası yoktur. Eski 16 toplam deneme sayacı artık video yolunda kayıtlı Mac kimliği doğrulandığında sıfırlanır; normal yeniden bağlantılar bu kotayı tüketmez. Art arda 16 doğrulanmamış bağlantıda durdurma ve TLS tanılamasının 15 dakika/16 toplam deneme sınırı korunur. Günlük video aktarımında 30 dakika kapanışı yoktur. [Limit denetimi ve doğrulama](../docs/continuous-session.md#3-aralık--günlük-kullanım-limitlerinin-denetimi).
