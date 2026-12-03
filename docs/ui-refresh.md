@@ -1,5 +1,19 @@
 # Mac konsept arayüzü — 3 Aralık 2026
 
+## Liquid Glass uyarlaması
+
+3 Aralık 2026 tarihinde Mac arayüzü Apple’ın güncel native tasarım rehberine göre yeniden ele alındı. Cam malzeme içerik kartlarına veya dekoratif ekran çizimine yayılmadı: ana eylemler sistemin `glassProminent`, ikincil eylemler `glass` düğme stillerini kullanır. Ekran ayarları ve yardım standart pencere araç çubuğuna taşındı; özel koyu gradyan yerine semantik pencere zemini kullanılır. Sade halka/monitör çizimi korunur. Menü paneli native MenuBarExtra yüzeyini kullanır; üzerine ikinci bir özel cam katmanı eklenmez.
+
+`NativeActionStyle` içinde macOS 26+ availability kontrolü vardır. macOS 14–25 için native bordered/borderedProminent stillerine dönülür. Xcode 27.2 (27B52), Swift 6.4.2, SDK 27.2 ve macOS 14 deployment target değişmedi. Eski OS dönüş yolu derlendi; eski macOS üzerinde fiziksel çalıştırma yapılmadı. Video, eşleştirme ve 60 FPS üst sınırı değişmedi. Yeni bağımlılık, timer, sürekli animasyon veya özel blur eklenmedi; sistem camının CPU/GPU/enerji maliyeti bu turda ölçülmedi.
+
+Resmi kaynaklar 3 Aralık'ta okundu; fetch script DNS hatası nedeniyle resmi web metinleri kullanıldı:
+
+- [Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass): standart kontrolleri/araç çubuklarını tercih etme, özel arka planları azaltma.
+- [HIG Materials](https://developer.apple.com/design/human-interface-guidelines/materials): camı işlevsel kontrol ve gezinme katmanında tutma.
+- [GlassButtonStyle](https://developer.apple.com/documentation/swiftui/glassbuttonstyle) ve [GlassProminentButtonStyle](https://developer.apple.com/documentation/swiftui/glassprominentbuttonstyle): macOS 26+ native düğme stilleri.
+
+İmzalı Release derlemesi ve normal Swift test koşusu geçti (37 kayıtlı test; opt-in donanım/ekran testleri atlandı). Gerçek uygulamada açık ve koyu ana pencere, araç çubuğu ve yardım sheet'inin açılıp Esc ile kapanması incelendi. Görünüm tercihi önceki Sistem değerine geri alındı. Menü panelinin yeni düğme stili bu turda ayrıca görüntülenmedi; önceki panel doğrulaması aşağıda kayıtlıdır. Yeni Windows aktarımı, enerji ölçümü, tüm pencere boyutları, VoiceOver ve OS azaltılmış saydamlık/hareket ayarları testi yapılmadı. Native bileşenlerin sistem erişilebilirlik davranışını kullanması bu kontrollerin tamamının geçtiği iddiası değildir.
+
 ## Son görsel sadeleştirme
 
 Kullanıcının son seçimine göre Mac ana ekranındaki laptop/monitör ve Wi-Fi çizimi kaldırıldı; referansın ikinci varyantındaki gibi iki ince halka ve tek, monokrom SF Symbols ekran simgesi kullanılıyor. Statik SwiftUI şekilleri; blur, animasyon veya yeni asset yok. Bağlantı/menü akışı, FPS üst sınırı ve geliştirici bayrağı değişmedi. İmzalı Mac Release derlemesi geçti; gerçek ana pencere ekran görüntüsünde sade simge, halkalar, başlık ve ana eylem incelendi. Yalnız dekoratif görünüm değiştiği için yeni medya/bağlantı testi başlatılmadı. Aşağıdaki çift ekran çizimi açıklaması ilk uyarlamanın geçmiş kaydıdır.
@@ -9,7 +23,7 @@ Kullanıcının son seçimine göre Mac ana ekranındaki laptop/monitör ve Wi-F
 Kullanıcının `ChatGPT Image Dec 3, 2026 at 04_24_53 PM.png` ve `MacBridge Wireless Display UI Variations.png` görselleri tasarım referansıdır. İkinci konseptin kompakt, tek eylemli yapısı; ilk konseptin laptop/monitör ve mavi vurgu dili uyarlanmıştır. İşlevsiz Genel Bakış/Cihazlar sekmeleri veya sahte kullanılabilir cihaz listesi eklenmedi. Cihazlar yalnız Ekran ekle açıldığında aranır.
 
 - Ana pencere: statik SwiftUI ekran çizimi, sade açıklama, tek bağlantı eylemi; bağlı durumda gerçek seçilen cihaz adı ve Bağlantıyı kes eylemi.
-- Koyu görünümde mat koyu arka plan, açık görünümde hafif soğuk ton; sistem/açık/koyu tercihi korunur. Başlangıç boyutu 440×600, minimum 380×520; içerik kaydırılabilir. Önceki pencere boyutunun sistemce hatırlanması mümkündür.
+- İlk uyarlamada koyu mat/açık soğuk tonlu zemin vardı; Liquid Glass turunda semantik sistem pencere zeminine geçildi. Sistem/açık/koyu tercihi korunur. Başlangıç boyutu 440×600, minimum 380×520; içerik kaydırılabilir. Önceki pencere boyutunun sistemce hatırlanması mümkündür.
 - Menü çubuğu MenuBarExtra window stilinde küçük panel: durum, uygulamayı açma, aktarımı durdurma ve çıkış. FPS, kare sayacı ve deney düğmeleri günlük panelden çıkarıldı.
 - Günlük bağlantı yolları açıkça `frameRate: 60` gönderir; `preferredStreamFrameRate` kaydı okunmaz. 30/60 FPS ve yerel deney kodu geliştirici araçlarında/CLI'da korunur; günlük kullanıcıya sunulmaz. Bu 60 FPS üretim garantisi değil üst sınırdır; medya kuyruğu veya ACK süresi büyütülmedi.
 - Eski tanılama içerikleri `DeveloperToolsView` ve `DeveloperStatusMenu` içinde korunur. `DeveloperTools.isEnabled` yalnız başlatma ortamındaki `MACBRIDGE_DEVELOPER_TOOLS=1` ile açılır. Varsayılan akış bu görünümleri oluşturmaz. Bu bir yetkilendirme/güvenlik sınırı değildir; pin/mTLS doğrulaması değişmedi.
