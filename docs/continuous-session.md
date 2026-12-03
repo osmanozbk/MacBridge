@@ -103,3 +103,6 @@ Kısa otomatik doğrulama: gerçek localhost mTLS ile aynı dinleyicide 20 kayı
 API kontrolü (3 Aralık): [.NET AcceptTcpClientAsync](https://learn.microsoft.com/en-us/dotnet/api/system.net.sockets.tcplistener.accepttcpclientasync?view=net-10.0) iptal edilebilir asenkron bekleme sağlar; busy loop eklenmedi. [ClientCertificateRequired](https://learn.microsoft.com/en-us/dotnet/api/system.net.security.sslserverauthenticationoptions.clientcertificaterequired?view=net-10.0) tek başına sertifika varlığı garantisi değildir: mevcut pin callback'i, clientAccepted ve RemoteCertificate kontrolü geçmeden sayaç sıfırlanmaz veya video handler açılmaz.
 
 Test süreleri geliştirici kontrollerinde kalır; günlük kullanım için kaldırılmaları gerekmez. Sonraki tasarım değişikliğinde de normal bağlantı ile süreli deney eylemleri ayrı tutulmalıdır.
+
+
+Windows doğrulaması: `9896838` için [47115310432](https://github.com/osmanozbk/MacBridge/actions/runs/47115310432) bütün adımlarıyla geçti. Yeni kayıtlı yeniden bağlantı / doğrulanmamış bağlantı sınırı kontrolleri Windows TLS uygulaması üzerinde de geçti; native decoder ve WPF derlendi, mevcut protokol/eşleştirme/yerleşim kontrolleri tamamlandı. Gerçek kullanıcı ekranında yeni video oturumu başlatılmadı. Etkin Windows uygulaması eski kodla çalışmaya devam eder; sonraki uygun zamanda kapatıp pull/run ile güncellenmelidir.
