@@ -72,6 +72,10 @@ internal static class Program
             Require(!address.IsVisible, "Network address must stay in collapsed diagnostics");
             Require(!((TextBox)window.FindName("StatusText")).IsVisible, "Detailed counters must stay in diagnostics");
             Require(((Button)window.FindName("EasyPairButton")).IsVisible, "Pairing must remain available without exposing manual trust controls");
+            var welcomeText = (TextBlock)window.FindName("WelcomeDescription");
+            var textBounds = welcomeText.TransformToAncestor(empty).TransformBounds(new Rect(welcomeText.RenderSize));
+            Require(textBounds.Top >= 0 && textBounds.Bottom <= empty.ActualHeight + 1,
+                "The welcome description must fit inside the compact viewport");
             SaveView(window, "build/layout-compact.png");
             var developerWindow = new MainWindow(initializeIdentity: false, enableDeveloperTools: true);
             try
