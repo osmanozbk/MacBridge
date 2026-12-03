@@ -46,7 +46,7 @@ final class HardwareEncoder: @unchecked Sendable {
         do {
             let properties: [(CFString, CFTypeRef)] = [
                 (kVTCompressionPropertyKey_RealTime, kCFBooleanTrue),
-                (kVTCompressionPropertyKey_ProfileLevel, kVTProfileLevel_H264_Main_AutoLevel),
+                (kVTCompressionPropertyKey_ProfileLevel, videoLink?.requiresBaselineProfile == true ? kVTProfileLevel_H264_Baseline_AutoLevel : kVTProfileLevel_H264_Main_AutoLevel),
                 (kVTCompressionPropertyKey_AllowFrameReordering, kCFBooleanFalse),
                 (kVTCompressionPropertyKey_ExpectedFrameRate, NSNumber(value: frameRate)),
                 (kVTCompressionPropertyKey_AverageBitRate, NSNumber(value: 12_000_000)),
@@ -109,7 +109,8 @@ final class HardwareEncoder: @unchecked Sendable {
             var flags = VTEncodeInfoFlags()
             let result = VTCompressionSessionEncodeFrame(
                 session, imageBuffer: pixelBuffer, presentationTimeStamp: timestamp,
-                duration: CMTime(value: 1, timescale: Int32(frameRate)), frameProperties: nil, infoFlagsOut: &flags
+                duration: CMTime(value: 1, timescale: Int32(frameRate)),
+                frameProperties: videoLink?.consumeKeyFrameRequest() == true ? [kVTEncodeFrameOptionKey_ForceKeyFrame: true] as CFDictionary : nil, infoFlagsOut: &flags
             ) { status, _, sample in
                 let completedAt = DispatchTime.now().uptimeNanoseconds
                 let bytes = sample?.dataBuffer.map { CMBlockBufferGetDataLength($0) } ?? 0

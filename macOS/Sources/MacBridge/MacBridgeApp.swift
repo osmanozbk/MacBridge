@@ -6,7 +6,7 @@ struct MacBridgeApp: App {
 
     var body: some Scene {
         Window("MacBridge", id: "control") {
-            ControlView(session: appDelegate.session)
+            ControlView(session: appDelegate.session, browserSharing: appDelegate.browserSharing)
         }
         .defaultSize(width: 440, height: 600)
         MenuBarExtra("MacBridge", systemImage: "display.2") {

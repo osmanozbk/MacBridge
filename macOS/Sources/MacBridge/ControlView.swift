@@ -3,6 +3,9 @@ import SwiftUI
 
 struct ControlView: View {
     let session: DisplaySession
+    let browserSharing: BrowserSharing
+    @State private var showingBrowser = false
+    @AppStorage("connectionMethod") private var connectionMethod = "app"
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage("appearancePreference") private var appearancePreference = "system"
     @State private var permissionGranted = false
@@ -14,10 +17,22 @@ struct ControlView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 30) {
-                ConnectionCard(
-                    session: session, permissionGranted: permissionGranted,
-                    receiverName: receiverName, requestPermission: requestPermission,
-                    addScreen: { addingScreen = true })
+                Picker("Bağlantı yöntemi", selection: $connectionMethod) {
+                    Text("Uygulama ile").tag("app")
+                    Text("Tarayıcı ile").tag("browser")
+                }
+                .pickerStyle(.segmented)
+                .disabled(session.isBusy || session.isStreaming || browserSharing.isActive)
+
+                if connectionMethod == "browser" {
+                    BrowserConnectionCard(sharing: browserSharing, permissionGranted: permissionGranted,
+                                          requestPermission: requestPermission, showConnection: { showingBrowser = true })
+                } else {
+                    ConnectionCard(
+                        session: session, permissionGranted: permissionGranted,
+                        receiverName: browserSharing.isActive ? "Web tarayıcısı" : receiverName, requestPermission: requestPermission,
+                        addScreen: { addingScreen = true }, canAddScreen: !browserSharing.isActive)
+                }
 
                 if let message = session.streamError ?? session.errorMessage ?? session.experiment.errorMessage {
                     VStack(alignment: .leading, spacing: 8) {
@@ -63,6 +78,10 @@ struct ControlView: View {
                     .help("Kurulum ve yardım")
             }
         }
+        .onChange(of: browserSharing.requestSource) { _, source in
+            if source != nil { showingBrowser = true }
+        }
+        .sheet(isPresented: $showingBrowser) { BrowserSharingView(sharing: browserSharing) }
         .frame(minWidth: 380, minHeight: 520)
         .preferredColorScheme(appearancePreference == "light" ? .light : appearancePreference == "dark" ? .dark : nil)
         .sheet(isPresented: $addingScreen) {

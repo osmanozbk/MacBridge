@@ -7,6 +7,7 @@ struct BrowserAccess: Sendable {
     let bind: String
     let pagePort: UInt16
     let videoPort: UInt16
+    let rtc: Bool
     let tls: Bool
     let token: String
     var origin: String { "\(tls ? "https" : "http")://\(host):\(pagePort)" }
@@ -27,11 +28,12 @@ struct BrowserAccess: Sendable {
         let bytes = [UInt8](address.rawValue)
         let local = bytes[0] == 127
         let privateLAN = bytes[0] == 10 || (bytes[0] == 192 && bytes[1] == 168) || (bytes[0] == 172 && (16...31).contains(bytes[1]))
+        rtc = arguments.contains("--browser-webrtc")
         tls = arguments.contains("--browser-tls")
-        guard local || (privateLAN && tls), tls || host == "127.0.0.1" else {
+        guard local || (privateLAN && (tls || rtc)), tls || rtc || host == "127.0.0.1" else {
             throw ProbeFailure("Şifresiz deney yalnızca 127.0.0.1 üzerinde; yerel ağ için --browser-tls ve güvenilir HTTPS kimliği gerekli.")
         }
-        guard token.count == 64, token.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }) else {
+        guard ((rtc && token.count == 6 && token.utf8.allSatisfy({ (48...57).contains($0) })) || (token.count == 64 && token.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }))) else {
             throw ProbeFailure("Tarayıcı oturum anahtarı geçersiz.")
         }
         pagePort = page; videoPort = page + 1; self.token = token
@@ -43,6 +45,8 @@ struct BrowserAccess: Sendable {
         return origins.count == 1 && origins[0].value.trimmingCharacters(in: .whitespaces) == origin && protocols.count == 2 &&
             protocols.contains("macbridge-v1") && protocols.contains("auth." + token)
     }
+
+    static func randomJoinCode() -> String { String(format: "%06u", UInt32.random(in: 0...999999)) }
 
     static func randomToken() throws -> String {
         var bytes = [UInt8](repeating: 0, count: 32)

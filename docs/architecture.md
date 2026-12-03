@@ -74,3 +74,12 @@ Kontrol penceresi SwiftUI Window sahnesidir; menü çubuğu aynı oturumu yönet
 --validate-capture bayrağı yalnızca geliştirme doğrulamasını başlatır. DiagnosticPatternView sanal ekranda uygulamaya ait hareketli bir pencere üretir. CaptureValidationRun normal DisplaySession/CaptureExperiment kod yolunu kullanır, varsayılan 30 saniye, açık seçenekle en fazla 1800 saniye çalışır ve kapanışta başlangıç ekran kümesinin geri geldiğini kontrol eder. Erken duran normal deney tamamlanmış sayılmaz. İsteğe bağlı kesinti modları sistem bildirimi veya yalnızca kendi sanal ekranının modu üzerinden yaşam döngüsünü sınar. Yalnızca sayısal JSON stdout'a yazılır. Bayrak verilmezse bu pencere, hareketli çizim ve doğrulama görevi hiç oluşturulmaz.
 
 0.1.4 tel sözleşmesi, native MSVC gereksinimi ve doğrulama sınırları: [video-stream.md](video-stream.md).
+
+
+## 3 Aralık — alternatif tarayıcı bağlantısı
+
+Ana ekrandaki Uygulama ile / Tarayıcı ile seçimi iki somut taşıma yolunu ayırır. Uygulama yolu pinli mTLS/Windows Media Foundation hattıdır. Tarayıcı yolu güvenilen LAN için yerel HTTP/WS bootstrap, Mac onayı ve libdatachannel üzerinden DTLS-SRTP H.264 video + DTLS/SCTP gösterim ACK'idir. Tarayıcıda WebCodecs veya ikinci uygulama yoktur. Doğru oturum kodu/Origin ve Mac onayı gelmeden sanal ekran/yakalama başlamaz.
+
+BrowserSharing MainActor UI/dinleme ömrünü; BrowserServer bounded HTTP/WS girişini; BrowserVideoLink tek kare kredisini; BrowserRTC lazy native köprüyü yönetir. Encoder'ın ortak dar VideoFrameSink sözleşmesi iki taşımanın kredi/keyframe/profil ihtiyacını taşır. Browser H.264 Baseline profili, native Windows mevcut Main profili kullanır. Pikseller UI state'ine geçmez. Ortak dinleyici rezervasyonu native bağlantı veya CLI deneyi ile çakışmayı engeller. Browser kapanışında capture/sanal ekran ve peer kaynakları bırakılır; library mapping süreçte kalabilir.
+
+Sıfır maliyet/alan adı/sertifika kurulumu şartıyla HTTP bootstrap'ın aktif ağ saldırganına karşı tam kimlik doğrulaması sağlamadığı kullanıcı tarafından kabul edildi; bu sınır UI'da kısa bir notla açıklanır. Native pinli hat bu istisnayı kullanmaz. Platform, kaynak/crypto bağımlılığı ve test sınırları [köprü kaydında](../browser-rtc/README.md), gerçek durum [tarayıcı deneyindedir](browser-experiment.md).

@@ -20,7 +20,7 @@ Ana hedef Mac üzerinde düşük pil, CPU ve bellek maliyetidir. Bu aşamada 50�
 
 Güncel durum: **[kişisel kullanım planı ve ertelenen kontroller](docs/work-plan.md)**. Son aktarım sonucu: [3 Aralık Wi-Fi laptop, 30 dakika](docs/wifi-long-validation-20261203.md). [Kurulum öncesi ürün çalışması](docs/product-beta.md).
 
-Tarayıcı alıcısı ayrı bir deney dalındadır; günlük sürüme eklenmedi. [Deney, doğrulama ve geri dönüş kaydı](docs/browser-experiment.md).
+Tarayıcı alıcısı ayrı deney dalındadır: Mac arayüzünden Uygulama ile / Tarayıcı ile seçilebilir. Tarayıcı yolu alan adı/sertifika kurulumu istemeyen, yalnız güvenilen yerel ağ için WebRTC önizlemesidir (bu geliştirici paketinde macOS 26+). main/native sürüm bu deneye taşınmadı. [Deney, doğrulama ve geri dönüş kaydı](docs/browser-experiment.md).
 
 ## Mac'i derleme ve kurma
 
@@ -31,7 +31,7 @@ sh scripts/build-macos.sh
 open build/MacBridge.app
 ```
 
-CMake yoksa yalnız geliştirme aracı olarak `python3 -m pip install --target build/pairing-tools cmake==4.1.2` kullanılabilir. Çalışan uygulama Python veya CMake gerektirmez. İlk native eşleştirme derlemesi mevcut açık kaynak bileşenlerini indirebilir; kaynak/lisans kaydı [pairing/README.md](pairing/README.md) içindedir.
+CMake yoksa yalnız geliştirme aracı olarak `python3 -m pip install --target build/pairing-tools cmake==4.1.2` kullanılabilir. Çalışan uygulama Python veya CMake gerektirmez. Bu tarayıcı deney dalında statik OpenSSL 3 geliştirme arşivleri de gerekir (`MACBRIDGE_OPENSSL_ROOT`; ayrıntılar [WebRTC derleme kaydında](browser-rtc/README.md)). Çalışan uygulama ve Windows tarayıcısı için OpenSSL kurulumu gerekmez. İlk native eşleştirme/WebRTC derlemesi mevcut açık kaynak bileşenlerini indirebilir; kaynak/lisans kaydı [pairing/README.md](pairing/README.md) içindedir.
 
 Kişisel kurulum ve paketleme:
 

@@ -3,6 +3,7 @@ import AppKit
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let session = DisplaySession()
+    lazy var browserSharing = BrowserSharing(session: session)
     private var isTerminating = false
     private var validationTask: Task<Void, Never>?
 
@@ -46,10 +47,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        guard session.hasDisplay || session.isBusy else { return .terminateNow }
+        guard session.hasDisplay || session.isBusy || browserSharing.isActive else { return .terminateNow }
         guard !isTerminating else { return .terminateLater }
         isTerminating = true
         Task {
+            await browserSharing.stop()
             await session.stop()
             sender.reply(toApplicationShouldTerminate: true)
         }

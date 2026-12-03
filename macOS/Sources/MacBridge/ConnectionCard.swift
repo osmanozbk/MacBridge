@@ -6,6 +6,7 @@ struct ConnectionCard: View {
     let receiverName: String?
     let requestPermission: () -> Void
     let addScreen: () -> Void
+    var canAddScreen = true
 
     private var title: String {
         if session.isBusy { return "Birazdan hazır" }
@@ -20,7 +21,7 @@ struct ConnectionCard: View {
         if session.isStreaming { return "Pencerelerini ikinci ekrana taşı. Geri kalanı Mac’inde alıştığın gibi." }
         if session.experiment.isRunning { return "Bu deney Windows’a görüntü göndermez." }
         if !permissionGranted { return "İkinci ekranı paylaşabilmek için macOS ekran kaydı izni gerekiyor." }
-        return "Windows bilgisayarını Mac’inin ikinci ekranı olarak kullan. Aynı ağda, yanında."
+        return "Diğer cihazını Mac’inin ikinci ekranı olarak kullan. Aynı ağda, yanında."
     }
 
     var body: some View {
@@ -74,7 +75,7 @@ struct ConnectionCard: View {
                         Label("Ekran ekle…", systemImage: "plus").frame(maxWidth: .infinity)
                     }
                     .nativeActionStyle(prominent: true).controlSize(.large)
-                    .disabled(!session.canStartSession)
+                    .disabled(!session.canStartSession || !canAddScreen)
                 }
             }
         }

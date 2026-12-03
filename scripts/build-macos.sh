@@ -15,9 +15,12 @@ fi
 "$cmake_path" --build "$project_root/build/pairing-native" --target MacBridge.Pairing --parallel 4
 swift build --package-path "$package_path" --configuration release
 binary_path=$(swift build --package-path "$package_path" --configuration release --show-bin-path)
-app_path="$project_root/build/MacBridge.app"
+sh "$project_root/scripts/build-browser-rtc.sh"
+app_path=${MACBRIDGE_APP_OUTPUT:-"$project_root/build/MacBridge.app"}
 mkdir -p "$app_path/Contents/MacOS" "$app_path/Contents/Frameworks" "$app_path/Contents/Resources"
 cp "$project_root/build/pairing-native/libMacBridge.Pairing.dylib" "$app_path/Contents/Frameworks/"
+cp "$project_root/build/browser-rtc-native/libMacBridge.BrowserRTC.dylib" "$app_path/Contents/Frameworks/"
+cp "$project_root/build/browser-rtc-native/ThirdPartyNotices-BrowserRTC.txt" "$app_path/Contents/Resources/"
 cp "$project_root/build/pairing-native/ThirdPartyNotices.txt" "$app_path/Contents/Resources/"
 cp -R "$binary_path/MacBridge_MacBridge.bundle" "$app_path/Contents/Resources/"
 cp "$binary_path/MacBridge" "$app_path/Contents/MacOS/MacBridge"
@@ -32,5 +35,6 @@ if [ -z "$signing_identity" ]; then
     printf '%s\n' 'No Apple Development identity found; using ad-hoc signing. Screen recording permission may need renewal.' >&2
 fi
 /usr/bin/codesign --force --sign "$signing_identity" --timestamp=none "$app_path/Contents/Frameworks/libMacBridge.Pairing.dylib"
+/usr/bin/codesign --force --sign "$signing_identity" --timestamp=none "$app_path/Contents/Frameworks/libMacBridge.BrowserRTC.dylib"
 /usr/bin/codesign --force --sign "$signing_identity" --timestamp=none "$app_path"
 printf '%s\n' "$app_path"

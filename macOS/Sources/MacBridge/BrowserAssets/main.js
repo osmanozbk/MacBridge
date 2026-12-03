@@ -7,9 +7,13 @@ let worker;
 button.onclick = async () => {
   button.disabled = true;
   try {
-    if (!isSecureContext || !window.VideoDecoder || !HTMLCanvasElement.prototype.transferControlToOffscreen) throw Error("Bu tarayıcıda güvenli WebCodecs/OffscreenCanvas desteği gerekli. Güncel Chrome/Edge kullan.");
-    if (!/^[a-f0-9]{64}$/.test(token)) throw Error("MacBridge’in verdiği oturum bağlantısını aç.");
+    if (!/^(?:[a-f0-9]{64}|[0-9]{6})$/.test(token)) throw Error("MacBridge’in verdiği oturum bağlantısını aç.");
     const config = await (await fetch("/config.json", {cache:"no-store"})).json();
+    if(config.rtc) {
+      const {connectRTC}=await import("./rtc.js");
+      await connectRTC(config, token, status);return;
+    }
+    if (!isSecureContext || !window.VideoDecoder || !HTMLCanvasElement.prototype.transferControlToOffscreen) throw Error("Bu tarayıcıda güvenli WebCodecs/OffscreenCanvas desteği gerekli. Güncel Chrome/Edge kullan.");
     const canvas = document.querySelector("#screen").transferControlToOffscreen();
     worker = new Worker("/decoder.js");
     worker.onmessage = ({data}) => {

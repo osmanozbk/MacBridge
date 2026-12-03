@@ -9,6 +9,7 @@ final class DisplaySession {
     @ObservationIgnored private(set) var systemPauseCount = 0
     @ObservationIgnored private(set) var displayChangeStopCount = 0
     private(set) var displayID: CGDirectDisplayID = 0
+    @ObservationIgnored var browserListenerActive = false
     private(set) var isBusy = false
     private(set) var isStreaming = false
     private(set) var streamError: String?
@@ -55,7 +56,7 @@ final class DisplaySession {
     }
 
     func start() {
-        guard canStartSession, !isBusy, !isStopping, !hasDisplay else { return }
+        guard canStartSession, !browserListenerActive, !isBusy, !isStopping, !hasDisplay else { return }
         errorMessage = nil
         isBusy = true
         operation = Task { [self] in
@@ -86,7 +87,7 @@ final class DisplaySession {
     func startStreaming(host: String, port: UInt16 = 54433, durationSeconds: Int? = nil, frameRate: Int = 60, collectTimings: Bool = false,
                         diagnosticFingerprint: String? = nil,
                         prepareDisplay: (@MainActor (CGDirectDisplayID) throws -> Void)? = nil) {
-        guard canStartSession, !isBusy, !isStopping, !experiment.isRunning, !experiment.isTransitioning else { return }
+        guard canStartSession, !browserListenerActive, !isBusy, !isStopping, !experiment.isRunning, !experiment.isTransitioning else { return }
         errorMessage = nil
         streamError = nil
         streamedFrames = 0

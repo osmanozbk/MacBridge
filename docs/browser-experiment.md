@@ -1,4 +1,33 @@
+> **İPTAL / ARŞİV — 3 Aralık 2026:** Kullanıcı tarayıcı yolunu kararsızlık ve Mac'te daha fazla ısınma hissetmesi nedeniyle iptal etti. Isınma kontrollü enerji ölçümü değildir. Bu dal kabul edilmiş ürün sürümü değildir; çalışma sürümü native main'e geri alınır. Yeni tarayıcı geliştirmesi/testi kullanıcı yeniden istemedikçe sürdürülmez.
+
 # Tarayıcı alıcısı deneyi — 3 Aralık 2026
+
+## Güncel durum: ücretsiz yerel WebRTC modu
+
+Son kullanıcı kararı alan adı, dış hizmet veya sertifika kurulumu olmadan güvenilen LAN'da çalışmaktır. Bu karar uygulandı. Mac ana ekranında **Uygulama ile / Tarayıcı ile** seçimi vardır. Uygulama seçimi mevcut native mTLS alıcısını, Tarayıcı seçimi yerel HTTP/WS bootstrap + WebRTC video yolunu kullanır. Tarayıcı kartında uygulamalı bağlantının daha güvenli olduğu kısa bir notla belirtilir. Otomatik dinleme yoktur; kullanıcı Bağlantı oluştur'a basar, diğer cihazda URL'yi açar ve Mac'te isteği onaylar.
+
+Tarayıcı, H.264'ü kendi video oynatıcısında çözer. Mevcut donanım encoder'ı korunur; WebRTC için Baseline profili seçilir. Native Windows profili değişmez. WebCodecs/HTTPS prototipi aşağıda tarihçe olarak korunur; ücretsiz LAN yolunda WebCodecs kullanılmaz. Yeni native bileşen ve kapsamı [browser-rtc/README.md](../browser-rtc/README.md) dosyasındadır.
+
+URL altı haneli oturum kodu içerir. Kod WS Origin ile birlikte denetlenir; en fazla beş bağlantı denemesi, tek alıcı ve Mac'te onay vardır. Kod, ICE/DTLS/SRTP anahtarı olarak kullanılmaz. HTTP bootstrap aktif ağ müdahalesine karşı korunmuş sayılmaz; bu mod yalnız güvenilen LAN içindir. Domain, hosting, hesap, STUN/TURN veya sertifika kurulumu yoktur. Video ve ACK kanalı standart WebRTC ile şifrelidir. Yanıt SDP'sinin public/isimli ICE hedefleri çıkarılır; gelen yerel peer adresi de doğrulanır.
+
+Son uygulanan browser ACK politikası 5 saniyelik gösterim toleransıdır. Bu süre boyunca yalnız tek kare beklenir; kaynak kuyruğu büyütülmez. İlk uygulamada decoder ACK'i için kullanılan 250 ms sınırı browser sunum callback'inde de kullanılıyordu; Mac arayüzünde kare onayı zaman aşımı görüldü. Browser compositor/UI duraklamaları için ayrıldı. Bu değişikliğin Windows'ta uzun kararlılığı henüz kabul edilmedi. Günlük modda toplam süre kotası yoktur; CLI `--browser-seconds` yalnız açık deney süresidir. Sekme gizlenince bağlantı kapatılır. Kullanıcı Windows laptopta bir süre bağlandığını, sonra durduğunu bildirdi; bu koşunun kesin kopma nedeni kayıtla eşleştirilemedi. Bu turdaki uygulama yeniden açmaları da eski URL'leri kapatmıştır.
+
+### Gerçek doğrulama — WebRTC
+
+- İmzalı Mac Release ve normal Swift testleri geçti. Son koşuda 45 kayıtlı testle geçti; opt-in donanım/sistem olayları bu sayıya dahil olup atlanabilir. HTTP/LAN yetkilendirme, kısa kod kapsamı, SDP hedef süzme, native bağlantı ile browser dinleyicisinin çakışmaması ve gerçek loopback WS'de Mac reddinin video-ready/kare rezervasyonu üretmemesi sınanır. CLI deneyiyle günlük panelin aynı süreçte ikinci bir dinleyici açması ortak rezervasyonla engellendi.
+- İlk v0.23.2 işlev koşusu: 12 saniyede 347 kodlanan / 347 onaylanan, hata yok, sanal ekran kaldırıldı. Paket için v0.25.0'a geçildi.
+- v0.25.0, iki worker ve 64 KiB SCTP tamponlarıyla ara 20 saniyelik sentetik koşu: 456 kodlanan / 455 onaylanan, error=null, restoredDisplay=true. Son kare açık durdurma anında bekliyordu. Bu koşu son 5 saniyelik ACK politikası eklenmeden öncedir. Yaklaşık 22,8 onay/saniye 50–60 hedefinin altındadır; aynı Mac'te uygulama içi browser/compositor koşusudur ve Windows performansı olarak sunulmaz. FPS'i artırmak için kredi penceresi büyütülmedi.
+- Son ana ekranda Uygulama ile / Tarayıcı ile seçimi ve daha güvenli uygulamalı bağlantı notu gerçek pencere/AX ekranında incelendi; kısa URL oluşturuldu. Normal Mac paneli kısa URL üretti; aynı Mac'in Chromium tarayıcısında gerçek sanal masaüstü görüntüsü ekran görüntüsüyle görüldü. Bu, ayrı Windows cihazı kabulü değildir.
+- Üç native create/gather/destroy döngüsü geçti; peer silme/yeniden açma ve callback temizliği denendi. Native bridge yaklaşık 6,23 MB dosyadır; bunun RAM/enerji kazancı olduğu iddia edilmez. Harici runtime dylib bağımlılığı ve OpenSSL sembol sızıntısı yoktur (yalnız beş MBRTC export'u).
+- Kullanıcının Windows laptopta kısa bağlantı bildirimi vardır; güncel paket için kesintisiz kabul, FPS, netlik, gerçek decoder/GPU ve izin/uyku/kilit olaylarının browser hattındaki fiziksel testleri açık kalır.
+
+CPU/RAM/pil karşılaştırması yapılmadı. docs/performance.md karşılaştırma yöntemi geçerlidir; kısa aynı-Mac koşuları enerji veya karşılaştırmalı optimizasyon sonucu sayılmaz. İlk öncelik bounded kaynaklar, donanım kodlama ve durgun içerikte gereksiz üretimin azaltılmasıdır. Normal sayfada tanılama sayacı gizlidir; açık developer bayrağında görülebilir.
+
+Apple Native App Builder rehberi kullanıldı. Apple fetch script'i DNS hatası verdi; resmi NWListener ve HIG Alerts Markdown kaynakları web aracıyla incelendi (3 Aralık 2026). Native onay başlangıçta alert olarak denendi; son UI isteği panel içinde Bağlan/Reddet eylemleriyle gösterir. SDK/Xcode 27.2, Swift 6.4.2 ve ana macOS 14 hedefi korunur. Statik OpenSSL derlemesinden dolayı yalnız WebRTC preview modülü macOS 26+ ile sınırlandı; eski OS üzerinde çalışır iddiası yoktur.
+
+---
+
+## Önceki WebCodecs prototipi (tarihçe)
 
 ## Durum ve geri dönüş
 

@@ -61,3 +61,10 @@ Eski tek taraflı geliştirici dinleyicisi yalnızca sabit dört bayt cevap veri
 ## 3 Aralık — ayrı tarayıcı prototipi
 
 Yalnız açık `--browser-experiment` komutu yerel tarayıcı prototipini başlatır; normal başlangıç ve native mTLS eşleştirmesi değişmez. Loopback dışında TLS zorunludur, rastgele oturum capability’si ve Origin doğrulanır; decoder-ready olmadan capture yoktur. Kalıcı tarayıcı güveni uygulanmadı. Kullanıcı sertifika kurdurma akışını reddetti; hiçbir root trust değişikliği yapılmadı. Ürün için dış alan adı/sertifika hizmeti veya WebRTC eklenmedi. Gerçek durum, tehdit sınırları ve doğrulama [tarayıcı deneyindedir](browser-experiment.md).
+
+
+## 3 Aralık — kullanıcı onaylı güvenilen LAN WebRTC modu
+
+Kullanıcı, alan adı/hosting/sertifika kurulumu olmadan yalnız yerel ağda kullanım istedi ve HTTP bootstrap'ın aktif ağ müdahalesine karşı tam kimlik doğrulaması sağlamadığı sınırı konuşulduktan sonra uygulanmasını onayladı. Bu nedenle günlük browser seçeneğinde HTTP/WS bootstrap'a izin verilir; video DTLS-SRTP, gösterim ACK kanalı DTLS/SCTP ile şifrelidir. Bu istisna native uygulamalı pinli mTLS bağlantısına uygulanmaz. UI uygulamalı bağlantının daha güvenli olduğunu açıklar.
+
+Her dinlemede yenilenen altı haneli kod ve Origin kontrolü, beş deneme, Mac'te açık onay ve tek alıcı vardır. Kod şifreleme anahtarı değildir. Onay işleyicisi yoksa RTC başlamaz. Public/named SDP candidate hedefleri süzülür, seçilen peer yalnız yerel IPv4 olabilir. STUN/TURN/UPnP veya kalıcı browser trust kaydı yoktur. Kullanıcıya root sertifikası veya güvenlik bayrağı kurdurulmaz. Kaynak, crypto bağımlılıkları, bounds, gerçek kabul ve eksikler [WebRTC köprü kaydındadır](../browser-rtc/README.md).

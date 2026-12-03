@@ -5,7 +5,8 @@ import Security
 /// Explicit developer session. No listener is created in normal app startup.
 final class BrowserServer: @unchecked Sendable {
     let access: BrowserAccess
-    let link = BrowserVideoLink()
+    let link: BrowserVideoLink
+    var onRequest: (@Sendable (String, @escaping @Sendable (Bool) -> Void) -> Void)?
     private let queue = DispatchQueue(label: "local.macbridge.browser-http")
     private let pageListener: NWListener
     private let videoListener: NWListener
@@ -17,6 +18,7 @@ final class BrowserServer: @unchecked Sendable {
 
     init(access: BrowserAccess, identity: SecIdentity? = nil) throws {
         self.access = access
+        self.link = BrowserVideoLink(rtc: access.rtc, bind: access.bind)
         let socketQueue = link.queue
         func parameters(webSocket: Bool) throws -> NWParameters {
             let tcp = NWProtocolTCP.Options(); tcp.noDelay = true
@@ -33,7 +35,7 @@ final class BrowserServer: @unchecked Sendable {
             result.allowLocalEndpointReuse = true
             if webSocket {
                 let options = NWProtocolWebSocket.Options()
-                options.maximumMessageSize = 12
+                options.maximumMessageSize = access.rtc ? 65536 : 12
                 options.autoReplyPing = true
                 options.setClientRequestHandler(socketQueue) { protocols, headers in
                     let allowed = access.authorizes(protocols: protocols, headers: headers)
@@ -54,7 +56,7 @@ final class BrowserServer: @unchecked Sendable {
         videoListener.newConnectionHandler = { [weak self] in self?.accept($0) }
         // Bounded unauthenticated work for this explicit experimental session.
         pageListener.newConnectionLimit = 64
-        videoListener.newConnectionLimit = 16
+        videoListener.newConnectionLimit = access.rtc ? 5 : 16
         try await withThrowingTaskGroup(of: Void.self) { group in
             for listener in [pageListener, videoListener] {
                 group.addTask { [self] in try await startListener(listener) }
@@ -96,7 +98,7 @@ final class BrowserServer: @unchecked Sendable {
         candidate = connection
         connection.stateUpdateHandler = { [weak self, weak connection] state in
             guard let self, let connection else { return }
-            queue.async { [self] in
+            queue.async { [self, connection] in
                 switch state {
                 case .ready:
                     connection.receiveMessage { [weak self, weak connection] data, context, complete, error in
@@ -108,7 +110,15 @@ final class BrowserServer: @unchecked Sendable {
                                 candidate = nil; connection.cancel(); return
                             }
                             accepted = true; videoListener.cancel()
-                            link.queue.async { [link] in link.attach(connection) }
+                            if let onRequest {
+                                onRequest(connection.endpoint.debugDescription) { [weak self] approved in
+                                    guard let self else { return }
+                                    if approved { link.queue.async { [link] in link.attach(connection) } }
+                                    else { link.close("Tarayıcı bağlantısı Mac’te reddedildi."); connection.cancel() }
+                                }
+                            } else if access.rtc {
+                                link.close("Mac bağlantı onayı yapılandırılmadı."); connection.cancel()
+                            } else { link.queue.async { [link] in link.attach(connection) } }
                         }
                     }
                 case .failed, .cancelled:
@@ -152,9 +162,9 @@ final class BrowserServer: @unchecked Sendable {
                 let body: Data
                 let mime: String
                 if path == "/config.json" {
-                    body = try JSONSerialization.data(withJSONObject: ["socketURL": access.socketURL]); mime = "application/json"
+                    body = try JSONSerialization.data(withJSONObject: ["socketURL": access.socketURL, "rtc": access.rtc, "diagnostics": DeveloperTools.isEnabled]); mime = "application/json"
                 } else {
-                    let names = ["/": "index.html", "/decoder.js": "decoder.js", "/main.js": "main.js"]
+                    let names = ["/": "index.html", "/decoder.js": "decoder.js", "/main.js": "main.js", "/rtc.js": "rtc.js"]
                     guard let name = names[path], let url = Bundle.module.url(forResource: name, withExtension: nil, subdirectory: "BrowserAssets") else { end(connection); return }
                     body = try Data(contentsOf: url)
                     mime = name.hasSuffix(".html") ? "text/html; charset=utf-8" : "text/javascript; charset=utf-8"
@@ -172,7 +182,7 @@ final class BrowserServer: @unchecked Sendable {
         guard data.count <= 8192, let text = String(data: data, encoding: .utf8), text.hasSuffix("\r\n\r\n") else { return nil }
         let lines = text.components(separatedBy: "\r\n")
         let first = lines[0].split(separator: " ")
-        guard first.count == 3, first[0] == "GET", first[2] == "HTTP/1.1", ["/", "/config.json", "/decoder.js", "/main.js"].contains(String(first[1])) else { return nil }
+        guard first.count == 3, first[0] == "GET", first[2] == "HTTP/1.1", ["/", "/config.json", "/decoder.js", "/main.js", "/rtc.js"].contains(String(first[1])) else { return nil }
         let headers = lines.dropFirst().filter { !$0.isEmpty }.map { $0.split(separator: ":", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) } }
         guard headers.allSatisfy({ $0.count == 2 }),
               headers.filter({ $0[0].lowercased() == "host" }).map({ $0[1] }) == [expectedHost],
