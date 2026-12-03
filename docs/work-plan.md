@@ -27,7 +27,7 @@ Otomatik kontroller bittiğinde bile kullanıcı katılımı, kontrollü ortam, 
 ## B — Gerçek Windows ortamı gereken işler
 
 1. **Tam aktarımın Mac maliyeti:** aynı içerikle kapalı / sanal ekran / yerel kodlama / gerçek Windows aktarımı fazları. [Performans yöntemindeki](performance.md) ısınma, süre ve tekrarlarla sistem etkisi; ayrı şarjdan çıkarılmış pil karşılaştırması. Son CPU/footprint/enerji bütçeleri bundan sonra belirlenir.
-2. **Uzun uçtan uca kararlılık:** 27 Kasım Ethernet denemesi 302 sn’de ACK zaman aşımıyla durdu; 30 dk geçmedi ([kanıt ve tanılama](windows-validation-20261127.md)). Hedef en az 30 dakika gerçek alıcı, 20 bağlantı/kopma döngüsü; iki tarafta bellek/kuyruk eğilimi. Yerel ekran döngüsü bunun yerine geçmez.
+2. **Uzun uçtan uca kararlılık:** 3 Aralık Wi-Fi laptopta 360 sn tekrar ve 19428/19428 gerçek alıcı sonucu geçti ([kayıt](wifi-laptop-validation-20261203.md)); bu 30 dk kabulünü kapatmaz. 27 Kasım Ethernet denemesi 302 sn’de ACK zaman aşımıyla durdu; 30 dk geçmedi ([kanıt ve tanılama](windows-validation-20261127.md)). Hedef en az 30 dakika gerçek alıcı, 20 bağlantı/kopma döngüsü; iki tarafta bellek/kuyruk eğilimi. Yerel ekran döngüsü bunun yerine geçmez.
 3. **ACK / düşük FPS araştırması:** önceki 54 sn zaman aşımı ve değişken 6–47 FPS durumlarını aynı kaynakla tekrar üretme; capture/encoder/ağ/decoder/onay aşamalarını ayırma. Önceki başarılı koşu kök nedenin çözüldüğü anlamına gelmez.
 4. **Görüntü kabulü:** metin/kaydırma, renk aralığı, netlik, ölçülmüş uçtan uca gecikme ve gerçek GPU decoder kullanımı. Mac/Windows saatleri doğrulanmadan farklarına gecikme denmez.
 5. **Alıcı arayüzü:** farklı DPI, yüksek kontrast, pencere yeniden boyutlandırma, F11/Esc, ekran/GPU değişimi. CI geometrisi gerçek kullanıcı cihazının yerine geçmez.
@@ -41,6 +41,7 @@ Tarayıcı alıcısı, ses, 4K/HDR/HEVC, internet üzerinden erişim, çoklu al�
 
 ## Kanıtların okunması
 
+- [3 Aralık Wi-Fi laptop](wifi-laptop-validation-20261203.md): 6 dk ve eşleşen alıcı sayaçları.
 - [27 Kasım Mac kontrolleri](mac-only-validation.md): bu çalışma içindeki gerçek sonuçlar ve açık sınırlar.
 - [Sürekli oturum](continuous-session.md): önceki gerçek Windows 180 sn ve sabit içerik sonuçları.
 - [Enerji kaydı](energy-validation.md): kısa ölçümün neden ürün enerji bütçesi vermediği.
