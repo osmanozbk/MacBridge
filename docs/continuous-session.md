@@ -79,3 +79,27 @@ Akış içindeki 40.012 sn süreç örneği: CPU ort %1.175 (bir çekirdek=100),
 Güncel açık işler: ilk 54 sn ACK hatasının kök nedenini yeniden üretmek, tekrarlı kopma ve gerçek kilit/uyku akışları, standart koşullu uzun bellek ve enerji/pil kabulü. Başarılı üç dakika ve bir dakika statik koşular bu kapsamların yerine geçmez.
 
 Sonraki gerçek alıcı Durdur / Ethernet kablo kopması, boşta CPU ve yeniden bağlantı kontrolleri: [Kopma doğrulaması](disconnection-validation.md). Bu kontrollerde kapatma ve yeniden bağlantı geçti; kesin kopma gecikmesi ve yalnız keepalive ile sessiz kopma kabulü ölçülmedi.
+
+
+## 3 Aralık — günlük kullanım limitlerinin denetimi
+
+Kullanıcı normal iş yükünde akıcılığın iyi olduğunu bildirdi; ek uzun deney istenmedi. Mac arayüzü, DisplaySession/CaptureExperiment/VideoValidationRun, Windows dinleyici/eşleştirme/decoder yolları kontrol edildi. Bu değişiklik Mac'teki aktif kullanıcı oturumunu kapatmaz; kaynak değişikliği Windows alıcısındadır.
+
+| Sınır | Nerede geçerli? | Günlük aktarım |
+| --- | --- | --- |
+| 30 dakika otomatik durdurma | Yalnız `--continuous-test --seconds=1800` geliştirici çalıştırması; VideoValidationRun açıkça stop çağırır | Normal Ekran ekle/elle bağlantı bu çalıştırıcıya girmez; durationSeconds nil, oturum süre kotası yok |
+| 30 saniye yerel deney | Araçlar ve tanılama / menüdeki yerel kodlama deneyi | Windows'a normal bağlantıyı sınırlamaz |
+| 15 dakika TLS deneyi | receive handler olmayan tanılama dinleyicisi | Video dinleyicisinde CancelAfter uygulanmaz |
+| 15 dakika eşleştirme, bağlantı kurulduktan sonra 90 saniye işlem | İlk kısa kodlu eşleştirme penceresi; kriptografik başlangıç ayrıca 10 sn | Kaydedilmiş cihazın video oturumunu sonlandırmaz |
+| Mac bağlantı hazırlığı 10 sn; Windows TLS ve video başlangıcı 5 sn | Henüz hazır olmayan bağlantı/başlangıç okuması | Aktif oturumun toplam süresi değildir |
+| İlk kare ACK 2 sn, sonrakiler 250 ms; alıcı kuyruk yaşı 250 ms / yazma beklemesi 100 ms | Takılma/kopma ve kuyruk birikimi denetimi | Korundu; sessiz/sağlıklı statik ekranda oturum saati gibi işlemez |
+| Tek ağ kredisi, encoder kapasitesi 2, SCK queueDepth 3, paket 2 MiB | Bellek ve gecikme sınırları | Korundu; FPS için büyütülmedi |
+| 1 sn durum/izin/hata kontrolü; bağlantılar arasında 250 ms bekleme | Mevcut oturum sağlığı ve deneme aralığı | Toplam kullanım sınırı değil; yeni polling veya timer eklenmedi |
+
+**Bulunan ve düzeltilen günlük kısıt:** Windows dinleyicisinin 16 toplam bağlantı sayacı, başarılı kayıtlı Mac oturumlarından sonra da ilerliyordu. Artık video yolunda yalnız kayıtlı Mac'in pinli karşılıklı TLS doğrulaması tamamlandıktan sonra sayaç sıfırlanır. Böylece normal yeniden bağlantılar veya doğrulanmış Mac'in video hataları eski toplam kotayı tüketmez. Art arda 16 kimliği doğrulanamayan bağlantıda dinleyiciyi durdurma korunur; TLS tanılamasının toplam 16 deneme sınırı değişmez. Bir aktif bağlantı, bir pending socket, 250 ms deneme aralığı ve sertifika/kimlik kontrolleri korunur. Otomatik yeniden bağlantı eklenmedi; Mac'ten açıkça bağlanma davranışı aynıdır.
+
+Kısa otomatik doğrulama: gerçek localhost mTLS ile aynı dinleyicide 20 kayıtlı bağlantı (alternatif oturumlarda video hatası simülasyonu dahil) sonrası dinleme açık kaldı. Ayrı kontrolde TLS öncesi kapanan 16 bağlantı video handler'ına hiç girmedi; dinleyici durdu ve port bırakıldı. Mevcut iptal/keepalive ve hata tanılama kontrolleri de geçti. İlk test taslağı bağlantıları accept backlog'una hızla yığdığı için reset aldı; test her reddi bekleyecek şekilde sıralandı ve tekrar geçti. Bunlar gerçek Windows GPU veya 20 fiziksel cihaz bağlantı döngüsü kabulü değildir. Mac üzerinde win-x64 Release çapraz derleme 0 uyarı/hata ile geçti.
+
+API kontrolü (3 Aralık): [.NET AcceptTcpClientAsync](https://learn.microsoft.com/en-us/dotnet/api/system.net.sockets.tcplistener.accepttcpclientasync?view=net-10.0) iptal edilebilir asenkron bekleme sağlar; busy loop eklenmedi. [ClientCertificateRequired](https://learn.microsoft.com/en-us/dotnet/api/system.net.security.sslserverauthenticationoptions.clientcertificaterequired?view=net-10.0) tek başına sertifika varlığı garantisi değildir: mevcut pin callback'i, clientAccepted ve RemoteCertificate kontrolü geçmeden sayaç sıfırlanmaz veya video handler açılmaz.
+
+Test süreleri geliştirici kontrollerinde kalır; günlük kullanım için kaldırılmaları gerekmez. Sonraki tasarım değişikliğinde de normal bağlantı ile süreli deney eylemleri ayrı tutulmalıdır.
