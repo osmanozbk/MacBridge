@@ -1,5 +1,9 @@
 # Mac konsept arayüzü — 3 Aralık 2026
 
+## Son görsel sadeleştirme
+
+Kullanıcının son seçimine göre Mac ana ekranındaki laptop/monitör ve Wi-Fi çizimi kaldırıldı; referansın ikinci varyantındaki gibi iki ince halka ve tek, monokrom SF Symbols ekran simgesi kullanılıyor. Statik SwiftUI şekilleri; blur, animasyon veya yeni asset yok. Bağlantı/menü akışı, FPS üst sınırı ve geliştirici bayrağı değişmedi. İmzalı Mac Release derlemesi geçti; gerçek ana pencere ekran görüntüsünde sade simge, halkalar, başlık ve ana eylem incelendi. Yalnız dekoratif görünüm değiştiği için yeni medya/bağlantı testi başlatılmadı. Aşağıdaki çift ekran çizimi açıklaması ilk uyarlamanın geçmiş kaydıdır.
+
 ## Karar ve uygulama
 
 Kullanıcının `ChatGPT Image Dec 3, 2026 at 04_24_53 PM.png` ve `MacBridge Wireless Display UI Variations.png` görselleri tasarım referansıdır. İkinci konseptin kompakt, tek eylemli yapısı; ilk konseptin laptop/monitör ve mavi vurgu dili uyarlanmıştır. İşlevsiz Genel Bakış/Cihazlar sekmeleri veya sahte kullanılabilir cihaz listesi eklenmedi. Cihazlar yalnız Ekran ekle açıldığında aranır.
