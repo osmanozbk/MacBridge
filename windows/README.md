@@ -132,3 +132,21 @@ Kaynak koddan derleme artık **CMake 3.25+** da ister (Visual Studio Installer �
 Kaynak koddan ilk 0.1.7 çalıştırmasında C++ bağımlılıkları da derlenir; CI'da bu aşama yaklaşık 8 dakika sürdü, bilgisayara göre değişir. Terminalde `.cc/.cpp/.lib` ilerlemesi uygulamanın yavaş açılması değil derlemedir. Sonraki derlemeler artımlıdır. Hazır paketi çalıştırma bu aşamayı tamamen atlar.
 
 Güncel oturum davranışı ve doğrulama sınırları: [Sürekli aktarım](../docs/continuous-session.md).
+
+
+## Visual Studio değişiminden sonra eski CMake önbelleği — 3 Aralık 2026
+
+Native video DLL derlenip eşleştirme adımında “Visual Studio 17 2022 / could not find specified instance” çıkarsa, generated `build/pairing-native` ağacı eski Visual Studio kurulumunu tutuyor olabilir. Güncel script video ve eşleştirme için aynı vswhere seçimini kullanır: VS 2022 için v143 / Visual Studio 17 2022, VS 2026 için v145 / Visual Studio 18 2026; x64 ve instance yolu açıkça CMake'e verilir.
+
+Seçilen Visual Studio'nun bundled CMake'i önceliklidir; uygun değilse PATH'teki sürüm kontrol edilir. **VS 2022 için CMake 3.25+, VS 2026 için CMake 4.2+** gerekir. Uygun CMake yoksa Installer'daki Windows için C++ CMake araçlarını kurma/güncelleme mesajı verilir. Kullanıcının PATH'i değiştirilmez.
+
+Önbellekteki generator, platform veya instance farklıysa yalnızca yeniden üretilebilir `build/pairing-native` klasörü temizlenir; FetchContent alt derlemeleri de eski instance tutabildiğinden sadece üst CMakeCache dosyası silinmez. Bu durumda bağımlılıklar tekrar indirilebilir ve ilk derleme uzayabilir. Aynı seçimde sonraki derlemeler artımlıdır; her çalıştırmada temizlenmez. Kaynak dosyaları, Windows sertifika deposu ve eşleştirme kayıtları bu işlemden etkilenmez.
+
+Güncelleme ve çalıştırma:
+
+```powershell
+git pull --ff-only
+dotnet run --project .\windows\MacBridge.Receiver.csproj -c Release
+```
+
+Windows CI'daki isteğe bağlı `verify_cache_migration` kontrolü, geçersiz eski generator/instance ile gerçek native derlemeyi ve ikinci derlemede uyumlu önbelleğin korunmasını sınar. Laptopta gerçek çalıştırma ayrıca doğrulanır. Kaynaklar (3 Aralık UTC): [CMake VS 2026 generator](https://cmake.org/cmake/help/latest/generator/Visual%20Studio%2018%202026.html) desteği 4.2'de başlar ve instance seçimini tanımlar; [CMAKE_GENERATOR_INSTANCE](https://cmake.org/cmake/help/latest/variable/CMAKE_GENERATOR_INSTANCE.html) kuruluma bağlı build ağacını açıklar. Mac/runtime protokolü değişmez.
