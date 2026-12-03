@@ -4,7 +4,6 @@ import SwiftUI
 struct ControlView: View {
     let session: DisplaySession
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.colorScheme) private var colorScheme
     @AppStorage("appearancePreference") private var appearancePreference = "system"
     @State private var permissionGranted = false
     @State private var showingSetup = false
@@ -15,16 +14,6 @@ struct ControlView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 30) {
-                HStack {
-                    HStack(spacing: 8) {
-                        Image(systemName: "display.2").foregroundStyle(.blue).accessibilityHidden(true)
-                        Text("MacBridge").font(.headline)
-                    }
-                    Spacer()
-                    Button("Kurulum ve yardım", systemImage: "questionmark.circle") { showingSetup = true }
-                        .labelStyle(.iconOnly).buttonStyle(.borderless).help("Kurulum ve yardım")
-                }
-
                 ConnectionCard(
                     session: session, permissionGranted: permissionGranted,
                     receiverName: receiverName, requestPermission: requestPermission,
@@ -48,11 +37,6 @@ struct ControlView: View {
                         Text("Yalnızca ikinci ekranın paylaşılır.").foregroundStyle(.tertiary)
                     }
                     Spacer()
-                    Button("Ekran ayarları", systemImage: "slider.horizontal.3") {
-                        if let url = URL(string: "x-apple.systempreferences:com.apple.Displays-Settings.extension") {
-                            NSWorkspace.shared.open(url)
-                        }
-                    }.labelStyle(.iconOnly).buttonStyle(.borderless).help("macOS ekran ayarlarını aç")
                 }
                 .font(.caption).foregroundStyle(.secondary)
 
@@ -67,13 +51,16 @@ struct ControlView: View {
             .frame(maxWidth: 480)
             .frame(maxWidth: .infinity)
         }
-        .background {
-            ZStack {
-                LinearGradient(
-                    colors: colorScheme == .dark
-                        ? [Color(red: 0.095, green: 0.105, blue: 0.13), Color(red: 0.035, green: 0.04, blue: 0.05)]
-                        : [Color(red: 0.965, green: 0.975, blue: 0.995), Color(nsColor: .windowBackgroundColor)],
-                    startPoint: .topLeading, endPoint: .bottomTrailing)
+        .background(Color(nsColor: .windowBackgroundColor))
+        .toolbar {
+            ToolbarItemGroup {
+                Button("Ekran ayarları", systemImage: "slider.horizontal.3") {
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.Displays-Settings.extension") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }.help("macOS ekran ayarlarını aç")
+                Button("Kurulum ve yardım", systemImage: "questionmark.circle") { showingSetup = true }
+                    .help("Kurulum ve yardım")
             }
         }
         .frame(minWidth: 380, minHeight: 520)

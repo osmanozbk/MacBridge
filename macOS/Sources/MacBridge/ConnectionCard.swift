@@ -51,7 +51,7 @@ struct ConnectionCard: View {
                     HStack {
                         ProgressView().controlSize(.small)
                         Spacer()
-                        Button("Vazgeç") { Task { await session.stop() } }
+                        Button("Vazgeç") { Task { await session.stop() } }.nativeActionStyle()
                     }
                 } else if session.isStreaming {
                     Button {
@@ -59,20 +59,21 @@ struct ConnectionCard: View {
                     } label: {
                         Label("Bağlantıyı kes", systemImage: "stop.fill").frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.bordered).controlSize(.large)
+                    .nativeActionStyle().controlSize(.large)
                 } else if session.experiment.isRunning || session.experiment.isTransitioning {
                     Button("Yerel deneyi durdur") { Task { await session.stopExperiment() } }
+                        .nativeActionStyle()
                         .disabled(session.experiment.isTransitioning)
                 } else if !permissionGranted {
                     Button(action: requestPermission) {
                         Label("Ekran izni ver…", systemImage: "lock.open").frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent).tint(.blue).controlSize(.large)
+                    .nativeActionStyle(prominent: true).controlSize(.large)
                 } else {
                     Button(action: addScreen) {
                         Label("Ekran ekle…", systemImage: "plus").frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent).tint(.blue).controlSize(.large)
+                    .nativeActionStyle(prominent: true).controlSize(.large)
                     .disabled(!session.canStartSession)
                 }
             }

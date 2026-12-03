@@ -17,8 +17,7 @@ struct StatusMenu: View {
                 HStack(spacing: 12) {
                     Image(systemName: "display.2")
                         .font(.title2).foregroundStyle(.blue)
-                        .frame(width: 44, height: 44)
-                        .background(.quaternary, in: .rect(cornerRadius: 12))
+                        .frame(width: 36, height: 36)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) {
                         Text("MacBridge").font(.headline)
@@ -38,13 +37,13 @@ struct StatusMenu: View {
                     Button(session.isBusy ? "Vazgeç" : "Aktarımı durdur", systemImage: "stop.fill") {
                         Task { await session.stop() }
                     }
-                    .controlSize(.large).frame(maxWidth: .infinity)
+                    .nativeActionStyle().controlSize(.large).frame(maxWidth: .infinity)
                 }
                 Button("MacBridge’i aç…", systemImage: "macwindow") {
                     openWindow(id: "control")
                     NSApplication.shared.activate()
                 }
-                .buttonStyle(.borderedProminent).tint(.blue).controlSize(.large)
+                .nativeActionStyle(prominent: true).controlSize(.large)
                 .frame(maxWidth: .infinity)
                 Divider()
                 HStack {
