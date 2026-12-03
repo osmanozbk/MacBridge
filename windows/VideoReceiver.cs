@@ -75,7 +75,7 @@ internal static class VideoReceiver
             await ready.Task.WaitAsync(session.Token);
             await stream.WriteAsync("MBV1"u8.ToArray(), session.Token);
             await stream.FlushAsync(session.Token);
-            progress.Report(new($"Video alıcısı hazır · 1080p/{frameRate} · D3D11 NV12"));
+            progress.Report(new($"Video alıcısı hazır · 1080p/{frameRate} · D3D11 NV12", Kind: ProbeUpdateKind.Receiving));
             var reader = new VideoProtocol.Reader();
             var lastReport = Stopwatch.GetTimestamp();
             while (await reader.ReadAsync(stream, session.Token) is { } frame)
@@ -107,7 +107,7 @@ internal static class VideoReceiver
             ExceptionDispatchInfo.Capture(receivingError).Throw();
         }
         if (received == 0 || rendered == 0) throw new IOException("Görüntü gösterilemedi; decoder/sürücü çıktısını kontrol edin.");
-        progress.Report(new($"Video tamamlandı · Gelen: {received} · Gösterilen: {rendered}\n" + timings.GetSnapshot().Describe()));
+        progress.Report(new($"Video tamamlandı · Gelen: {received} · Gösterilen: {rendered}\n" + timings.GetSnapshot().Describe(), Kind: ProbeUpdateKind.Completed));
     }
 
     [DllImport("MacBridge.Video.dll", ExactSpelling = true)]

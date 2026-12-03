@@ -42,10 +42,10 @@ internal static class VideoListenerChecks
         var macPin = mac.GetCertHashString(HashAlgorithmName.SHA256);
         const int port = 54436;
         using var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(15));
-        var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var ready = new TaskCompletionSource<ProbeUpdate>(TaskCreationOptions.RunContinuationsAsynchronously);
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var exited = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var progress = new Progress<ProbeUpdate>(update => { Console.WriteLine(update.Message); if (update.Fingerprint != null) ready.TrySetResult(); });
+        var progress = new Progress<ProbeUpdate>(update => { Console.WriteLine(update.Message); if (update.Fingerprint != null) ready.TrySetResult(update); });
         async Task Receive(SslStream stream, CancellationToken token)
         {
             entered.TrySetResult();
@@ -56,7 +56,8 @@ internal static class VideoListenerChecks
         try
         {
             if (await Task.WhenAny(server, ready.Task) == server) await server;
-            await ready.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            var readyUpdate = await ready.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            Require(readyUpdate.Kind == ProbeUpdateKind.Listening, "A bound listener must report listening state");
             using var tcp = new TcpClient();
             await tcp.ConnectAsync(IPAddress.Loopback, port, cancellation.Token);
             using var tls = new SslStream(tcp.GetStream(), false, (_, cert, _, _) =>
@@ -86,10 +87,10 @@ internal static class VideoListenerChecks
         string receiverPin, string macPin, int port)
     {
         using var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-        var reported = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var reported = new TaskCompletionSource<ProbeUpdate>(TaskCreationOptions.RunContinuationsAsynchronously);
         var progress = new Progress<ProbeUpdate>(update =>
         {
-            if (update.Message.Contains("frame snapshot marker")) reported.TrySetResult(update.Message);
+            if (update.Message.Contains("frame snapshot marker")) reported.TrySetResult(update);
         });
         Task FailAfterAuthentication(SslStream stream, CancellationToken token)
         {
@@ -111,8 +112,9 @@ internal static class VideoListenerChecks
                 ClientCertificates = new X509CertificateCollection { mac },
                 EnabledSslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13
             }, cancellation.Token);
-            var message = await reported.Task.WaitAsync(TimeSpan.FromSeconds(5));
-            if (!message.Contains("decoder root marker")) throw new InvalidOperationException("Root error was lost");
+            var update = await reported.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            if (update.Kind != ProbeUpdateKind.Error) throw new InvalidOperationException("Video failure lost its error state");
+            if (!update.Message.Contains("decoder root marker")) throw new InvalidOperationException("Root error was lost");
         }
         finally
         {
