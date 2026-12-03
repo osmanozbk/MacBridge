@@ -37,11 +37,11 @@ Microsoft Fluent/ThemeMode kaynakları da incelendi; resmi rehber deneysel durum
 - Son CI'da gerçek WPF/native child yerleşim testi: görüntü normal pencerede alanın çoğunu, tam ekranda tüm client piksellerini kaplar; F11/Esc önceki normal/büyütülmüş durumu geri getirir. Minimum 480×520 pencerede tanılama açılınca alt kontroller pencere dışında kalmaz; günlük eylemler görünür kalır. Tam ekranda sentetik Completed/Error progress verildiğinde çerçeve ve durum görünür, hatada tanılama açılır. Bu son iki kontrol gerçek GPU/ağ kesilmesi değildir, UI regresyon senaryosudur.
 - CI'ın `layout-windowed.png`, `layout-compact.png` ve son `layout-error.png` görselleri incelendi; temel metin/eylemlerde çakışma görülmedi. RenderTargetBitmap yerleşimi gösterir, native GPU video piksellerini yakalamaz. Güven kaydı/kimlik/dinleyici açmadan çalıştırılan UI fixture'ında bağlantı düğmelerinin pasif görünmesi beklenir.
 - Mac'teki kısa bağlı oturum 16 sn / 28 kodlanan / 28 Windows onaylı kareydi; içerik çoğunlukla sabitti. Durdurma sonrası Sanal ekran → Kapalı, Kaldır ve yerel başlat düğmeleri pasif görüldü; rehber Esc ile kapandı. Bu kısa koşudan hareketli içerik FPS'i veya enerji sonucu çıkarılmaz.
-- Kısa kod, izin verilmemiş durum, tam VoiceOver, yüksek kontrast/DPI ve bütün pencere boyutları bu GUI kontrolünde geçti sayılmaz. Kullanıcı cihazında güncel Windows arayüzü ve 30 dakikalık test için hazırlık istendi; yanıt gelmeden başlatılmadı.
+- Kısa kod, izin verilmemiş durum, tam VoiceOver, yüksek kontrast/DPI ve bütün pencere boyutları bu GUI kontrolünde geçti sayılmaz. Sonrasında kullanıcı hazır olduğunu bildirdi ve [30 dakikalık koşu](wifi-long-validation-20261203.md) tamamlandı; tam ekranın otomatik kapanması ayrıca teyit edilmedi.
 
 ## Kurulumdan önce açık kabul
 
-1. Aynı gerçek alıcıda en az 30 dk aktarım ve aynı süreçte 20 bağlantı döngüsü; önceki masaüstü ACK kopması açıklığa kavuşturulacak.
+1. Wi-Fi laptopta 30 dk tek oturum geçti ([85514/85514 sonucu](wifi-long-validation-20261203.md)); 47.5 FPS hedefin altında. Aynı süreçte 20 gerçek bağlantı döngüsü ve önceki masaüstü ACK kopmasının araştırılması açık.
 2. Gerçek içerikle kontrollü kapalı/sanal ekran/kodlama/Windows aktarımı kaynak karşılaştırması; bellek eğilimi ve ayrı pil ölçümü. Sentetik şerit CPU'su ürün bütçesi değildir.
 3. Fiziksel uyku/uyanma, izin ret/geri verme, Spaces/pencere dönüşü; bunlar kullanıcı ve macOS güvenlik arayüzü gerektiren kontrollerdir.
 4. Güncel Windows arayüzüyle kullanıcı cihazında görüntü, F11/Esc, farklı DPI, metin netliği ve donanım decoder kontrolü.
