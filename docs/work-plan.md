@@ -4,7 +4,7 @@ Mac ana bilgisayar, Windows yalnızca görüntü alıcısıdır. Öncelik Mac ü
 
 ## Güncel ürün aşaması
 
-Kurulum ve dağıtım kullanıcı kararıyla sonraya bırakıldı. Günlük bağlantı ve ilk kullanım arayüzü sadeleştiriliyor; teknik kabul açıkları kapanmadan üretim hazır denmeyecek. [3 Aralık ürün çalışması ve doğrulaması](product-beta.md).
+Kurulum ve dağıtım kullanıcı kararıyla sonraya bırakıldı. Günlük bağlantı ve ilk kullanım arayüzü sadeleştirildi; Mac GUI ve Windows CI kontrolü geçti; teknik kabul açıkları kapanmadan üretim hazır denmeyecek. [3 Aralık ürün çalışması ve doğrulaması](product-beta.md).
 
 ## A — Windows gerektirmeyen işler
 
@@ -22,7 +22,7 @@ Kurulum ve dağıtım kullanıcı kararıyla sonraya bırakıldı. Günlük bağ
 | Gerçek uyku/uyanma, ekran uyuması, oturum değişimi | Windows gerekmez; kullanıcı 27 Kasım'da fiziksel testleri sonraya bıraktı. Sentetik olaylar bunları kapatmaz. |
 | Ekran kaydı / yerel ağ izni ret ve geri verme | Kullanıcının macOS güvenlik arayüzünde işlem yapması gerekir; otomatik olarak izin değiştirilmez. Sonraya bırakıldı. |
 | Diğer uygulamalar / Spaces / elle ekran düzeni | Safari test penceresini sanal ekrana taşıma/tam ekran modu ve aktif yakalamada Kaldır denendi. Fiziksel ekrana dönüş/Spaces ve Sistem Ayarları üzerinden değişiklikler ayrıca doğrulanmalı. |
-| VoiceOver / klavyeyle kullanım | Yardım AX etiketleri ve Return ile kapatma geçti; tam klavye dolaşımı/VoiceOver açık. AX etiketlerinin varlığı tam VoiceOver kabulü sayılmaz. |
+| VoiceOver / klavyeyle kullanım | 3 Aralık rehberden cihaz seçimine geçiş ve Esc ile rehber kapatma geçti; tam klavye dolaşımı/VoiceOver açık. AX etiketlerinin varlığı tam VoiceOver kabulü sayılmaz. |
 | Yerel A/B enerji karşılaştırması | Windows gerekmez, fakat sabit parlaklık/güç/arka plan ve tekrarlı uzun ölçüm gerekir. Mevcut kısa enerji kaydı yeterli değil. Yönetici powermetrics doğrulaması kullanıcıda kalır. |
 | Genel Mac dağıtımı | Windows gerekmez; Developer ID/notarization için uygun imza/Apple hesap erişimi (bu Mac’te Developer ID kimliği 0), Gatekeeper için başka temiz Mac gerekir. Yerel geliştirme imzası yeterli değildir. |
 
