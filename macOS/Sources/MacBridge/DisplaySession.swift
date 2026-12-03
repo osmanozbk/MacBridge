@@ -15,6 +15,8 @@ final class DisplaySession {
     private(set) var streamedFrames = 0
     private(set) var streamStatistics: VideoTransferStatistics?
     @ObservationIgnored private var videoLink: VideoLink?
+    @ObservationIgnored private var browserLink: BrowserVideoLink?
+    @ObservationIgnored var browserDidStop: (@MainActor () -> Void)?
     private(set) var errorMessage: String?
     @ObservationIgnored private let bridge = MBVirtualDisplay()
     @ObservationIgnored private var stopOperation: Task<Void, Never>?
@@ -33,7 +35,9 @@ final class DisplaySession {
 
     init() {
         experiment.onStopped = { [weak self] in
-            guard let self, self.isStreaming, let link = self.videoLink else { return }
+            guard let self, self.isStreaming else { return }
+            if self.browserLink != nil { Task { await self.stop() }; return }
+            guard let link = self.videoLink else { return }
             Task {
                 await link.finish()
                 self.streamStatistics = link.statistics
@@ -45,6 +49,7 @@ final class DisplaySession {
             guard let self else { return }
             self.experiment.suspendImmediately()
             self.videoLink?.close()
+            self.browserLink?.close()
             Task { await self.stop() }
         }
     }
@@ -129,6 +134,36 @@ final class DisplaySession {
         }
     }
 
+    func startBrowserStreaming(link: BrowserVideoLink, durationSeconds: Int?,
+                               prepareDisplay: @escaping @MainActor (CGDirectDisplayID) throws -> Void) {
+        guard canStartSession, !isBusy, !isStopping, !hasDisplay else {
+            streamError = "Tarayıcı için boş ve etkin bir ekran oturumu gerekli."
+            let completion = browserDidStop; browserDidStop = nil; completion?()
+            return
+        }
+        browserLink = link
+        errorMessage = nil; streamError = nil
+        isBusy = true
+        operation = Task { [self] in
+            defer { if !isStopping { isBusy = false } }
+            do {
+                try Task.checkCancellation()
+                guard CGPreflightScreenCaptureAccess() else { throw MediaPipelineError.permissionRequired }
+                try await createOwnedDisplay()
+                guard canStartSession, bridge.displayID == displayID else { throw MediaPipelineError.invalidDisplay }
+                try prepareDisplay(displayID)
+                await experiment.start(displayID: displayID, frameRate: 60, durationSeconds: durationSeconds,
+                                       videoLink: link, externalFailure: { link.failureMessage })
+                guard experiment.isRunning else { throw ProbeFailure(experiment.errorMessage ?? "Tarayıcı yakalaması başlayamadı.") }
+                isStreaming = true
+                print("{\"type\":\"browser-active\"}"); fflush(stdout)
+            } catch {
+                if !(error is CancellationError) { streamError = error.localizedDescription }
+                Task { await self.stop() }
+            }
+        }
+    }
+
     func requestScreenPermission() {
         if !CGRequestScreenCaptureAccess() {
             errorMessage = "Sistem Ayarları > Gizlilik ve Güvenlik > Ekran Kaydı bölümünden izin verip uygulamayı yeniden açın."
@@ -179,6 +214,7 @@ final class DisplaySession {
         systemPauseCount += 1
         experiment.suspendImmediately()
         videoLink?.close()
+        browserLink?.close()
         operation?.cancel()
         Task {
             await stop()
@@ -194,6 +230,7 @@ final class DisplaySession {
         displayChangeStopCount += 1
         experiment.suspendImmediately()
         videoLink?.close()
+        browserLink?.close()
         Task {
             await stop()
             errorMessage = "Sanal ekran yapılandırması değişti; oturum durduruldu."
@@ -201,6 +238,11 @@ final class DisplaySession {
     }
 
     func stop() async {
+        if let browserLink {
+            streamedFrames = browserLink.frames
+            browserLink.close()
+            self.browserLink = nil
+        }
         if let videoLink {
             if let failure = videoLink.failureMessage { streamError = failure }
             streamStatistics = videoLink.statistics
@@ -235,6 +277,9 @@ final class DisplaySession {
         await cleanup.value
         stopOperation = nil
         isBusy = false
+        let completion = browserDidStop
+        browserDidStop = nil
+        completion?()
     }
 
     private func extendDisplay() async throws -> Bool {

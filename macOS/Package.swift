@@ -12,7 +12,7 @@ let package = Package(
             cSettings: [.unsafeFlags(["-fobjc-arc"])],
             linkerSettings: [.linkedFramework("CoreGraphics")]
         ),
-        .executableTarget(name: "MacBridge", dependencies: ["VirtualDisplayBridge"]),
+        .executableTarget(name: "MacBridge", dependencies: ["VirtualDisplayBridge"], resources: [.copy("BrowserAssets")]),
         .testTarget(name: "VirtualDisplayTests", dependencies: ["VirtualDisplayBridge", "MacBridge"])
     ]
 )

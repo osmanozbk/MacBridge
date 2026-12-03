@@ -5,7 +5,7 @@ import Security
 
 /// One reserved raw/encoded frame until the receiver acknowledges decoder input.
 /// A reused deadline source bounds stalls without polling or per-frame tasks.
-final class VideoLink: @unchecked Sendable {
+final class VideoLink: VideoFrameSink, @unchecked Sendable {
     private let queue = DispatchQueue(label: "local.macbridge.video-network", qos: .userInitiated)
     private let lock = NSLock()
     let collectTimings: Bool

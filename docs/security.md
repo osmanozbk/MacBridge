@@ -56,3 +56,8 @@ Kilit/uyku işleyicisinin ilk düzeltmesi eklendi; otomatik yeniden başlatma yo
 Eski tek taraflı geliştirici dinleyicisi yalnızca sabit dört bayt cevap verir; istemci yetkilendirmesi veya görüntü oturumu açmaz. 0.1.3 normal Windows arayüzü sadece kayıtlı Mac kimliğini mTLS ile doğrulayan dinleyiciyi açar. Mac tam alıcı sertifika pinini ve SSL trust politikasını doğrular. Geçici kimlik, kullanıcı anahtar deposu ve sınırlar [TLS kaydında](tls-probe.md). Bu kod yolu karşılıklı güven/oturum yetkilendirmesi tamamlanmadan video taşıyamaz.
 
 0.1.4 video başlangıcı mTLS’ye ek olarak sabit profil/decoder hazır cevabı ister. Boyut tahsisten önce kontrol edilir; sıra/zaman/SPS/PPS/IDR ve onay sırası zorunludur. Tek kredi, 2 MiB access unit ve onay deadline’ı uygulanır. Tanılama komutu loopback dışında açık pinle üretim eş kaydını atlayamaz. [Sözleşme ve kabul sınırları](video-stream.md).
+
+
+## 3 Aralık — ayrı tarayıcı prototipi
+
+Yalnız açık `--browser-experiment` komutu yerel tarayıcı prototipini başlatır; normal başlangıç ve native mTLS eşleştirmesi değişmez. Loopback dışında TLS zorunludur, rastgele oturum capability’si ve Origin doğrulanır; decoder-ready olmadan capture yoktur. Kalıcı tarayıcı güveni uygulanmadı. Kullanıcı sertifika kurdurma akışını reddetti; hiçbir root trust değişikliği yapılmadı. Ürün için dış alan adı/sertifika hizmeti veya WebRTC eklenmedi. Gerçek durum, tehdit sınırları ve doğrulama [tarayıcı deneyindedir](browser-experiment.md).

@@ -11,13 +11,13 @@ final class HardwareEncoder: @unchecked Sendable {
     let usesHardware: Bool
     let hardwarePropertyAvailable: Bool
     let frameRate: Int
-    private let videoLink: VideoLink?
+    private let videoLink: (any VideoFrameSink)?
     private let onSample: (@Sendable (CMSampleBuffer) -> Void)?
     private let sessionLock = NSLock()
     private var session: VTCompressionSession?
     private var lastTimestamp = CMTime.invalid
 
-    init(frameRate: Int, onSample: (@Sendable (CMSampleBuffer) -> Void)? = nil, videoLink: VideoLink? = nil) throws {
+    init(frameRate: Int, onSample: (@Sendable (CMSampleBuffer) -> Void)? = nil, videoLink: (any VideoFrameSink)? = nil) throws {
         counters = EncodingCounters(collectCaptureTiming: videoLink?.collectTimings == true)
         self.videoLink = videoLink
         self.onSample = onSample

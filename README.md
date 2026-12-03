@@ -20,6 +20,8 @@ Ana hedef Mac üzerinde düşük pil, CPU ve bellek maliyetidir. Bu aşamada 50�
 
 Güncel durum: **[kişisel kullanım planı ve ertelenen kontroller](docs/work-plan.md)**. Son aktarım sonucu: [3 Aralık Wi-Fi laptop, 30 dakika](docs/wifi-long-validation-20261203.md). [Kurulum öncesi ürün çalışması](docs/product-beta.md).
 
+Tarayıcı alıcısı ayrı bir deney dalındadır; günlük sürüme eklenmedi. [Deney, doğrulama ve geri dönüş kaydı](docs/browser-experiment.md).
+
 ## Mac'i derleme ve kurma
 
 Komutlar depo kökünde çalışır. Mevcut proje Swift tools 6.2+, Xcode ve CMake 3.25+ ister. Derleme hedefi macOS 14'tür; private sanal ekran API'si nedeniyle bu alt sınır bütün macOS sürümlerinde ürün desteği garantisi değildir. Gerçek test ortamları ilgili doğrulama belgelerinde kayıtlıdır.

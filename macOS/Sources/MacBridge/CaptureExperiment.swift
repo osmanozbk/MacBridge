@@ -23,7 +23,7 @@ final class CaptureExperiment {
     @ObservationIgnored private let mediaQueue = DispatchQueue(label: "local.macbridge.media", qos: .userInitiated, autoreleaseFrequency: .workItem)
 
     func start(displayID: CGDirectDisplayID, frameRate: Int, durationSeconds: Int? = 30,
-               videoLink: VideoLink? = nil,
+               videoLink: (any VideoFrameSink)? = nil,
                externalFailure: (@Sendable () -> String?)? = nil) async {
         guard !isRunning, !isTransitioning else { return }
         isTransitioning = true
