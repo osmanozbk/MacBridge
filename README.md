@@ -7,14 +7,14 @@ Mac ana bilgisayardır; ikinci ekrandaki uygulamalar da Mac'te çalışır. Wind
 ## Mevcut durum
 
 - Mac'te 1920 × 1080 sanal genişletilmiş ekran, ScreenCaptureKit yakalama ve donanım VideoToolbox H.264 kodlama uygulanmıştır.
-- Windows'ta .NET 10/WPF arayüzü, Media Foundation/Direct3D 11 video ve F11/Esc tam ekran vardır. Gerçek görüntü ve üç dakikalık aktarım doğrulandı; uzun GPU/netlik/gecikme kabulü açık.
+- Windows'ta .NET 10/WPF arayüzü, Media Foundation/Direct3D 11 video ve F11/Esc tam ekran vardır. Gerçek görüntü ve Wi-Fi laptopta 30 dakikalık tek oturum doğrulandı; ortalama 47.5 FPS. GPU/netlik/gecikme ve bağlantı döngüsü kabulü açık.
 - Yerel cihaz keşfi ve iki tarafta aynı kısa kodun onayıyla ilk eşleştirme çalışır. Kayıtlı cihaza normal bağlantıda IP veya parmak izi taşınmaz. Video hattı pin doğrulamalı karşılıklı TLS kullanır.
 - Günlük aktarım süre sınırı olmadan çalışır. Kullanıcı durdurması, bağlantı hatası veya kilit/uyku gibi olaylarda kapanır; kendiliğinden yeniden başlamaz. Gerçek kilit ve Ethernet kopması sınandı; gerçek uyku/uyanma ve izin geri çekme kabulü açık.
 - Mac 0.1.8'de sade kontrol penceresi, menü çubuğu, ilk kullanım rehberi, yardım ve kalıcı görünüm/FPS tercihleri vardır. Yerel kişisel installer ve DMG/ZIP hazırlanır; genel dağıtım/notarization tamamlanmamıştır.
 
 Ana hedef Mac üzerinde düşük pil, CPU ve bellek maliyetidir. Bu aşamada 50–60 FPS yeterlidir; sabit 60 için ek kuyruk/yük oluşturulmaz. Kısa testlerde hedefe ulaşan ve altında kalan koşular vardır. Uzun enerji/pil ölçümü ve sayısal ürün bütçeleri henüz tamamlanmadı. Güvenlik performans uğruna kapatılmaz.
 
-Güncel işler iki gruptadır: **[Windows gerektirmeyen / gerçek Windows gereken işler](docs/work-plan.md)**. Son aktarım sonucu: [3 Aralık Wi-Fi laptop, 6 dakika](docs/wifi-laptop-validation-20261203.md). [Kurulum öncesi ürün çalışması](docs/product-beta.md).
+Güncel işler iki gruptadır: **[Windows gerektirmeyen / gerçek Windows gereken işler](docs/work-plan.md)**. Son aktarım sonucu: [3 Aralık Wi-Fi laptop, 30 dakika](docs/wifi-long-validation-20261203.md). [Kurulum öncesi ürün çalışması](docs/product-beta.md).
 
 ## Mac'i derleme ve kurma
 
