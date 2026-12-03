@@ -44,6 +44,15 @@ internal static class Program
             PressKey(window, Key.F11);
             Require(window.WindowState == WindowState.Maximized && window.WindowStyle == WindowStyle.SingleBorderWindow,
                 "F11 must restore an originally maximized window");
+            window.WindowState = WindowState.Normal; Pump(window);
+            PressKey(window, Key.F11); CheckFullscreen(window);
+            window.ApplyProbeUpdate(new ProbeUpdate("Session complete", Kind: ProbeUpdateKind.Completed), video: true); Pump(window);
+            Require(window.WindowStyle == WindowStyle.SingleBorderWindow, "Session completion must reveal its status outside fullscreen");
+            PressKey(window, Key.F11); CheckFullscreen(window);
+            window.ApplyProbeUpdate(new ProbeUpdate("Connection interrupted", Kind: ProbeUpdateKind.Error), video: true); Pump(window);
+            Require(window.WindowStyle == WindowStyle.SingleBorderWindow && settings.IsExpanded, "Connection errors must reveal recovery and diagnostics");
+            SaveView(window, "build/layout-error.png");
+            settings.IsExpanded = false;
             window.WindowState = WindowState.Normal;
             window.Width = window.MinWidth; window.Height = window.MinHeight; Pump(window);
             Require(video.ActualWidth > 0 && video.ActualHeight >= 100, "Compact window must keep a visible video area");
