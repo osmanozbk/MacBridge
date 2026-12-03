@@ -1,3 +1,39 @@
+# Mac konsept arayüzü — 3 Aralık 2026
+
+## Karar ve uygulama
+
+Kullanıcının `ChatGPT Image Dec 3, 2026 at 04_24_53 PM.png` ve `MacBridge Wireless Display UI Variations.png` görselleri tasarım referansıdır. İkinci konseptin kompakt, tek eylemli yapısı; ilk konseptin laptop/monitör ve mavi vurgu dili uyarlanmıştır. İşlevsiz Genel Bakış/Cihazlar sekmeleri veya sahte kullanılabilir cihaz listesi eklenmedi. Cihazlar yalnız Ekran ekle açıldığında aranır.
+
+- Ana pencere: statik SwiftUI ekran çizimi, sade açıklama, tek bağlantı eylemi; bağlı durumda gerçek seçilen cihaz adı ve Bağlantıyı kes eylemi.
+- Koyu görünümde mat koyu arka plan, açık görünümde hafif soğuk ton; sistem/açık/koyu tercihi korunur. Başlangıç boyutu 440×600, minimum 380×520; içerik kaydırılabilir. Önceki pencere boyutunun sistemce hatırlanması mümkündür.
+- Menü çubuğu MenuBarExtra window stilinde küçük panel: durum, uygulamayı açma, aktarımı durdurma ve çıkış. FPS, kare sayacı ve deney düğmeleri günlük panelden çıkarıldı.
+- Günlük bağlantı yolları açıkça `frameRate: 60` gönderir; `preferredStreamFrameRate` kaydı okunmaz. 30/60 FPS ve yerel deney kodu geliştirici araçlarında/CLI'da korunur; günlük kullanıcıya sunulmaz. Bu 60 FPS üretim garantisi değil üst sınırdır; medya kuyruğu veya ACK süresi büyütülmedi.
+- Eski tanılama içerikleri `DeveloperToolsView` ve `DeveloperStatusMenu` içinde korunur. `DeveloperTools.isEnabled` yalnız başlatma ortamındaki `MACBRIDGE_DEVELOPER_TOOLS=1` ile açılır. Varsayılan akış bu görünümleri oluşturmaz. Bu bir yetkilendirme/güvenlik sınırı değildir; pin/mTLS doğrulaması değişmedi.
+
+PNG referansları bundle'a eklenmedi. Çizim SwiftUI şekilleri ve SF Symbols ile statiktir; raster/video asset, blur katmanı, yeni bağımlılık, sürekli animasyon, timer veya tarama yoktur. Pikseller UI state'ine taşınmadı. Ölçülmüş CPU/RAM/pil iyileşmesi iddia edilmez. Windows arayüzü/protokolü bu tasarım değişikliğinde değiştirilmedi.
+
+## Kaynak kararı
+
+Apple Native App Builder ve SwiftUI Pro rehberleri kullanıldı. Product Design Image to Code iş akışı web prototipleri içindir; bu iş native SwiftUI uygulamasında sürdürüldü. Xcode 27.2 (27B52) / Swift 6.4.2 ve macOS 14 deployment target korundu; SDK veya minimum OS yükseltilmedi.
+
+3 Aralık'ta fetch_apple_doc script'i DNS hatası verdi; aşağıdaki resmi Markdown sayfaları web aracıyla okunarak devam edildi:
+
+- [HIG Menus](https://developer.apple.com/design/human-interface-guidelines/menus): sık kullanılan eylemleri öne koyma ve mantıksal gruplama önerisi; günlük menü tanılama yığını olmaktan çıkarıldı.
+- [MenuBarExtraStyle.window](https://developer.apple.com/documentation/swiftui/menubarextrastyle/window): macOS 13+ popover benzeri pencere; mevcut macOS 14 hedefinde kullanıldı, harici popover altyapısı eklenmedi.
+- [LinearGradient](https://developer.apple.com/documentation/swiftui/lineargradient): macOS 10.15+ statik şekil stili; ekran ve arka plan çizimleri için kullanıldı. Sürekli hareket veya kare tabanlı çizim döngüsü yoktur.
+
+## Doğrulama ve sınırlar
+
+İmzalı Release uygulaması derlendi; normal Swift paketi 37 kayıtlı testle geçti, opt-in donanım/ekran testleri atlandı. Normal ana ekran AX ağacında FPS seçimi/bilgisi ve Araçlar ve tanılama yok. Yardım açma/kapama, Esc, açık ve koyu ana ekran görselleri, yeni eylemden cihaz seçimini açıp kapatma kontrol edildi. Görünüm tercihi deneme sonunda önceki Sistem değerine geri alındı.
+
+Menü ikonuna doğrudan erişim için CUA sistem uygulaması sorguları uzun zaman aşımı/yanıt gecikmesi verdi. Kullanıcı paneli açtıktan sonra uygulamanın kendi AX ağacı ve ekran görüntüsüyle doğrulandı: Bağlantıya hazır durumu, MacBridge’i aç, sürüm ve Çıkış göründü; FPS/tanılama/deney eylemi yoktu. MacBridge’i aç düğmesi ana pencereye döndü. Bağlı panelin durdurma eylemi bu turda gerçek akışta denenmedi. Bütün pencere boyutları, büyük metin ve VoiceOver ayrıca sınanmadı. Yeni uzun test, Windows bağlantısı, izin değişikliği veya eşleştirme yazımı yapılmadı; kullanıcı testini sonlandırdığını bildirdi.
+
+Geliştirici flag'inin açıldığı görünümler derlenir; yeniden kullanılmaları gerektiğinde ilgili yerel kontrol yapılabilir. Kullanıcı güncel tasarımı normal uygulama açılışıyla inceleyebilir. Kurulum/genel dağıtım bu işin dışındadır.
+
+---
+
+## Önceki arayüz kaydı
+
 # Mac arayüzü — 10 Kasım 2026
 
 Kullanıcı kalan kullanım limitini küçük bir UI iyileştirmesine ayırdı. Kapsam ana kontrol penceresi ve ekran ekleme sheet’inin görünümüdür. Medya protokolü, kuyruk/bitrate/FPS sınırları, cihaz güveni ve keşif yaşam döngüsü değiştirilmedi. Günlük/süresiz oturum geliştirmesi bu işin kapsamına alınmadı.

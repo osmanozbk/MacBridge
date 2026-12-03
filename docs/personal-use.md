@@ -21,7 +21,7 @@ Kod güncellemesi gönderildiğinde önce eski uygulamayı kapat, `git pull --ff
 1. Aynı yerel ağdaki Windows'ta **Bağlantıya hazır ol**'a bas.
 2. Mac'te **Ekran ekle…** ile kayıtlı bilgisayarını seç.
 3. Mac'teki pencerelerini ikinci masaüstüne taşı. Klavye ve trackpad Mac'te kullanılır.
-4. Windows'ta **F11** tam ekran, **Esc** geri dönüştür. Mac'te **Aktarımı durdur** sanal ekranı da kaldırır.
+4. Windows'ta **F11** tam ekran, **Esc** geri dönüştür. Mac'te **Bağlantıyı kes** (menüde **Aktarımı durdur**) sanal ekranı da kaldırır.
 
 İlk kez veya farklı Windows bilgisayarla bağlanırken önce Windows'ta **Mac ile eşleştir…** seç; Mac'te cihazı bulup iki taraftaki kısa kodu karşılaştır ve onayla. Aynı kayıtlı cihazda tekrar kod/IP/parmak izi taşıman gerekmez. Mevcut sürüm tek kayıtlı Windows kimliği tutar; farklı cihaz eşleştirmek öncekinin yerini alır.
 
@@ -29,9 +29,15 @@ Ekran kaydı veya yerel ağ izni istenirse macOS üzerinden ver. Mac kontrol pen
 
 ## Tercihler
 
-1080p ve 60 FPS üst sınırı mevcut varsayılandır; gerçek kadans içerik/ağa göre değişir. Daha düşük akıcılık tercih edersen bağlantıdan önce 30 FPS seçebilirsin. 30 dakikalık sentetik Wi-Fi koşusunda ortalama 47.5 FPS ölçüldü; bu her kullanımın sonucu değildir. Pil kazancı yüzdesi ölçülmedi.
+Günlük bağlantı 60 FPS üst sınırıyla çalışır; FPS seçimi veya bilgisi arayüzde gösterilmez. Gerçek kadans içerik ve ağa göre değişir; sabit 60 garantisi verilmez. Görünüm tercihi yardım penceresinde Sistem/Açık/Koyu olarak korunur.
 
-Tanılama araçlarını normal kullanımda açman gerekmez. Süreli şerit testi günlük bağlantı değildir; normal Ekran ekle bağlantısı sen durdurana veya hata/sistem olayına kadar sürer.
+Geliştirici araçları normal arayüzde gizlidir. Kodu silinmedi; gerektiğinde uygulama kapalıyken Terminal'den açıkça etkinleştirilebilir:
+
+```sh
+MACBRIDGE_DEVELOPER_TOOLS=1 ./build/MacBridge.app/Contents/MacOS/MacBridge
+```
+
+Bu yalnız o başlatmaya aittir; normal açılışta araçlar yine gizlidir. Menü çubuğundaki küçük panel durum, uygulamayı açma, aktarımı durdurma ve çıkış eylemlerini içerir. Süreli deneyler normal günlük bağlantıdan ayrıdır.
 
 ## Sorun olursa
 

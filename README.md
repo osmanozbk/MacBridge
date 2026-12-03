@@ -14,7 +14,7 @@ Mevcut işlevler kişisel günlük kullanım için sabitlendi. Kullanıcı karar
 - Windows'ta .NET 10/WPF arayüzü, Media Foundation/Direct3D 11 video ve F11/Esc tam ekran vardır. Gerçek görüntü ve Wi-Fi laptopta 30 dakikalık tek oturum doğrulandı; ortalama 47.5 FPS. GPU/netlik/gecikme ve bağlantı döngüsü kabulü açık.
 - Yerel cihaz keşfi ve iki tarafta aynı kısa kodun onayıyla ilk eşleştirme çalışır. Kayıtlı cihaza normal bağlantıda IP veya parmak izi taşınmaz. Video hattı pin doğrulamalı karşılıklı TLS kullanır.
 - Günlük aktarımda 30 dakika veya başka bir toplam süre kotası yoktur. Kullanıcı durdurması, bağlantı hatası veya kilit/uyku gibi olaylarda kapanır; kendiliğinden yeniden başlamaz. Gerçek kilit ve Ethernet kopması sınandı; gerçek uyku/uyanma ve izin geri çekme kabulü açık.
-- Mac 0.1.8'de sade kontrol penceresi, menü çubuğu, ilk kullanım rehberi, yardım ve kalıcı görünüm/FPS tercihleri vardır. Yerel kişisel installer ve DMG/ZIP hazırlanır; genel dağıtım/notarization tamamlanmamıştır.
+- Mac 0.1.8'de sade kontrol penceresi, menü çubuğu, ilk kullanım rehberi, yardım ve kalıcı görünüm tercihi vardır. Yerel kişisel installer ve DMG/ZIP hazırlanır; genel dağıtım/notarization tamamlanmamıştır.
 
 Ana hedef Mac üzerinde düşük pil, CPU ve bellek maliyetidir. Bu aşamada 50–60 FPS yeterlidir; sabit 60 için ek kuyruk/yük oluşturulmaz. Kısa testlerde hedefe ulaşan ve altında kalan koşular vardır. Uzun enerji/pil ölçümü ve sayısal ürün bütçeleri henüz tamamlanmadı. Güvenlik performans uğruna kapatılmaz.
 
@@ -47,13 +47,13 @@ Installer `~/Applications/MacBridge.app` altına kurar; DMG/ZIP `build/distribut
 2. MacBridge'de gerekiyorsa **Ekran izni ver…** ile macOS ekran kaydı iznini hazırla. Yerel ağ izni istenirse macOS üzerinden ver. Yeniden açılması gerekiyorsa uygulamayı kapat/aç.
 3. İlk kullanımda Windows'ta **Mac ile eşleştir…**, Mac'te **Ekran ekle…** seç. Bilgisayarını bulup iki ekrandaki kısa kodu karşılaştır ve iki tarafta onayla.
 4. Sonraki bağlantılarda Windows’ta **Bağlantıya hazır ol**'a basıp Mac'te kayıtlı bilgisayarını seç. Aynı kimlik korunuyorsa tekrar kod gerekmez.
-5. Mac uygulamalarını ikinci masaüstüne taşı. Mac'te **Aktarımı durdur** sanal ekranı da kaldırır. Kilit/uyku/kopma sonrası devam etmek için açıkça yeniden bağlan.
+5. Mac uygulamalarını ikinci masaüstüne taşı. Mac'te **Bağlantıyı kes** (menüde **Aktarımı durdur**) sanal ekranı da kaldırır. Kilit/uyku/kopma sonrası devam etmek için açıkça yeniden bağlan.
 
 Mac kontrol penceresi kapansa da uygulama menü çubuğunda kalır; tamamen kapatmak için **Çıkış** kullanılır. Ekran ekleme dışında boşta sürekli cihaz taraması yapılmaz. Yeni Windows bilgisayar farklı kimliktir ve yeniden eşleştirme gerektirir.
 
 ## Tanılama ve testler
 
-**Araçlar ve tanılama** altında manuel IP/parmak izi, sanal ekran ve 30/60 FPS yerel deneyleri bulunur. Yerel deney 30 saniyede durur, görüntüyü dosyaya yazmaz veya ağa göndermez. Günlük Windows aktarımından ayrıdır. Geliştirici doğrulama seçenekleriyle daha uzun süreli kontrollere izin verilir. [Günlük kullanım ve test limitleri denetimi](docs/continuous-session.md#3-aralık--günlük-kullanım-limitlerinin-denetimi).
+Normal arayüz FPS seçimi/bilgisi sunmaz; günlük bağlantı 60 FPS üst sınırını kullanır, eski kayıtlı 30 tercihi okunmaz. **Araçlar ve tanılama** günlük pencerede ve menü çubuğunda gizlidir; kodu korunur ve yalnız `MACBRIDGE_DEVELOPER_TOOLS=1` ile açıkça etkinleştirilir. Bu modda manuel IP/parmak izi, sanal ekran ve 30/60 FPS yerel deneyleri bulunur. Yerel deney 30 saniyede durur, görüntüyü dosyaya yazmaz veya ağa göndermez. Günlük Windows aktarımından ayrıdır. Geliştirici doğrulama seçenekleriyle daha uzun süreli kontrollere izin verilir. [Günlük kullanım ve test limitleri denetimi](docs/continuous-session.md#3-aralık--günlük-kullanım-limitlerinin-denetimi).
 
 ```sh
 swift test --package-path macOS --configuration release

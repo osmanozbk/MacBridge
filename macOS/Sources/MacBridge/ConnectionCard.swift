@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Presentation only. No discovery, video buffers, timers or trust records live here.
 struct ConnectionCard: View {
     let session: DisplaySession
     let permissionGranted: Bool
@@ -9,68 +8,75 @@ struct ConnectionCard: View {
     let addScreen: () -> Void
 
     private var title: String {
-        if session.isBusy { return "İşlem sürüyor" }
-        if session.isStreaming { return receiverName ?? "İkinci ekranın bağlı" }
+        if session.isBusy { return "Birazdan hazır" }
+        if session.isStreaming { return "Çalışma alanın genişledi" }
         if session.experiment.isRunning { return "Yerel deney çalışıyor" }
-        if !permissionGranted { return "İkinci ekran için ilk adım" }
-        return "Çalışma alanını genişlet"
+        if !permissionGranted { return "Mac’ini hazırlayalım" }
+        return "İkinci ekranına bağlan"
     }
 
     private var detail: String {
-        if session.isBusy { return "Bağlantı ve ekran kaynakları düzenleniyor. İşlem tamamlanana kadar bekle veya vazgeç." }
-        if session.isStreaming { return "Mac’teki pencerelerini ikinci ekrana taşı. Klavye ve trackpad’ini kullanmaya devam et." }
-        if session.experiment.isRunning { return "Bu yerel deney Windows’a görüntü göndermez." }
-        if !permissionGranted { return "MacBridge’in oluşturduğu ekranı paylaşabilmesi için macOS ekran kaydı izni gerekiyor." }
-        return "Aynı ağdaki Windows bilgisayarını Mac’ine ikinci ekran olarak bağla."
+        if session.isBusy { return "Bağlantı ve ekran kaynakları düzenleniyor." }
+        if session.isStreaming { return "Pencerelerini ikinci ekrana taşı. Geri kalanı Mac’inde alıştığın gibi." }
+        if session.experiment.isRunning { return "Bu deney Windows’a görüntü göndermez." }
+        if !permissionGranted { return "İkinci ekranı paylaşabilmek için macOS ekran kaydı izni gerekiyor." }
+        return "Windows bilgisayarını Mac’inin ikinci ekranı olarak kullan. Aynı ağda, yanında."
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            HStack {
-                Label(
-                    session.isStreaming ? "BAĞLI" : "İKİNCİ EKRAN", systemImage: session.isStreaming ? "checkmark.circle.fill" : "display.2"
-                )
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(session.isStreaming ? Color.green : Color.secondary)
-                Spacer()
-                Text("1080p").font(.caption).foregroundStyle(.secondary)
-            }
-            Image(systemName: session.isStreaming ? "display.2" : "desktopcomputer")
-                .font(.system(size: 42, weight: .light))
-                .foregroundStyle(.tint).padding(.vertical, 4).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 8) {
-                Text(title).font(.title2.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+        VStack(spacing: 24) {
+            DisplayArtwork()
+            VStack(spacing: 10) {
+                Text(title).font(.system(.title, design: .rounded, weight: .semibold))
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(detail).font(.callout).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if session.isBusy {
-                HStack {
-                    ProgressView().controlSize(.small).accessibilityLabel("Bağlantı işlemi sürüyor")
-                    Spacer()
-                    Button("Vazgeç") { Task { await session.stop() } }
-                }
-            } else if session.isStreaming {
-                Button("Aktarımı durdur", systemImage: "stop.fill") { Task { await session.stop() } }
-                    .controlSize(.large)
-            } else if session.experiment.isRunning || session.experiment.isTransitioning {
-                Button("Yerel deneyi durdur") { Task { await session.stopExperiment() } }
-                    .disabled(session.experiment.isTransitioning)
-            } else if !permissionGranted {
-                Button("Ekran izni ver…", systemImage: "lock.open", action: requestPermission)
-                    .buttonStyle(.borderedProminent).controlSize(.large)
-            } else {
-                Button("Ekran ekle…", systemImage: "plus", action: addScreen)
-                    .buttonStyle(.borderedProminent).controlSize(.large)
-                    .disabled(!session.canStartSession)
-            }
+            .multilineTextAlignment(.center)
+
             if session.isStreaming {
-                Label("Bağlantı kesilirse paylaşım durur.", systemImage: "lock.shield")
-                    .font(.caption).foregroundStyle(.secondary)
+                HStack(spacing: 10) {
+                    Image(systemName: "desktopcomputer").foregroundStyle(.blue).accessibilityHidden(true)
+                    Text(receiverName ?? "Windows bilgisayarı").font(.callout.weight(.medium))
+                    Spacer(minLength: 8)
+                    Label("Bağlı", systemImage: "checkmark.circle.fill")
+                        .font(.caption).foregroundStyle(.green)
+                }
+                .padding(14)
+                .background(.quaternary.opacity(0.45), in: .rect(cornerRadius: 12))
+            }
+
+            Group {
+                if session.isBusy {
+                    HStack {
+                        ProgressView().controlSize(.small)
+                        Spacer()
+                        Button("Vazgeç") { Task { await session.stop() } }
+                    }
+                } else if session.isStreaming {
+                    Button {
+                        Task { await session.stop() }
+                    } label: {
+                        Label("Bağlantıyı kes", systemImage: "stop.fill").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered).controlSize(.large)
+                } else if session.experiment.isRunning || session.experiment.isTransitioning {
+                    Button("Yerel deneyi durdur") { Task { await session.stopExperiment() } }
+                        .disabled(session.experiment.isTransitioning)
+                } else if !permissionGranted {
+                    Button(action: requestPermission) {
+                        Label("Ekran izni ver…", systemImage: "lock.open").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent).tint(.blue).controlSize(.large)
+                } else {
+                    Button(action: addScreen) {
+                        Label("Ekran ekle…", systemImage: "plus").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent).tint(.blue).controlSize(.large)
+                    .disabled(!session.canStartSession)
+                }
             }
         }
-        .padding(24)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(nsColor: .controlBackgroundColor), in: .rect(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(.separator.opacity(0.5)))
+        .padding(.horizontal, 8)
     }
 }

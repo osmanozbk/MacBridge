@@ -6,9 +6,11 @@ Kullanıcı kararı: uzun test kampanyasını burada durdurup mevcut sürümü k
 
 - Günlük bağlantı, kısa kodla eşleştirme, genişletilmiş ekran, tam ekran ve durdurma mevcut haliyle kullanılır. [Kısa kullanım rehberi](personal-use.md).
 - Yeni özellik, refactor veya arka plan servisi eklenmez. Sabit 60 FPS için kuyruk, timeout veya kaynak tüketimi artırılmaz. Mac'in düşük pil/CPU/bellek maliyeti öncelik olarak kalır.
-- Kullanımda karşılaşılan somut hata ele alınır; aşağıdaki bütün kontrollerin peşinen tamamlanması beklenmez. Varsayılan 60 FPS üst sınırı ve isteğe bağlı 30 FPS korunur.
+- Kullanımda karşılaşılan somut hata ele alınır; aşağıdaki bütün kontrollerin peşinen tamamlanması beklenmez. Günlük bağlantı 60 FPS üst sınırındadır; FPS tercihi/bilgisi gösterilmez. Tanılama kodu korunur, varsayılan gizlidir.
 
 ## Bu aşamanın sonucu
+
+Kullanıcının iki konseptiyle kompakt Mac penceresi, statik çift ekran çizimi ve sade menü paneli uygulandı. [Tasarım ve doğrulama kaydı](ui-refresh.md). Kullanıcı gerçek günlük kullanımının akıcı ve sorunsuz olduğunu bildirdi; ölçülmüş FPS/gecikme/pil kabulü yerine geçmez.
 
 Mac/Windows günlük arayüzü sadeleştirildi; Mac GUI ve Windows CI geçti. Wi-Fi laptopta [30 dakikalık aktarım](wifi-long-validation-20261203.md) 85514/85514 kare ve temiz kapanışla tamamlandı. Ortalama 47.5 FPS; 50–60 hedefinin biraz altında. Bu kayıt pil ömrü garantisi veya genel ürün desteği değildir.
 
