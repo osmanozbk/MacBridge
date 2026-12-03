@@ -13,7 +13,7 @@ Mevcut işlevler kişisel günlük kullanım için sabitlendi. Kullanıcı karar
 - Mac'te 1920 × 1080 sanal genişletilmiş ekran, ScreenCaptureKit yakalama ve donanım VideoToolbox H.264 kodlama uygulanmıştır.
 - Windows'ta .NET 10/WPF arayüzü, Media Foundation/Direct3D 11 video ve F11/Esc tam ekran vardır. Gerçek görüntü ve Wi-Fi laptopta 30 dakikalık tek oturum doğrulandı; ortalama 47.5 FPS. GPU/netlik/gecikme ve bağlantı döngüsü kabulü açık.
 - Yerel cihaz keşfi ve iki tarafta aynı kısa kodun onayıyla ilk eşleştirme çalışır. Kayıtlı cihaza normal bağlantıda IP veya parmak izi taşınmaz. Video hattı pin doğrulamalı karşılıklı TLS kullanır.
-- Günlük aktarım süre sınırı olmadan çalışır. Kullanıcı durdurması, bağlantı hatası veya kilit/uyku gibi olaylarda kapanır; kendiliğinden yeniden başlamaz. Gerçek kilit ve Ethernet kopması sınandı; gerçek uyku/uyanma ve izin geri çekme kabulü açık.
+- Günlük aktarımda 30 dakika veya başka bir toplam süre kotası yoktur. Kullanıcı durdurması, bağlantı hatası veya kilit/uyku gibi olaylarda kapanır; kendiliğinden yeniden başlamaz. Gerçek kilit ve Ethernet kopması sınandı; gerçek uyku/uyanma ve izin geri çekme kabulü açık.
 - Mac 0.1.8'de sade kontrol penceresi, menü çubuğu, ilk kullanım rehberi, yardım ve kalıcı görünüm/FPS tercihleri vardır. Yerel kişisel installer ve DMG/ZIP hazırlanır; genel dağıtım/notarization tamamlanmamıştır.
 
 Ana hedef Mac üzerinde düşük pil, CPU ve bellek maliyetidir. Bu aşamada 50–60 FPS yeterlidir; sabit 60 için ek kuyruk/yük oluşturulmaz. Kısa testlerde hedefe ulaşan ve altında kalan koşular vardır. Uzun enerji/pil ölçümü ve sayısal ürün bütçeleri henüz tamamlanmadı. Güvenlik performans uğruna kapatılmaz.
@@ -53,7 +53,7 @@ Mac kontrol penceresi kapansa da uygulama menü çubuğunda kalır; tamamen kapa
 
 ## Tanılama ve testler
 
-**Araçlar ve tanılama** altında manuel IP/parmak izi, sanal ekran ve 30/60 FPS yerel deneyleri bulunur. Yerel deney 30 saniyede durur, görüntüyü dosyaya yazmaz veya ağa göndermez. Günlük Windows aktarımından ayrıdır. Geliştirici doğrulama seçenekleriyle daha uzun süreli kontrollere izin verilir.
+**Araçlar ve tanılama** altında manuel IP/parmak izi, sanal ekran ve 30/60 FPS yerel deneyleri bulunur. Yerel deney 30 saniyede durur, görüntüyü dosyaya yazmaz veya ağa göndermez. Günlük Windows aktarımından ayrıdır. Geliştirici doğrulama seçenekleriyle daha uzun süreli kontrollere izin verilir. [Günlük kullanım ve test limitleri denetimi](docs/continuous-session.md#3-aralık--günlük-kullanım-limitlerinin-denetimi).
 
 ```sh
 swift test --package-path macOS --configuration release

@@ -72,9 +72,12 @@ internal static class ReceiverProbeServer
             var lifetime = receive == null ? $"en fazla {ListenDuration.TotalMinutes:0} dakika" : "Durdur ile kapat";
             progress.Report(new($"{(receive == null ? "TLS deneyi" : "Görüntü alıcısı")} hazır · {address}:{port} · {lifetime}",
                 certificate.GetCertHashString(HashAlgorithmName.SHA256), ProbeUpdateKind.Listening));
-            // One active connection, one pending socket, bounded total attempts.
-            for (var attempt = 0; attempt < 16; attempt++)
+            // One active connection and one pending socket. Diagnostics retain a total cap;
+            // daily video counts only attempts since the last authenticated Mac connection.
+            var attempts = 0;
+            while (attempts < 16)
             {
+                attempts++;
                 using var client = await listener.AcceptTcpClientAsync(token).ConfigureAwait(false);
                 client.NoDelay = true;
                 if (receive != null) ConfigureVideoSocket(client.Client);
@@ -103,6 +106,7 @@ internal static class ReceiverProbeServer
                         throw new AuthenticationException("Eşleştirilmiş Mac kimliği gerekli.");
                     if (receive != null) {
                         if (approvedMac == null) throw new AuthenticationException("Video için kayıtlı Mac kimliği gerekli.");
+                        attempts = 0;
                         await receive(tls, token).ConfigureAwait(false);
                     } else {
                     // A fixed four-byte diagnostic reply only; never reads video or commands.
@@ -121,7 +125,9 @@ internal static class ReceiverProbeServer
                 }
                 await Task.Delay(250, token).ConfigureAwait(false);
             }
-            progress.Report(new("Bağlantı denemesi sınırına ulaşıldı; alıcı durdu.", Kind: ProbeUpdateKind.Error));
+            progress.Report(new(receive == null
+                ? "Bağlantı denemesi sınırına ulaşıldı; alıcı durdu."
+                : "Art arda 16 bağlantıda Mac kimliği doğrulanamadı; alıcıyı yeniden hazırla.", Kind: ProbeUpdateKind.Error));
         }
         finally { listener.Stop(); if (advertisement != null) await advertisement.DisposeAsync(); }
     }
