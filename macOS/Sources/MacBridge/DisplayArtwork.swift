@@ -1,28 +1,27 @@
 import SwiftUI
 
-/// A static, monochrome display mark. No raster assets, blur or animation.
+/// A static display medallion, rendered with native shapes and SF Symbols.
 struct DisplayArtwork: View {
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.colorSchemeContrast) private var contrast
     var body: some View {
         ZStack {
             Circle()
-                .stroke(.primary.opacity(0.07), lineWidth: 1)
-                .frame(width: 192, height: 192)
+                .stroke(.primary.opacity(contrast == .increased ? 0.35 : 0.10), lineWidth: 1)
+                .frame(width: 164, height: 164)
             Circle()
-                .fill(
-                    LinearGradient(
-                        colors: [.primary.opacity(0.045), .clear],
-                        startPoint: .topLeading, endPoint: .bottomTrailing)
-                )
+                .fill(RadialGradient(colors: [.primary.opacity(scheme == .dark ? 0.085 : 0.035), .clear],
+                                     center: .topLeading, startRadius: 0, endRadius: 145))
                 .overlay {
-                    Circle().strokeBorder(.primary.opacity(0.14), lineWidth: 1)
+                    Circle().strokeBorder(
+                        LinearGradient(colors: [.primary.opacity(0.36), .primary.opacity(0.07), .primary.opacity(0.18)],
+                                       startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1)
                 }
-                .frame(width: 146, height: 146)
+                .frame(width: 128, height: 128)
             Image(systemName: "display")
-                .font(.system(size: 36, weight: .light))
-                .foregroundStyle(.primary)
+                .font(.system(size: 33, weight: .light)).foregroundStyle(.primary)
         }
-        .frame(height: 195)
-        .frame(maxWidth: .infinity)
+        .frame(height: 168).frame(maxWidth: .infinity)
         .accessibilityHidden(true)
     }
 }
