@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:MacBridge.Receiver"
-        Title="MacBridge Alıcı" Width="960" Height="640"
+        Title="MacBridge" Width="960" Height="640"
         MinWidth="480" MinHeight="520"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}"
@@ -15,24 +15,33 @@
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-        <StackPanel x:Name="TitlePanel" Margin="0,0,0,8">
-            <TextBlock Text="MacBridge Alıcı" FontSize="20" FontWeight="SemiBold" />
-        </StackPanel>
-        <StackPanel x:Name="ConnectionPanel" Grid.Row="1" Margin="0,0,0,12">
+        <DockPanel x:Name="TitlePanel" Margin="0,0,0,12">
+            <TextBlock Text="WINDOWS ALICISI" DockPanel.Dock="Right" VerticalAlignment="Center"
+                       Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" FontSize="11" />
+            <TextBlock Text="MacBridge" FontSize="22" FontWeight="SemiBold" />
+        </DockPanel>
+        <ScrollViewer x:Name="ConnectionPanel" Grid.Row="1" Margin="0,0,0,12"
+                      MaxHeight="220" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
                 <WrapPanel>
-                    <TextBlock Text="Yerel IPv4:" VerticalAlignment="Center" Margin="0,0,8,0" />
-                    <ComboBox x:Name="InterfaceBox" Width="160" Margin="0,0,8,8"
-                              AutomationProperties.Name="Dinlenecek yerel IPv4 adresi" />
-                    <Button x:Name="RefreshAddressesButton" Content="Adresleri yenile" Padding="10,5"
-                            Margin="0,0,8,8" Click="OnRefreshAddresses" />
-                    <Button x:Name="EasyPairButton" Content="Mac ile eşleştir…" Padding="10,5" Margin="0,0,8,8" Click="OnStartPairing" />
-                    <Button x:Name="StartVideoButton" Content="Görüntü alıcısını başlat" Padding="10,5" Margin="0,0,8,8" Click="OnStartVideo" />
-                    <Button x:Name="StopProbeButton" Content="Durdur" Padding="10,5"
+                    <Button x:Name="StartVideoButton" Content="Bağlantıya hazır ol" Padding="14,7" Margin="0,0,8,8" Click="OnStartVideo" />
+                    <Button x:Name="EasyPairButton" Content="Mac ile eşleştir…" Padding="14,7" Margin="0,0,8,8" Click="OnStartPairing" />
+                    <Button x:Name="StopProbeButton" Content="Durdur" Padding="14,7"
                             Margin="0,0,0,8" IsEnabled="False" Click="OnStopProbe" />
                 </WrapPanel>
-                <Expander x:Name="PairingExpander" Header="Cihaz eşleştirme ve tanılama" Margin="0,4,0,0">
-                  <ScrollViewer MaxHeight="250" VerticalScrollBarVisibility="Auto">
+                <Expander x:Name="PairingExpander" Header="Bağlantı ayrıntıları ve tanılama" Margin="0,4,0,0">
                    <StackPanel Margin="0,8,0,0">
+                <TextBlock Text="Normal bağlantıda IP veya parmak izi kopyalaman gerekmez." TextWrapping="Wrap" Margin="0,0,0,10" />
+                <WrapPanel>
+                    <TextBlock Text="Ağ adresi:" VerticalAlignment="Center" Margin="0,0,8,8" />
+                    <ComboBox x:Name="InterfaceBox" Width="160" Margin="0,0,8,8"
+                              SelectionChanged="OnInterfaceChanged" AutomationProperties.Name="Dinlenecek yerel IPv4 adresi" />
+                    <Button x:Name="RefreshAddressesButton" Content="Adresleri yenile" Padding="10,5"
+                            Margin="0,0,0,8" Click="OnRefreshAddresses" />
+                </WrapPanel>
+                <TextBox x:Name="StatusText" Text="Henüz bağlantı yok." TextWrapping="Wrap"
+                         IsReadOnly="True" BorderThickness="0" Background="Transparent" Padding="0" Margin="0,0,0,12"
+                         AutomationProperties.Name="Ayrıntılı bağlantı ve ölçüm sonucu; seçip kopyalanabilir" />
                 <Button x:Name="StartProbeButton" Content="TLS deneyi başlat" Padding="10,5"
                         HorizontalAlignment="Left" Margin="0,0,0,8" Click="OnStartProbe" />
                 <TextBlock Text="SHA-256 parmak izini Mac’te doğrulamak için kopyala:" TextWrapping="Wrap" />
@@ -50,9 +59,9 @@
                     <Button x:Name="ForgetButton" Content="Eşleştirmeyi unut" Padding="10,5" Click="OnForget" />
                 </WrapPanel>
                    </StackPanel>
-                  </ScrollViewer>
                 </Expander>
-        </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
         <Border x:Name="VideoBorder" Grid.Row="2" Background="Black" MinHeight="100">
             <local:VideoSurface x:Name="VideoHost" />
         </Border>
@@ -60,10 +69,12 @@
             <Button x:Name="FullScreenButton" DockPanel.Dock="Right"
                     Content="Tam ekran (F11)" Padding="14,8" Margin="12,0,0,0"
                     Click="OnToggleFullScreen" AutomationProperties.Name="Tam ekranı aç veya kapat" />
-            <TextBox x:Name="StatusText" Text="TLS deneyi başlatılmadı" VerticalAlignment="Center" TextWrapping="Wrap"
-                     IsReadOnly="True" BorderThickness="0" Background="Transparent" Padding="0"
-                     MaxHeight="76" VerticalScrollBarVisibility="Auto"
-                     AutomationProperties.Name="Bağlantı ve ölçüm sonucu; seçip kopyalanabilir" />
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock x:Name="ConnectionTitle" Text="Mac’ini bağla" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock x:Name="ConnectionHint" Text="İlk bağlantı için Mac ile eşleştir’i seç."
+                           TextWrapping="Wrap" Margin="0,3,0,0" MaxHeight="54"
+                           Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" />
+            </StackPanel>
         </DockPanel>
     </Grid>
 </Window>

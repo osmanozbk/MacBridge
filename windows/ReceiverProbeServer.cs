@@ -9,7 +9,8 @@ using System.Security.Cryptography.X509Certificates;
 
 namespace MacBridge.Receiver;
 
-internal sealed record ProbeUpdate(string Message, string? Fingerprint = null);
+internal enum ProbeUpdateKind { Information, Listening, Receiving, Completed, Error }
+internal sealed record ProbeUpdate(string Message, string? Fingerprint = null, ProbeUpdateKind Kind = ProbeUpdateKind.Information);
 
 /// Diagnostics are time-limited; paired video stays open until explicit cancellation.
 internal static class ReceiverProbeServer
@@ -70,7 +71,7 @@ internal static class ReceiverProbeServer
             }
             var lifetime = receive == null ? $"en fazla {ListenDuration.TotalMinutes:0} dakika" : "Durdur ile kapat";
             progress.Report(new($"{(receive == null ? "TLS deneyi" : "Görüntü alıcısı")} hazır · {address}:{port} · {lifetime}",
-                certificate.GetCertHashString(HashAlgorithmName.SHA256)));
+                certificate.GetCertHashString(HashAlgorithmName.SHA256), ProbeUpdateKind.Listening));
             // One active connection, one pending socket, bounded total attempts.
             for (var attempt = 0; attempt < 16; attempt++)
             {
@@ -116,11 +117,11 @@ internal static class ReceiverProbeServer
                     progress.Report(new(error is OperationCanceledException
                         ? "Bağlantı 5 saniyede doğrulanamadı; yeni bağlantı bekleniyor."
                         : $"TLS bağlantısı başarısız: {error.GetBaseException().Message}" +
-                          (error.Data["VideoTiming"] is string timing ? "\n" + timing : "")));
+                          (error.Data["VideoTiming"] is string timing ? "\n" + timing : ""), Kind: ProbeUpdateKind.Error));
                 }
                 await Task.Delay(250, token).ConfigureAwait(false);
             }
-            progress.Report(new("Bağlantı denemesi sınırına ulaşıldı; alıcı durdu."));
+            progress.Report(new("Bağlantı denemesi sınırına ulaşıldı; alıcı durdu.", Kind: ProbeUpdateKind.Error));
         }
         finally { listener.Stop(); if (advertisement != null) await advertisement.DisposeAsync(); }
     }

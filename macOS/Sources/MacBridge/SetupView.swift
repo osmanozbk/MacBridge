@@ -3,6 +3,8 @@ import SwiftUI
 struct SetupView: View {
     let permissionGranted: Bool
     let requestPermission: () -> Void
+    let chooseScreen: () -> Void
+    let canChooseScreen: Bool
     @AppStorage("appearancePreference") private var appearancePreference = "system"
     @Environment(\.dismiss) private var dismiss
 
@@ -10,7 +12,7 @@ struct SetupView: View {
         VStack(alignment: .leading, spacing: 20) {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("MacBridge’e başlarken").font(.title2.weight(.semibold))
+                    Text("İkinci ekranın üç adımda hazır").font(.title2.weight(.semibold))
                     Text(AppInfo.versionLabel).font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -18,7 +20,11 @@ struct SetupView: View {
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
-                    step(title: "Mac’te ekran iznini hazırla", text: "MacBridge yalnızca oluşturduğu sanal ekranı paylaşır. Fiziksel ekranını kaydetmez veya görüntüyü dosyaya yazmaz.")
+                    step(
+                        title: "1. Mac’te ekran iznini hazırla",
+                        text:
+                            "MacBridge yalnızca oluşturduğu sanal ekranı paylaşır. Fiziksel ekranını kaydetmez veya görüntüyü dosyaya yazmaz."
+                    )
                     if permissionGranted {
                         Label("Ekran kaydı izni hazır", systemImage: "checkmark.circle.fill")
                             .foregroundStyle(.secondary)
@@ -28,8 +34,14 @@ struct SetupView: View {
                             .font(.caption).foregroundStyle(.secondary)
                     }
                     Divider()
-                    step(title: "Windows alıcısını aç", text: "İki bilgisayarı aynı yerel ağa bağla. İlk kullanımda Windows’ta “Mac ile eşleştir…”i seç.")
-                    step(title: "Ekranını ekle", text: "Mac’te “Ekran ekle…”yi seç ve bilgisayarına tıkla. İlk bağlantıda iki ekrandaki kısa kodu karşılaştırıp onayla. Sonraki bağlantıda kod gerekmez.")
+                    step(
+                        title: "2. Windows alıcısını aç",
+                        text: "İki bilgisayarı aynı yerel ağa bağla. İlk kullanımda Windows’ta “Mac ile eşleştir…”i seç.")
+                    step(
+                        title: "3. Ekranını ekle",
+                        text:
+                            "Mac’te “Ekran ekle…”yi seç ve bilgisayarına tıkla. İlk bağlantıda iki ekrandaki kısa kodu karşılaştırıp onayla. Sonraki bağlantıda kod gerekmez."
+                    )
                     Divider()
                     Picker("Görünüm", selection: $appearancePreference) {
                         Text("Sistem").tag("system")
@@ -37,10 +49,14 @@ struct SetupView: View {
                         Text("Koyu").tag("dark")
                     }.pickerStyle(.segmented)
                     Label("Bağlantı bulunamıyorsa", systemImage: "wifi.exclamationmark").font(.headline)
-                    Text("Windows alıcısının açık olduğunu ve iki bilgisayarın aynı ağda olduğunu kontrol et. macOS yerel ağ erişimi isterse MacBridge’e izin ver; ardından yeniden ara.")
-                        .foregroundStyle(.secondary)
-                    Text("Aktarımı durdurduğunda sanal ekran kaldırılır. Kilit, uyku veya kopma sonrasında devam etmek için yeniden “Ekran ekle…”yi seç.")
-                        .foregroundStyle(.secondary)
+                    Text(
+                        "Windows alıcısının açık olduğunu ve iki bilgisayarın aynı ağda olduğunu kontrol et. macOS yerel ağ erişimi isterse MacBridge’e izin ver; ardından yeniden ara."
+                    )
+                    .foregroundStyle(.secondary)
+                    Text(
+                        "Aktarımı durdurduğunda sanal ekran kaldırılır. Kilit, uyku veya kopma sonrasında devam etmek için yeniden “Ekran ekle…”yi seç."
+                    )
+                    .foregroundStyle(.secondary)
                     Text("Pencereyi kapatsan da MacBridge menü çubuğunda kalır. Tamamen kapatmak için menüden Çıkış’ı seç.")
                         .foregroundStyle(.secondary)
                 }.frame(maxWidth: .infinity, alignment: .leading)
@@ -49,7 +65,11 @@ struct SetupView: View {
                 Text("Görüntü yalnızca eşleştirdiğin alıcıya gönderilir.")
                     .font(.caption).foregroundStyle(.secondary)
                 Spacer()
-                Button("Tamam") { dismiss() }.keyboardShortcut(.defaultAction)
+                Button("Kapat") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button("Ekran ekle…", action: chooseScreen)
+                    .buttonStyle(.borderedProminent)
+                    .disabled(!permissionGranted || !canChooseScreen)
+                    .keyboardShortcut(.defaultAction)
             }
         }
         .preferredColorScheme(appearancePreference == "light" ? .light : appearancePreference == "dark" ? .dark : nil)

@@ -44,6 +44,21 @@ internal static class Program
             PressKey(window, Key.F11);
             Require(window.WindowState == WindowState.Maximized && window.WindowStyle == WindowStyle.SingleBorderWindow,
                 "F11 must restore an originally maximized window");
+            window.WindowState = WindowState.Normal;
+            window.Width = window.MinWidth; window.Height = window.MinHeight; Pump(window);
+            Require(video.ActualWidth > 0 && video.ActualHeight >= 100, "Compact window must keep a visible video area");
+            var address = (ComboBox)window.FindName("InterfaceBox");
+            Require(!address.IsVisible, "Network address must stay in collapsed diagnostics");
+            Require(!((TextBox)window.FindName("StatusText")).IsVisible, "Detailed counters must stay in diagnostics");
+            Require(((Button)window.FindName("StartVideoButton")).IsVisible, "Primary receiver action must remain available");
+            SaveView(window, "build/layout-compact.png");
+            settings.IsExpanded = true; Pump(window);
+            Require(address.IsVisible && ((TextBox)window.FindName("StatusText")).IsVisible, "Diagnostics must remain reachable");
+            var footer = (FrameworkElement)window.FindName("FooterPanel");
+            var root = (Grid)window.FindName("RootGrid");
+            var footerBounds = footer.TransformToAncestor(root).TransformBounds(new Rect(footer.RenderSize));
+            Require(footerBounds.Bottom <= root.ActualHeight + 1, "Expanded diagnostics must not push actions below the compact window");
+            settings.IsExpanded = false; Pump(window);
             var confirmation = new PairingConfirmationWindow(window, "123456");
             confirmation.Show(); Pump(confirmation);
             SaveView(confirmation, "build/layout-pairing-code.png");
