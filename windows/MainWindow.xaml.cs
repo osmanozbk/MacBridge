@@ -17,14 +17,20 @@ public partial class MainWindow : Window
     private string? approvedMac;
     private bool isClosing;
     private bool isFullScreen;
+    private readonly bool developerToolsEnabled;
     private WindowState previousState;
     private Rect previousBounds;
 
     public MainWindow() : this(initializeIdentity: true) { }
 
-    internal MainWindow(bool initializeIdentity)
+    internal MainWindow(bool initializeIdentity, bool? enableDeveloperTools = null)
     {
+        developerToolsEnabled = enableDeveloperTools ?? DeveloperTools.IsEnabled;
         InitializeComponent();
+        ReceiverTheme.Apply(this, SystemParameters.HighContrast);
+        SystemParameters.StaticPropertyChanged += OnSystemSettingChanged;
+        PairingExpander.Visibility = developerToolsEnabled ? Visibility.Visible : Visibility.Collapsed;
+        PairingExpander.IsEnabled = developerToolsEnabled;
         if (!initializeIdentity) { UpdatePairingControls(); return; }
         RefreshAddresses();
         try
@@ -33,7 +39,7 @@ public partial class MainWindow : Window
             FingerprintBox.Text = deviceIdentity.GetCertHashString(HashAlgorithmName.SHA256);
             approvedMac = trustStore.Load(FingerprintBox.Text);
             MacFingerprintBox.Text = approvedMac ?? "";
-            StatusText.Text = approvedMac == null ? "Mac ile eşleştir’i seç, ardından Mac’te Ekran ekle’yi aç." : "Kayıtlı Mac hazır. Görüntü alıcısını başlatıp Mac’ten bu cihazı seç.";
+            StatusText.Text = approvedMac == null ? "Mac ile eşleştir’i seç, ardından Mac’te Ekran ekle’yi aç." : "Kayıtlı Mac hazır. Bağlantıya hazır ol’u seçip Mac’ten bu cihaza bağlan.";
         }
         catch (Exception error) { StatusText.Text = $"Kimlik veya eşleştirme yüklenemedi: {error.Message}"; }
         PairingExpander.IsExpanded = false;
@@ -44,17 +50,24 @@ public partial class MainWindow : Window
     private void UpdatePairingControls()
     {
         var idle = probeCancellation == null && !isClosing;
-        StartProbeButton.IsEnabled = idle && deviceIdentity != null && approvedMac != null && InterfaceBox.SelectedItem is IPAddress;
-        StartVideoButton.IsEnabled = StartProbeButton.IsEnabled;
+        var canListen = idle && deviceIdentity != null && approvedMac != null && InterfaceBox.SelectedItem is IPAddress;
+        StartVideoButton.IsEnabled = canListen;
+        StartProbeButton.IsEnabled = developerToolsEnabled && canListen;
         EasyPairButton.IsEnabled = idle && deviceIdentity != null && InterfaceBox.SelectedItem is IPAddress;
-        PairButton.IsEnabled = idle && deviceIdentity != null;
+        PairButton.IsEnabled = developerToolsEnabled && idle && deviceIdentity != null;
         ForgetButton.IsEnabled = idle && deviceIdentity != null;
-        MacFingerprintBox.IsEnabled = idle;
+        MacFingerprintBox.IsEnabled = developerToolsEnabled && idle;
+        var listening = probeCancellation != null;
+        StartVideoButton.Visibility = !listening && approvedMac != null ? Visibility.Visible : Visibility.Collapsed;
+        EasyPairButton.Visibility = !listening ? Visibility.Visible : Visibility.Collapsed;
+        EasyPairButton.Style = (Style)FindResource(approvedMac == null ? "PrimaryButtonStyle" : typeof(System.Windows.Controls.Button));
+        StopProbeButton.Visibility = listening ? Visibility.Visible : Visibility.Collapsed;
+        ForgetButton.Visibility = idle && approvedMac != null ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void OnPair(object sender, RoutedEventArgs e)
     {
-        if (deviceIdentity == null || probeCancellation != null) return;
+        if (!developerToolsEnabled || deviceIdentity == null || probeCancellation != null) return;
         try
         {
             var pin = CertificatePin.Normalize(MacFingerprintBox.Text);
@@ -90,8 +103,8 @@ public partial class MainWindow : Window
 
     private void ShowIdleState()
     {
-        if (deviceIdentity == null) ShowState("MacBridge hazır değil", "Kimlik yüklenemedi. Ayrıntıları tanılama bölümünden kontrol et.");
-        else if (InterfaceBox.SelectedItem is not IPAddress) ShowState("Ağ bağlantısı bulunamadı", "Yerel ağa bağlan, ardından Bağlantı ayrıntıları bölümünden adresleri yenile.");
+        if (deviceIdentity == null) ShowState("MacBridge hazır değil", "Uygulamayı yeniden açıp tekrar dene.");
+        else if (InterfaceBox.SelectedItem is not IPAddress) ShowState("Ağ bağlantısı bulunamadı", "Yerel ağa bağlan, ardından Ağı yenile’yi seç.");
         else if (approvedMac == null) ShowState("Mac’ini eşleştir", "Mac ile eşleştir’i seç; ardından Mac’te Ekran ekle’yi aç.");
         else ShowState("Kayıtlı Mac’in hazır", "Bağlantıya hazır ol’u seç; ardından Mac’te Ekran ekle’den bu bilgisayara bağlan.");
     }
@@ -172,7 +185,7 @@ public partial class MainWindow : Window
             }
         }
         if (paired != null && approvedMac == paired && !isClosing) await StartListenerAsync(true);
-        else if (!isClosing) ShowState("Eşleştirme tamamlanmadı", "Yeniden deneyebilir veya tanılama bölümündeki ayrıntıları kontrol edebilirsin.");
+        else if (!isClosing) ShowState("Eşleştirme tamamlanmadı", "Aynı ağda olduğunu kontrol et; iki ekrandaki kısa kodu onaylayarak yeniden dene.");
     }
 
     private async Task<bool> ConfirmCodeAsync(string code, CancellationToken token)
@@ -183,14 +196,21 @@ public partial class MainWindow : Window
         return await dialog.Result;
     }
 
-    private async void OnStartProbe(object sender, RoutedEventArgs e) => await StartListenerAsync(false);
+    private async void OnStartProbe(object sender, RoutedEventArgs e)
+    {
+        if (developerToolsEnabled) await StartListenerAsync(false);
+    }
     private async void OnStartVideo(object sender, RoutedEventArgs e) => await StartListenerAsync(true);
 
     private async Task StartListenerAsync(bool video)
     {
         if (isClosing || probeCancellation != null || deviceIdentity == null || approvedMac == null || InterfaceBox.SelectedItem is not IPAddress address) return;
         var window = VideoHost.WindowHandle;
-        if (video && window == IntPtr.Zero) { StatusText.Text = "Video penceresi hazır değil."; return; }
+        if (video && window == IntPtr.Zero) {
+            StatusText.Text = "Video penceresi hazır değil.";
+            ShowState("Görüntü alanı hazır değil", "Uygulamayı yeniden açıp tekrar dene.");
+            return;
+        }
         var cancellation = new CancellationTokenSource();
         probeCancellation = cancellation;
         if (video) PairingExpander.IsExpanded = false;
@@ -199,7 +219,7 @@ public partial class MainWindow : Window
         RefreshAddressesButton.IsEnabled = false;
         StopProbeButton.IsEnabled = true;
         UpdatePairingControls();
-        ShowState(video ? "Alıcı hazırlanıyor" : "Bağlantı deneyi hazırlanıyor", "Bağlantı ayrıntıları tanılama bölümünde gösterilir.");
+        ShowState(video ? "Alıcı hazırlanıyor" : "Bağlantı deneyi hazırlanıyor", "MacBridge bağlantıyı hazırlıyor. Durdur ile vazgeçebilirsin.");
         var progress = new Progress<ProbeUpdate>(update =>
         {
             if (isClosing || !ReferenceEquals(probeCancellation, cancellation)) return;
@@ -219,6 +239,7 @@ public partial class MainWindow : Window
         catch (OperationCanceledException)
         {
             if (!isClosing) {
+                SetVideoActive(false);
                 StatusText.Text = video ? "Görüntü alıcısı durduruldu." : "TLS deneyi durduruldu veya süresi doldu.";
                 ShowState("Alıcı durduruldu", "Tekrar kullanmak için Bağlantıya hazır ol’u seç.");
             }
@@ -226,9 +247,10 @@ public partial class MainWindow : Window
         catch (Exception error)
         {
             if (!isClosing) {
+                SetVideoActive(false);
                 StatusText.Text = $"Alıcı başlatılamadı: {error.Message}";
-                ShowState("Alıcı başlatılamadı", "Ağ bağlantısını ve tanılama bölümündeki hata ayrıntısını kontrol et.");
-                PairingExpander.IsExpanded = true;
+                ShowState("Alıcı başlatılamadı", "Aynı yerel ağa bağlı olduğunu kontrol et; Ağı yenile ile tekrar dene.");
+                PairingExpander.IsExpanded = developerToolsEnabled;
             }
         }
         finally
@@ -258,25 +280,42 @@ public partial class MainWindow : Window
                     : "Süreli bağlantı deneyi açık; ayrıntılar tanılama bölümünde.");
                 break;
             case ProbeUpdateKind.Receiving:
+                SetVideoActive(true);
                 ShowState("Mac’in ikinci ekranı bağlı", "Tam ekran için F11 · Geri dönmek için Esc · Klavye ve trackpad Mac’te kullanılır.");
                 break;
             case ProbeUpdateKind.Completed:
                 SetFullScreen(false);
-                ShowState("Oturum tamamlandı", "Sonuçlar tanılama bölümünde. Mac’ten yeniden bağlanabilirsin.");
+                SetVideoActive(false);
+                ShowState("Oturum tamamlandı", "Mac’ten yeniden bağlanabilirsin.");
                 break;
             case ProbeUpdateKind.Error:
                 SetFullScreen(false);
-                ShowState("Bağlantı kesildi veya kurulamadı", "Alıcı durumunu ve hata ayrıntısını tanılama bölümünden kontrol et.");
-                PairingExpander.IsExpanded = true;
+                SetVideoActive(false);
+                ShowState("Bağlantı kesildi veya kurulamadı", "Aynı ağda olduğunu kontrol edip Mac’ten yeniden bağlan. Gerekirse alıcıyı durdurup yeniden hazırla.");
+                PairingExpander.IsExpanded = developerToolsEnabled;
                 break;
         }
+    }
+
+    private void SetVideoActive(bool active)
+    {
+        VideoHost.Visibility = active ? Visibility.Visible : Visibility.Hidden;
+        EmptyStatePanel.Visibility = active ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void OnSystemSettingChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(SystemParameters.HighContrast) || isClosing || Dispatcher.HasShutdownStarted) return;
+        _ = Dispatcher.InvokeAsync(() => {
+            if (!isClosing) ReceiverTheme.Apply(this, SystemParameters.HighContrast);
+        });
     }
 
     private void OnStopProbe(object sender, RoutedEventArgs e) => probeCancellation?.Cancel();
 
     private void OnCopyFingerprint(object sender, RoutedEventArgs e)
     {
-        if (FingerprintBox.Text.Length == 0) return;
+        if (!developerToolsEnabled || FingerprintBox.Text.Length == 0) return;
         try { Clipboard.SetText(FingerprintBox.Text); }
         catch (System.Runtime.InteropServices.ExternalException)
         { StatusText.Text = "Kopyalanamadı; parmak izini seçip elle kopyalayın."; }
@@ -300,6 +339,7 @@ public partial class MainWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         isClosing = true;
+        SystemParameters.StaticPropertyChanged -= OnSystemSettingChanged;
         probeCancellation?.Cancel();
         deviceIdentity?.Dispose();
         base.OnClosed(e);
@@ -347,7 +387,7 @@ public partial class MainWindow : Window
         TitlePanel.Visibility = enabled ? Visibility.Collapsed : Visibility.Visible;
         ConnectionPanel.Visibility = enabled ? Visibility.Collapsed : Visibility.Visible;
         FooterPanel.Visibility = enabled ? Visibility.Collapsed : Visibility.Visible;
-        RootGrid.Margin = enabled ? new Thickness(0) : new Thickness(16);
+        RootGrid.Margin = enabled ? new Thickness(0) : new Thickness(20);
         System.Windows.Controls.Grid.SetRow(VideoBorder, enabled ? 0 : 2);
         System.Windows.Controls.Grid.SetRowSpan(VideoBorder, enabled ? 4 : 1);
         isFullScreen = enabled;

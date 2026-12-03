@@ -24,11 +24,19 @@ internal static class Program
             var original = window.RestoreBounds;
             var video = (Border)window.FindName("VideoBorder");
             var settings = (Expander)window.FindName("PairingExpander");
-            Require(!settings.IsExpanded, "Paired window defaults to compact settings");
+            var videoHost = (VideoSurface)window.FindName("VideoHost");
+            var empty = (FrameworkElement)window.FindName("EmptyStatePanel");
+            Require(settings.Visibility == Visibility.Collapsed && !settings.IsEnabled, "Developer tools must be absent and disabled by default");
+            Require(!((Button)window.FindName("StartProbeButton")).IsEnabled && !((Button)window.FindName("PairButton")).IsEnabled,
+                "Manual TLS and trust controls must be disabled in the daily UI");
+            Require(videoHost.WindowHandle != IntPtr.Zero && !IsWindowVisible(videoHost.WindowHandle),
+                "The hidden video HWND must exist for decoder startup without covering the welcome screen");
+            Require(empty.IsVisible, "Idle window must show the welcome screen");
+            SaveView(window, "build/layout-idle.png");
+            window.ApplyProbeUpdate(new ProbeUpdate("Video ready", Kind: ProbeUpdateKind.Receiving), video: true); Pump(window);
+            Require(videoHost.IsVisible && IsWindowVisible(videoHost.WindowHandle) && !empty.IsVisible,
+                "Receiving must reveal the native child and remove the WPF welcome screen");
             Require(video.ActualHeight > window.ActualHeight * 0.60, "Video must occupy most of the window");
-            settings.IsExpanded = true; Pump(window);
-            settings.IsExpanded = false; Pump(window);
-            Require(video.ActualHeight > window.ActualHeight * 0.60, "Collapsing settings must restore video space");
             SaveView(window, "build/layout-windowed.png");
             PressKey(window, Key.F11); CheckFullscreen(window);
             SaveView(window, "build/layout-fullscreen.png");
@@ -47,10 +55,14 @@ internal static class Program
             window.WindowState = WindowState.Normal; Pump(window);
             PressKey(window, Key.F11); CheckFullscreen(window);
             window.ApplyProbeUpdate(new ProbeUpdate("Session complete", Kind: ProbeUpdateKind.Completed), video: true); Pump(window);
-            Require(window.WindowStyle == WindowStyle.SingleBorderWindow, "Session completion must reveal its status outside fullscreen");
+            Require(window.WindowStyle == WindowStyle.SingleBorderWindow && empty.IsVisible && !videoHost.IsVisible,
+                "Session completion must reveal its status and welcome screen outside fullscreen");
+            window.ApplyProbeUpdate(new ProbeUpdate("Video ready", Kind: ProbeUpdateKind.Receiving), video: true); Pump(window);
             PressKey(window, Key.F11); CheckFullscreen(window);
             window.ApplyProbeUpdate(new ProbeUpdate("Connection interrupted", Kind: ProbeUpdateKind.Error), video: true); Pump(window);
-            Require(window.WindowStyle == WindowStyle.SingleBorderWindow && settings.IsExpanded, "Connection errors must reveal recovery and diagnostics");
+            Require(window.WindowStyle == WindowStyle.SingleBorderWindow && empty.IsVisible && !videoHost.IsVisible,
+                "Connection errors must reveal recovery without leaving an old native frame");
+            Require(settings.Visibility == Visibility.Collapsed && !settings.IsExpanded, "Errors must not re-enable daily developer tools");
             SaveView(window, "build/layout-error.png");
             settings.IsExpanded = false;
             window.WindowState = WindowState.Normal;
@@ -59,22 +71,34 @@ internal static class Program
             var address = (ComboBox)window.FindName("InterfaceBox");
             Require(!address.IsVisible, "Network address must stay in collapsed diagnostics");
             Require(!((TextBox)window.FindName("StatusText")).IsVisible, "Detailed counters must stay in diagnostics");
-            Require(((Button)window.FindName("StartVideoButton")).IsVisible, "Primary receiver action must remain available");
+            Require(((Button)window.FindName("EasyPairButton")).IsVisible, "Pairing must remain available without exposing manual trust controls");
             SaveView(window, "build/layout-compact.png");
-            settings.IsExpanded = true; Pump(window);
-            Require(address.IsVisible && ((TextBox)window.FindName("StatusText")).IsVisible, "Diagnostics must remain reachable");
-            var footer = (FrameworkElement)window.FindName("FooterPanel");
-            var root = (Grid)window.FindName("RootGrid");
-            var footerBounds = footer.TransformToAncestor(root).TransformBounds(new Rect(footer.RenderSize));
-            Require(footerBounds.Bottom <= root.ActualHeight + 1, "Expanded diagnostics must not push actions below the compact window");
-            settings.IsExpanded = false; Pump(window);
+            var developerWindow = new MainWindow(initializeIdentity: false, enableDeveloperTools: true);
+            try
+            {
+                developerWindow.Width = developerWindow.MinWidth;
+                developerWindow.Height = developerWindow.MinHeight;
+                developerWindow.Show(); Pump(developerWindow);
+                var developerSettings = (Expander)developerWindow.FindName("PairingExpander");
+                developerSettings.IsExpanded = true; Pump(developerWindow);
+                Require(developerSettings.IsVisible && developerSettings.IsEnabled &&
+                        ((ComboBox)developerWindow.FindName("InterfaceBox")).IsVisible &&
+                        ((TextBox)developerWindow.FindName("StatusText")).IsVisible,
+                    "Explicit developer mode must retain the original tools");
+                var footer = (FrameworkElement)developerWindow.FindName("FooterPanel");
+                var root = (Grid)developerWindow.FindName("RootGrid");
+                var bounds = footer.TransformToAncestor(root).TransformBounds(new Rect(footer.RenderSize));
+                Require(bounds.Bottom <= root.ActualHeight + 1, "Developer controls must not push footer below the compact window");
+                SaveView(developerWindow, "build/layout-developer.png");
+            }
+            finally { developerWindow.Close(); }
             var confirmation = new PairingConfirmationWindow(window, "123456");
             confirmation.Show(); Pump(confirmation);
             SaveView(confirmation, "build/layout-pairing-code.png");
             Require(confirmation.ActualWidth < 600 && confirmation.ActualHeight < 500, "Pairing code dialog must stay compact");
             PressKey(confirmation, Key.Escape);
             Require(confirmation.Result.IsCompletedSuccessfully && !confirmation.Result.Result, "Esc must reject pairing");
-            Console.WriteLine("PASS: actual WPF layout/native child bounds, compact settings, full video area, F11/Esc and original dimensions/state");
+            Console.WriteLine("PASS: daily/developer gating, hidden native HWND, receiving/end/error transitions, full video area, F11/Esc and compact geometry");
         }
         finally { window.Close(); app.Shutdown(); }
     }
@@ -117,5 +141,6 @@ internal static class Program
     }
     private static void Require(bool valid, string message) { if (!valid) throw new InvalidOperationException(message); }
     [StructLayout(LayoutKind.Sequential)] private struct RectI { public int Left, Top, Right, Bottom; }
+    [DllImport("user32.dll")][return: MarshalAs(UnmanagedType.Bool)] private static extern bool IsWindowVisible(IntPtr window);
     [DllImport("user32.dll")][return: MarshalAs(UnmanagedType.Bool)] private static extern bool GetClientRect(IntPtr hwnd, out RectI rectangle);
 }

@@ -41,8 +41,8 @@ Bu yalnız o başlatmaya aittir; normal açılışta araçlar yine gizlidir. Men
 
 ## Sorun olursa
 
-- Bulunamıyorsa Windows alıcısının hazır ve iki cihazın aynı ağda olduğunu kontrol et. IP değiştiyse Windows'ta **Bağlantı ayrıntıları ve tanılama → Adresleri yenile**, ardından alıcıyı yeniden hazırla.
+- Bulunamıyorsa Windows alıcısının hazır ve iki cihazın aynı ağda olduğunu kontrol et. IP değiştiyse Windows'ta **Durdur → Ağı yenile → Bağlantıya hazır ol** sırasıyla alıcıyı yeniden hazırla.
 - Donma/kopmada Mac'ten durdurup Windows alıcısını yeniden hazırla ve tekrar bağlan. Kimliği unutmak veya izinleri sıfırlamak ilk çözüm adımı değildir.
-- Not almak yeterli: **ne yapıyordun, Wi-Fi/Ethernet, iki taraftaki hata, Windows tanılama sonuç metni**. Parola/özel anahtar paylaşma; görüntü kaydı almana gerek yok.
+- Not almak yeterli: **ne yapıyordun, Wi-Fi/Ethernet ve iki taraftaki durum/hata metni**. Parola/özel anahtar paylaşma; görüntü kaydı almana gerek yok.
 
 Kalan uzun kontroller kişisel kullanıma bırakıldı; yapılmış sayılmıyor. [Kısa plan ve ertelenen işler](work-plan.md), [son gerçek aktarım sonucu](wifi-long-validation-20261203.md).

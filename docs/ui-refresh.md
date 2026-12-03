@@ -30,6 +30,16 @@ Menü ikonuna doğrudan erişim için CUA sistem uygulaması sorguları uzun zam
 
 Geliştirici flag'inin açıldığı görünümler derlenir; yeniden kullanılmaları gerektiğinde ilgili yerel kontrol yapılabilir. Kullanıcı güncel tasarımı normal uygulama açılışıyla inceleyebilir. Kurulum/genel dağıtım bu işin dışındadır.
 
+## Windows alıcısı — aynı ürün dili
+
+Kullanıcı Windows için de minimal tasarım ve geliştirme araçlarının varsayılan kapatılmasını istedi. Koyu mat yüzeyler, mavi ana eylem, standart pencere çerçevesi ve statik monitör çizimi kullanıldı. Üçüncü taraf tema/runtime, gölge/blur katmanı veya animasyon eklenmedi. HighContrast açık olduğunda uygulama paleti Windows sistem renklerine döner; bu tercih değiştirilmez. Değişim olayı pencere kapanışında abonelikten çıkarılır.
+
+Normal kullanımda ilk eşleştirme veya kayıtlı Mac için Bağlantıya hazır ol eylemi, aktif dinlemede Durdur, Ağı yenile ve tam ekran vardır. Kayıtlı Mac'i unutma açık onaylı normal ürün işlemi olarak korunur. IP, parmak izi, manuel onay, TLS deneyi, ayrıntılı sayaçlar ve FPS bilgisi günlük görünümde yoktur. `MACBRIDGE_DEVELOPER_TOOLS=1` ortam bayrağıyla eski kontroller açılır; normal başlatmada kapalı ve devre dışıdır. Hata bu bölümü kendiliğinden açmaz. Varsayılan modda saniyelik kare sayacı progress bildirimi de üretilmez; mevcut hata/sonuç tanılama verisi kodda korunur.
+
+Video pikselleri native HwndHost/Media Foundation/Direct3D yolunda kaldı. Karşılama ekranı için native child gizlenir ama oluşturulmuş HWND korunur; Receiving ile görünür olur, bitiş/hata/durdurmada gizlenir. WPF içerik native video üzerine bindirilmez. Tam ekran ve kaynak yaşam döngüsü için mevcut yerleşim kontrolüne görünürlük ve günlük/geliştirici ayrımı senaryoları eklendi. Mac'te çapraz derleme geçti; Windows CI ve görsel sonuçlar ayrıca kaydedilecek. Bu aşamada kullanıcının Windows video oturumuna müdahale edilmedi.
+
+Resmi Microsoft kaynakları 3 Aralık'ta okundu: [Button stilleri ve durumları](https://learn.microsoft.com/en-us/dotnet/desktop/wpf/controls/button), [WPF/Win32 airspace](https://learn.microsoft.com/en-us/dotnet/desktop/wpf/advanced/technology-regions-overview), [Visibility](https://learn.microsoft.com/en-us/dotnet/api/system.windows.visibility?view=windowsdesktop-10.0). Basit ControlTemplate fare/odak/basılı/devre dışı durumlarını korur; Hidden yerleşim alanını korumak için, Collapsed geliştirici kontrollerini günlük düzenden çıkarmak için kullanıldı. Native video görüntüsü üzerinde WPF overlay iddiası yoktur.
+
 ---
 
 ## Önceki arayüz kaydı

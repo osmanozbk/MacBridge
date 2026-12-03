@@ -53,7 +53,7 @@ Mac kontrol penceresi kapansa da uygulama menü çubuğunda kalır; tamamen kapa
 
 ## Tanılama ve testler
 
-Normal arayüz FPS seçimi/bilgisi sunmaz; günlük bağlantı 60 FPS üst sınırını kullanır, eski kayıtlı 30 tercihi okunmaz. **Araçlar ve tanılama** günlük pencerede ve menü çubuğunda gizlidir; kodu korunur ve yalnız `MACBRIDGE_DEVELOPER_TOOLS=1` ile açıkça etkinleştirilir. Bu modda manuel IP/parmak izi, sanal ekran ve 30/60 FPS yerel deneyleri bulunur. Yerel deney 30 saniyede durur, görüntüyü dosyaya yazmaz veya ağa göndermez. Günlük Windows aktarımından ayrıdır. Geliştirici doğrulama seçenekleriyle daha uzun süreli kontrollere izin verilir. [Günlük kullanım ve test limitleri denetimi](docs/continuous-session.md#3-aralık--günlük-kullanım-limitlerinin-denetimi).
+Mac ve Windows günlük arayüzleri geliştirme kontrollerini varsayılan gizler. Normal arayüz FPS seçimi/bilgisi sunmaz; günlük bağlantı 60 FPS üst sınırını kullanır, eski kayıtlı 30 tercihi okunmaz. **Araçlar ve tanılama** günlük pencerede ve menü çubuğunda gizlidir; kodu korunur ve yalnız `MACBRIDGE_DEVELOPER_TOOLS=1` ile açıkça etkinleştirilir. Bu modda manuel IP/parmak izi, sanal ekran ve 30/60 FPS yerel deneyleri bulunur. Yerel deney 30 saniyede durur, görüntüyü dosyaya yazmaz veya ağa göndermez. Günlük Windows aktarımından ayrıdır. Geliştirici doğrulama seçenekleriyle daha uzun süreli kontrollere izin verilir. [Günlük kullanım ve test limitleri denetimi](docs/continuous-session.md#3-aralık--günlük-kullanım-limitlerinin-denetimi).
 
 ```sh
 swift test --package-path macOS --configuration release
