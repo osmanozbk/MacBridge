@@ -4,6 +4,10 @@ MacBook Air M4'ün masaüstünü aynı yerel ağdaki Windows bilgisayarın monit
 
 Mac ana bilgisayardır; ikinci ekrandaki uygulamalar da Mac'te çalışır. Windows yalnızca görüntüyü alıp gösterir. Mac'in klavyesi ve trackpad'i kullanılır. Ethernet ve Wi-Fi ile gerçek cihaz aktarımı denendi.
 
+## Kişisel kullanım sürümü
+
+Mevcut işlevler kişisel günlük kullanım için sabitlendi. Kullanıcı kararıyla yeni uzun test kampanyası açılmayacak; somut sorunlar kullanım sırasında ele alınacak. Kurulum ve genel dağıtım sonraya bırakıldı. [Aç ve bağlan — kısa rehber](docs/personal-use.md).
+
 ## Mevcut durum
 
 - Mac'te 1920 × 1080 sanal genişletilmiş ekran, ScreenCaptureKit yakalama ve donanım VideoToolbox H.264 kodlama uygulanmıştır.
@@ -14,7 +18,7 @@ Mac ana bilgisayardır; ikinci ekrandaki uygulamalar da Mac'te çalışır. Wind
 
 Ana hedef Mac üzerinde düşük pil, CPU ve bellek maliyetidir. Bu aşamada 50–60 FPS yeterlidir; sabit 60 için ek kuyruk/yük oluşturulmaz. Kısa testlerde hedefe ulaşan ve altında kalan koşular vardır. Uzun enerji/pil ölçümü ve sayısal ürün bütçeleri henüz tamamlanmadı. Güvenlik performans uğruna kapatılmaz.
 
-Güncel işler iki gruptadır: **[Windows gerektirmeyen / gerçek Windows gereken işler](docs/work-plan.md)**. Son aktarım sonucu: [3 Aralık Wi-Fi laptop, 30 dakika](docs/wifi-long-validation-20261203.md). [Kurulum öncesi ürün çalışması](docs/product-beta.md).
+Güncel durum: **[kişisel kullanım planı ve ertelenen kontroller](docs/work-plan.md)**. Son aktarım sonucu: [3 Aralık Wi-Fi laptop, 30 dakika](docs/wifi-long-validation-20261203.md). [Kurulum öncesi ürün çalışması](docs/product-beta.md).
 
 ## Mac'i derleme ve kurma
 
@@ -42,7 +46,7 @@ Installer `~/Applications/MacBridge.app` altına kurar; DMG/ZIP `build/distribut
 1. Windows alıcısını [Windows rehberine](windows/README.md) göre aç; iki cihaz aynı yerel ağda olsun.
 2. MacBridge'de gerekiyorsa **Ekran izni ver…** ile macOS ekran kaydı iznini hazırla. Yerel ağ izni istenirse macOS üzerinden ver. Yeniden açılması gerekiyorsa uygulamayı kapat/aç.
 3. İlk kullanımda Windows'ta **Mac ile eşleştir…**, Mac'te **Ekran ekle…** seç. Bilgisayarını bulup iki ekrandaki kısa kodu karşılaştır ve iki tarafta onayla.
-4. Sonraki bağlantılarda Windows görüntü alıcısını hazır tutup Mac'te kayıtlı bilgisayarını seç. Aynı kimlik korunuyorsa tekrar kod gerekmez.
+4. Sonraki bağlantılarda Windows’ta **Bağlantıya hazır ol**'a basıp Mac'te kayıtlı bilgisayarını seç. Aynı kimlik korunuyorsa tekrar kod gerekmez.
 5. Mac uygulamalarını ikinci masaüstüne taşı. Mac'te **Aktarımı durdur** sanal ekranı da kaldırır. Kilit/uyku/kopma sonrası devam etmek için açıkça yeniden bağlan.
 
 Mac kontrol penceresi kapansa da uygulama menü çubuğunda kalır; tamamen kapatmak için **Çıkış** kullanılır. Ekran ekleme dışında boşta sürekli cihaz taraması yapılmaz. Yeni Windows bilgisayar farklı kimliktir ve yeniden eşleştirme gerektirir.

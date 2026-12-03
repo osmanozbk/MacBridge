@@ -39,7 +39,11 @@ Microsoft Fluent/ThemeMode kaynakları da incelendi; resmi rehber deneysel durum
 - Mac'teki kısa bağlı oturum 16 sn / 28 kodlanan / 28 Windows onaylı kareydi; içerik çoğunlukla sabitti. Durdurma sonrası Sanal ekran → Kapalı, Kaldır ve yerel başlat düğmeleri pasif görüldü; rehber Esc ile kapandı. Bu kısa koşudan hareketli içerik FPS'i veya enerji sonucu çıkarılmaz.
 - Kısa kod, izin verilmemiş durum, tam VoiceOver, yüksek kontrast/DPI ve bütün pencere boyutları bu GUI kontrolünde geçti sayılmaz. Sonrasında kullanıcı hazır olduğunu bildirdi ve [30 dakikalık koşu](wifi-long-validation-20261203.md) tamamlandı; tam ekranın otomatik kapanması ayrıca teyit edilmedi.
 
-## Kurulumdan önce açık kabul
+## Kişisel kullanım kararı
+
+3 Aralık'ta kullanıcı yeni uzun test kampanyası yerine mevcut sürümü kendi kullanımında değerlendirmeyi seçti. Aşağıdaki kabul işleri kişisel kullanıma başlamak için zorunlu tutulmayacak; yapılmış olarak işaretlenmeyecek. Bu turda yeni özellik veya dağıtım işi yoktur. [Güncel kısa plan](work-plan.md), [günlük kullanım](personal-use.md).
+
+## Genel ürünleştirme için ertelenen kabul
 
 1. Wi-Fi laptopta 30 dk tek oturum geçti ([85514/85514 sonucu](wifi-long-validation-20261203.md)); 47.5 FPS hedefin altında. Aynı süreçte 20 gerçek bağlantı döngüsü ve önceki masaüstü ACK kopmasının araştırılması açık.
 2. Gerçek içerikle kontrollü kapalı/sanal ekran/kodlama/Windows aktarımı kaynak karşılaştırması; bellek eğilimi ve ayrı pil ölçümü. Sentetik şerit CPU'su ürün bütçesi değildir.

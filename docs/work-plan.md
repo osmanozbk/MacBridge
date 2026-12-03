@@ -1,10 +1,27 @@
-# Güncel iş planı — 3 Aralık 2026
+# Kişisel kullanım planı — 3 Aralık 2026
 
-Mac ana bilgisayar, Windows yalnızca görüntü alıcısıdır. Öncelik Mac üzerinde düşük enerji, CPU ve bellek maliyetidir; sabit 60 FPS için tüketim veya kuyruk artırılmaz. Bu aşamada 50–60 FPS yeterlidir. Plan uygulama ile gerçek cihaz kabulünü ayrı tutar.
+Kullanıcı kararı: uzun test kampanyasını burada durdurup mevcut sürümü kişisel günlük kullanımda değerlendireceğiz. Kurulum ve genel dağıtım sonraya bırakıldı. Önceki kabul listesi artık bu kişisel sürümü kullanmaya başlamanın ön koşulu değildir; yapılmamış kontroller geçmiş sayılmaz.
 
-## Güncel ürün aşaması
+## Şimdi
 
-Kurulum ve dağıtım kullanıcı kararıyla sonraya bırakıldı. Günlük bağlantı ve ilk kullanım arayüzü sadeleştirildi; Mac GUI ve Windows CI kontrolü geçti; teknik kabul açıkları kapanmadan üretim hazır denmeyecek. [3 Aralık ürün çalışması ve doğrulaması](product-beta.md).
+- Günlük bağlantı, kısa kodla eşleştirme, genişletilmiş ekran, tam ekran ve durdurma mevcut haliyle kullanılır. [Kısa kullanım rehberi](personal-use.md).
+- Yeni özellik, refactor veya arka plan servisi eklenmez. Sabit 60 FPS için kuyruk, timeout veya kaynak tüketimi artırılmaz. Mac'in düşük pil/CPU/bellek maliyeti öncelik olarak kalır.
+- Kullanımda karşılaşılan somut hata ele alınır; aşağıdaki bütün kontrollerin peşinen tamamlanması beklenmez. Varsayılan 60 FPS üst sınırı ve isteğe bağlı 30 FPS korunur.
+
+## Bu aşamanın sonucu
+
+Mac/Windows günlük arayüzü sadeleştirildi; Mac GUI ve Windows CI geçti. Wi-Fi laptopta [30 dakikalık aktarım](wifi-long-validation-20261203.md) 85514/85514 kare ve temiz kapanışla tamamlandı. Ortalama 47.5 FPS; 50–60 hedefinin biraz altında. Bu kayıt pil ömrü garantisi veya genel ürün desteği değildir.
+
+## Kişisel kullanım sırasında bakılacaklar
+
+1. Kopma/donma olursa ağ türünü, ne yaparken olduğunu ve Windows tanılama sonucunu not et; önceki Ethernet masaüstü kopmasının nedeni açık.
+2. Gerçek iş yükünde rahatsız eden pil/ısı/bellek maliyeti veya yazı netliği sorunu görülürse o senaryoyu ölçüp düzelt.
+3. Uyku/uyanma, izinler, yeniden eşleştirme ve farklı ekranlarda karşılaşılan sorunları günlük kullanımda kaydet.
+
+20 bağlantı döngüsü, kontrollü uzun enerji/pil karşılaştırması, kapsamlı DPI/VoiceOver/GPU/netlik/gecikme ve güven kalıcılığı kampanyası bu turda yapılmayacak. Genel dağıtıma karar verilirse ilgili kabul maddeleri yeniden açılır.
+
+<details>
+<summary>Önceki ayrıntılı kontrol listesi — ertelenen işler ve geçmiş kanıtlar</summary>
 
 ## A — Windows gerektirmeyen işler
 
@@ -38,6 +55,8 @@ Otomatik kontroller bittiğinde bile kullanıcı katılımı, kontrollü ortam, 
 6. **Güvenin kalıcılığı:** Windows uygulama/OS yeniden başlatması; unutma sonrası iki uçta eski kimliğin reddi; ret/iptal/yanlış kod; başka cihaz/ağda yeniden keşif. Mevcut kayıtlar silinmeden test için onay alınır.
 7. **Gerçek bağlantıda kalan sistem olayları:** Mac yerel uyku/izin kabulünden sonra aynı durumların alıcıyla birlikte tekrarı; kilit/kopma sonrası kendiliğinden aktarım başlamaması.
 8. **Windows kullanıcı kurulumu:** kaynak kod, SDK veya C++ derleme araçları istemeyen paket; temiz Windows'ta runtime gereksinimi, DLL'ler, ilk ağ izni, açılış/kaldırma ve sürüm bilgisi doğrulaması.
+
+</details>
 
 ## Şimdilik kapsam dışı
 
