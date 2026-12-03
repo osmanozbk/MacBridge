@@ -12,7 +12,7 @@ struct ConnectionCard: View {
         if session.isStreaming { return "Çalışma alanın genişledi" }
         if session.experiment.isRunning { return "Yerel deney çalışıyor" }
         if !permissionGranted { return "Mac’ini hazırlayalım" }
-        return "İkinci ekranına bağlan"
+        return "Ekranına bağlan"
     }
 
     private var detail: String {
@@ -24,10 +24,10 @@ struct ConnectionCard: View {
     }
 
     var body: some View {
-        VStack(spacing: 24) {
+        VStack(spacing: 22) {
             DisplayArtwork()
             VStack(spacing: 10) {
-                Text(title).font(.system(.title, design: .rounded, weight: .semibold))
+                Text(title).font(.system(.title, design: .default, weight: .semibold))
                     .fixedSize(horizontal: false, vertical: true)
                 Text(detail).font(.callout).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -68,12 +68,12 @@ struct ConnectionCard: View {
                     Button(action: requestPermission) {
                         Label("Ekran izni ver…", systemImage: "lock.open").frame(maxWidth: .infinity)
                     }
-                    .nativeActionStyle(prominent: true).controlSize(.large)
+                    .nativeActionStyle(prominent: true, monochrome: true).controlSize(.large)
                 } else {
                     Button(action: addScreen) {
                         Label("Ekran ekle…", systemImage: "plus").frame(maxWidth: .infinity)
                     }
-                    .nativeActionStyle(prominent: true).controlSize(.large)
+                    .nativeActionStyle(prominent: true, monochrome: true).controlSize(.large)
                     .disabled(!session.canStartSession)
                 }
             }

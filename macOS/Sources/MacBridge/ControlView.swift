@@ -13,7 +13,14 @@ struct ControlView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 30) {
+            VStack(spacing: 24) {
+                VStack(spacing: 6) {
+                    Label("MacBridge", systemImage: "display.2")
+                        .font(.title2.weight(.semibold))
+                    Text("Kablosuz ikinci ekran").font(.callout).foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity)
+
                 ConnectionCard(
                     session: session, permissionGranted: permissionGranted,
                     receiverName: receiverName, requestPermission: requestPermission,
@@ -32,11 +39,9 @@ struct ControlView: View {
                 Divider()
                 HStack(alignment: .top, spacing: 8) {
                     Image(systemName: permissionGranted ? "checkmark.shield" : "lock.shield").accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(permissionGranted ? "Ekran izni hazır" : "Paylaşım senin kontrolünde")
-                        Text("Yalnızca ikinci ekranın paylaşılır.").foregroundStyle(.tertiary)
-                    }
+                    Text(permissionGranted ? "Ekran izni hazır" : "Paylaşım senin kontrolünde")
                     Spacer()
+                    Text("Yalnızca ikinci ekran").foregroundStyle(.tertiary)
                 }
                 .font(.caption).foregroundStyle(.secondary)
 
@@ -47,11 +52,11 @@ struct ControlView: View {
                     }
                 }
             }
-            .padding(28)
+            .padding(24)
             .frame(maxWidth: 480)
             .frame(maxWidth: .infinity)
         }
-        .background(Color(nsColor: .windowBackgroundColor))
+        .background { StudioBackdrop().ignoresSafeArea() }
         .toolbar {
             ToolbarItemGroup {
                 Button("Ekran ayarları", systemImage: "slider.horizontal.3") {

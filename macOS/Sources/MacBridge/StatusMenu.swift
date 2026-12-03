@@ -16,7 +16,7 @@ struct StatusMenu: View {
             } else {
                 HStack(spacing: 12) {
                     Image(systemName: "display.2")
-                        .font(.title2).foregroundStyle(.blue)
+                        .font(.title2).foregroundStyle(.primary)
                         .frame(width: 36, height: 36)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) {
@@ -43,7 +43,7 @@ struct StatusMenu: View {
                     openWindow(id: "control")
                     NSApplication.shared.activate()
                 }
-                .nativeActionStyle(prominent: true).controlSize(.large)
+                .nativeActionStyle(prominent: true, monochrome: true).controlSize(.large)
                 .frame(maxWidth: .infinity)
                 Divider()
                 HStack {
@@ -55,6 +55,8 @@ struct StatusMenu: View {
             }
         }
         .padding(20).frame(width: 300)
+        .background { StudioBackdrop(compact: true) }
+        .clipShape(.rect(cornerRadius: 16))
         .preferredColorScheme(appearancePreference == "light" ? .light : appearancePreference == "dark" ? .dark : nil)
     }
 }
