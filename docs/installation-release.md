@@ -69,3 +69,5 @@ Setup `$LOCALAPPDATA/Programs/MacBridge` altına kurar; Başlat menüsü kısayo
 Yeni Mac kimliği bellekte SecPKCS12Import ile açıldı; clientAuth kabulü, serverAuth ve yanlış parola reddi geçti. Test varsayılan Keychain’e yazmaz, bellek içi import için macOS 15+ kullanır; ürün hedefi macOS 14 kalır. Native girdi sınırları ve 20 sentetik UKEY2 oturumu geçti.
 
 Kişisel kurulumun iki gerçek geçici kurulum testi, yabancı bundle/debug imzası paketleme korumaları ve imza/dosya kontrolleri geçti. Spotlight ve Launch Services sorguları yalnız kurulu kopyayı döndürdü; görsel Spotlight listesi ayrıca doğrulanmadı. Temiz Mac, farklı GPU/DPI ve uzun enerji kabulü bu sonuçlara dahil değildir.
+
+Son Windows doğrulaması: [CI 47401588473](https://github.com/osmanozbk/MacBridge/actions/runs/47401588473), `9e6a56c`, başarılı. Native/WPF self-contained publish, eşleştirme/protokol, WPF geometri/klavye, lisans dosyaları zorunlu Setup/ZIP ve temiz kurulum–yeniden kurulum–kaldırma geçti. SDK önbellek göçü için ayrı opt-in adımlar bu koşuda kapalıydı. Gerçek kullanıcı cihazında GPU/netlik testi bu CI’nın kapsamında değildir.
