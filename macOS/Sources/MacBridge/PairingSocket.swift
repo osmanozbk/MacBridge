@@ -1,7 +1,6 @@
 import Foundation
 import Network
 
-/// One TCP connection, fixed framing limit, no retries or background scan.
 final class PairingSocket: @unchecked Sendable {
     private let connection: NWConnection
     private let queue = DispatchQueue(label: "local.macbridge.pairing")

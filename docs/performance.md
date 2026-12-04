@@ -26,22 +26,22 @@ Uygulama boşta beklerken timer, görüntü yakalama, encoder, ağ servisi veya 
 
 İlk deney için yakalama queueDepth değeri 3 ile başlatılır; yüzey kullanımına ve kare kaybına göre değerlendirilir. Apple'ın belgelenmiş üst sınırı aşılmaz. Capture havuzu, encoder'ın tuttuğu tamponlar ve uygulama kuyruğu ayrı ayrı sayılır; tek sayıyla toplam bellek gizlenmez. [Apple queueDepth](https://developer.apple.com/documentation/screencapturekit/scstreamconfiguration/queuedepth)
 
-İleride encoder öncesi en fazla bir bekleyen güncel ham kare hedeflenir. Mevcut deneyde ayrı ham kare kuyruğu yoktur; encoder işlemindeki kare sayısı ikiyle sınırlandırılır ve kapasite doluysa yeni kare atlanır. Tüketici yetişmezse eski bekleyen ham kare atılır. Kodlanmış H.264 verisi bağımlı kareler içerdiğinden rastgele paket/kare atılmaz. Tıkanmada üretim azaltılır; gerekirse oturum yeniden eşitlenip anahtar kareyle başlatılır.
+Video modunda encoder öncesinde tek en güncel ham yüzey tutulur. Ağ kredisi doluyken yeni yüzey eskisinin yerini alır; kredi açılınca son durum kodlanır. Yerel kodlama deneyinde bu ağ bekleme alanı yoktur. Encoder işlemindeki kare sayısı en fazla ikidir. H.264 bağımlı kareler içerdiğinden kodlanmış kareler rastgele atılmaz.
 
-Gönderim kuyruğuna hem bayt hem bekleme süresi sınırı konur. İlk mühendislik önerisi 4 MiB ve 100 ms'dir; bunlar doğrulanmış ürün değerleri değildir. Sınırı aşan tek bir frame de sınırsız tahsise yol açamaz. Boyut limiti, bitrate ve anahtar kare boyutuyla birlikte ayarlanır. OS socket tamponları ve Windows decode kuyruğu da izlenir. TCP'ye teslim edilmiş veri geri alınamaz; baştan üretim ve yazma hızı denetlenir.
+Mevcut video protokolü tek onay bekleyen kare ve en fazla 2 MiB access unit kullanır. Windows kanalı iki kareyle sınırlıdır; decoder kuyruğunda 250 ms sınırı vardır. İlk onay için iki saniye, sonraki kareler için 250 ms uygulanır. Bu süreler toplam oturum kotası değildir; aşıldığında oturum temizlenir. OS socket ve medya framework tamponları bu uygulama sınırlarına dahilmiş gibi sayılmaz.
 
-## İlk görüntü profili
+## Güncel görüntü profili
 
-| Özellik | Başlangıç kararı |
+| Özellik | Karar |
 | --- | --- |
-| Çözünürlük | 1920 × 1080 çıkış; 1× ölçekle ilk deney |
-| Renk | SDR, H.264 |
-| Akıcılık | Önce sabit 30 FPS ile ölçüm, ardından 60 FPS karşılaştırması |
-| Ürün hedefi | Harekette 60 FPS'e kadar, durgun içerikte gereksiz işi azaltma |
-| Pil tercihi | 30 FPS seçeneği; otomatik geçiş sonraki adım |
-| Bitrate | Yerel deney için geçici 12 Mbit/s hedef; netlik/ağ ölçümüyle doğrulanmadı |
+| Çözünürlük | 1920 × 1080, 1× sanal ekran |
+| Renk | SDR, NV12 video-range / Rec.709, H.264 Main |
+| Akıcılık | Günlük arayüzde seçim yok; 60 FPS üst sınırı, gerçek kadans içerik/ağa bağlı |
+| Kaynak hedefi | 50–60 FPS yeterli; sabit 60 için kaynak maliyeti artırılmaz |
+| Durgun içerik | Yeni capture içeriği gelmedikçe gereksiz kodlama azaltılır; son bekleyen ham durum korunur |
+| Bitrate | 12 Mbit/s hedef; her içerikte gerçek bitrate veya netlik garantisi değildir |
 
-Uyarlanabilir çalışma ilk iskelette mevcut değildir. Başta sabit profil, sonra tek değişkenli karşılaştırma kullanılır. Sürekli çözünürlük veya encoder oturumu değiştirerek ek maliyet yaratılmaz. 4K, HDR, HEVC ve yüksek Retina ölçekleri ilk hedef değildir.
+30 FPS profili yalnız geliştirici deneylerinde korunur. Otomatik profil değişimi yoktur. Sürekli çözünürlük veya encoder oturumu değiştirerek ek maliyet yaratılmaz. 4K, HDR, HEVC ve Retina ölçekleri mevcut kapsamın dışındadır. Son uzun Wi-Fi koşusunda ortalama 47.5 FPS görüldü; hedefe her koşulda ulaşıldığı söylenmez ([kayıt](wifi-long-validation-20261203.md)).
 
 ## Ölçüm yöntemi
 

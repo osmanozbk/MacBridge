@@ -1,58 +1,53 @@
 # Güvenlik ve gizlilik
 
-Durum: gereksinimler ve tasarım sınırları. Yerel yakalama/kodlama ve 0.1.4 ayrı video deneyi vardır; görüntü dosyaya yazılmaz. Video yalnızca eşleştirilmiş mTLS alıcı hazır olduktan sonra gönderilir. Pin ve platform trust değerlendirmeli süreli TLS tanılaması vardır; sınırlı video taşıma kodu eklenmiştir; gerçek Windows decoder ve günlük kullanım kabulü açık kalır.
+Bu belge güncel native Mac gönderici / Windows alıcısı içindir. Tarayıcı denemesi iptal edilmiştir ve `main` üzerinde bulunmaz. Güvenlik bildirimi: [SECURITY.md](../SECURITY.md).
 
-## Korunacak veriler ve tehditler
+## Tehdit modeli
 
-Sanal ekrandaki içerik, cihaz kimlikleri ve uzun ömürlü anahtarlar korunur. Aynı yerel ağ güvenilir kabul edilmez. Yetkisiz alıcı, araya giren ağ cihazı, yanlış IP'ye bağlantı ve bozuk/büyük veri gönderen eş olası tehditlerdir. Ele geçirilmiş işletim sistemi veya ekranın fiziksel olarak başkalarınca görülmesi bu uygulamayla çözülemez.
+Sanal ekrandaki içerik, kalıcı cihaz anahtarları, eş güven kayıtları ve uygulamanın kaynakları korunur. Aynı yerel ağ güvenilir kabul edilmez. Bir ağ katılımcısı keşif ilanı taklit edebilir, dinlenen portlara bağlanabilir veya bozuk veri gönderebilir. İşletim sisteminin ele geçirilmesi ve fiziksel ekranın görülmesi bu korumanın dışındadır.
 
-## Bağımlılık ve çalışma sınırı
+Uygulama internete port açmaz; UPnP, bulut, telemetri ve uzaktan güncelleme yoktur. Windows dinleyicisi kullanıcı eylemiyle seçilen özel IPv4 adresinde açılır. Firewall kuralı otomatik eklenmez. Özel IP kontrolü kimlik doğrulama yerine geçmez.
 
-Uygulama Apple/Microsoft sistem framework'leriyle geliştirilir. Harici WebRTC, Electron, WebView2, üçüncü taraf NuGet/Swift paketi, bulut, telemetri, reklam ve harici sunucu eklenmez. Derleme araçlarının resmi SDK bileşenleri indirmesi, uygulamanın kullanıcı verisini internete göndermesiyle aynı şey değildir.
+## Keşif ve ilk eşleştirme
 
-Yerel IP aralığı kontrolü tek başına güvenlik değildir. Yalnızca eşleştirilmiş alıcı oturum açabilir. UPnP, otomatik port açma ve yönlendiricide dış erişim kurulmaz. Dinleyici yalnızca kullanıcı bağlantıyı başlatınca açılır; uygun yerel arayüz seçilir. Windows güvenlik duvarı gerekiyorsa uygulama/port ve özel ağ kapsamıyla sınırlandırılır.
+DNS-SD yalnızca cihaz bulma içindir. İlandaki isim, IP ve parmak izi güven kanıtı değildir. Mac keşfi Ekran ekle penceresi açıkken çalışır; sonuç sayısı ve metadata boyutları sınırlanır.
 
-## Eşleştirme ve TLS
+İlk eşleştirme TCP 54434 üzerinde yerel UKEY2 bileşenini kullanır. İki ekrandaki altı haneli kod karşılaştırılıp iki tarafta açıkça onaylanır. Sertifikalar UKEY2'nin şifreli kanalında aktarılır; şifreli tamamlanma alındısı gelmeden güven kaydı yazılmaz. Sayı doğrudan TLS anahtarı veya erişim token'ı değildir. Kimliklerin özel anahtarları karşı tarafa gönderilmez.
 
-- Şifreleme işletim sisteminin TLS uygulamasına bırakılır; özel şifreleme algoritması yazılmaz.
-- İlk cihaz güveni otomatik TOFU kabulüyle sessiz kurulmaz. Kullanıcı iki cihazın kimliğini doğrular. 0.1.3 sürümünde iki cihazın SHA-256 parmak izi ayrı ayrı karşılaştırılıp onaylanır.
-- Görüntüden önce Windows kimliği de Mac'te açıkça yetkilendirilir. Karşılıklı kimlik doğrulama/mTLS ve sertifika kaydı uygulanmış; kayıtlı kimliklerle gerçek Mac–Windows bağlantısı doğrulanmıştır.
-- Kısa PIN kullanılacaksa PIN'i doğrudan TLS anahtarı veya tahmine açık token yapma. Standart, incelenmiş yöntem bulunmadan özel PIN protokolü tasarlama. İlk sürümde manuel kimlik onayı daha uygundur.
-- Sertifika doğrulamasını her zaman true döndüren callback kullanma. Yerel self-signed kimlik için platformun trust/pinning mekanizmasıyla tam olarak kaydedilmiş kimliği doğrula; değişen kimlikte bağlantıyı reddet ve yeniden onay iste.
-- Parola, token veya kimlik bilgisi düz metin ağ üzerinden taşınmaz. Kimlikler Keychain ve Windows'ta DPAPI veya uygun sertifika/anahtar deposunda tutulur; repoya/loga yazılmaz.
-- Eşleştirme kaldırılabilmeli; güven kaydı silinince eski cihaz erişememeli. Yeniden bağlantı yalnızca kayıtlı ve yeniden doğrulanan kimliğe yapılır.
+Windows eşleştirme dinlemesi en fazla 15 dakika, seçilen eşleştirme oturumu en fazla 90 saniye, ilk kriptografik görüşme 10 saniyedir. Mac eşleştirme işlemi 90 saniyeyle sınırlanır. Mesajlar gövde tahsisinden önce 16 KiB ile sınırlandırılır. İlk eşleştirme ve bağımlılık sınırları: [pairing/README.md](../pairing/README.md), [easy-pairing.md](easy-pairing.md).
 
-0.1.3 manuel iki taraflı pin onayı, kalıcı kimlik ve mTLS tanılaması uygulanmıştır; [güncel yöntem ve kabul sınırları](pairing.md). 0.1.4 sınırlı video protokolü eklenmiştir; gerçek Windows video/decoder kabulü henüz tamamlanmadı.
+## Günlük video bağlantısı
 
-## Protokolün savunmaları
+Video TCP 54433 üzerinde pinli karşılıklı TLS kullanır. Mac, kayıtlı Windows yaprak sertifikasının SHA-256 özetini ve platform SSL politikasını doğrular. Windows kayıtlı Mac sertifikasının pinini, geçerliliğini ve client-auth politikasını doğrular. Platform trust değerlendirmesinde yalnız onaylı yaprak sertifikaya özel güven verilir; sistemin güvenilir kök deposu değiştirilmez. Ağdan sertifika indirme kapalıdır. Kimlik doğrulamasını atlayan callback kullanılmaz.
 
-TLS mesaj sınırları sağlamaz. Uygulama çerçevelemesinde sürüm, mesaj tipi ve uzunluk alanı gerekir. 0.1.4 wire format, endian, SPS/PPS ve H.264 paketleme sözleşmesi [video kaydındadır](video-stream.md).
+Video işleyicisine geçmeden mTLS doğrulaması, ardından sabit profil ve decoder-hazır cevabı gerekir. Sertifika değişirse sessizce kabul edilmez; yeniden eşleştirme gerekir. Keşif ilanında doğru pinin görünmesi tek başına video yetkisi vermez.
 
-Gövde tahsisinden önce boyut kontrol edilir. Başlık, video frame, bağlantı sayısı, çözünürlük/FPS, kuyruk ve zaman aşımı sınırları açık olur. Parçalı okuma, kapanan bağlantı, taşan uzunluk hesabı, bilinmeyen mesaj ve desteklenmeyen codec reddedilir. Yetkilendirme öncesinde video verisi kabul edilmez. Ayrıştırıcıya sınır ve bozuk veri testleri yazılır.
+Günlük alıcının toplam süre veya bağlantı sayısı kotası yoktur. Yetkisiz denemeler alıcıyı kalıcı olarak kapatmaz. Aynı anda tek bağlantı işlenir; `Start(1)` accept backlog isteği, beş saniyelik TLS görüşmesi ve denemeler arasında iptal edilebilir 250 ms bekleme korunur. Bu sınırlar LAN'daki sürekli trafik saldırısına karşı kesintisiz erişim garantisi değildir. Geliştirici TLS tanılaması ayrı olarak 15 dakika ve 16 toplam denemeyle sınırlıdır.
 
-## İzinler ve yaşam döngüsü
+## Kimlik saklama ve unutma
 
-Ekran kaydı iznini kullanıcı menüdeki açık izin eylemiyle ister. Preflight izni yoksa deney başlatılmaz; TCC veritabanı veya sistem güvenlik ayarı kodla değiştirilmez. Gerçek ekran yanlışlıkla seçilmez; sanal ekran kimliği doğrulanmadan capture başlatılmaz. Yerel ağ izinleri ve açıklamaları hedef OS/SDK ve erişim yöntemine göre eklenip denenir. Henüz kullanılmayan izinler başlangıç iskeletine eklenmez.
+Mac kimliği ve eş güven kaydı Keychain'dedir. Windows özel anahtarı CurrentUser sertifika/anahtar deposunda; herkese açık eş pin kaydı kullanıcının LocalApplicationData dizinindedir. Eş kaydı yerel kimliğin pinine bağlanır; başka yerel kimliğe ait kayıt reddedilir. Kimlik süresi dolarsa sessizce yeni kimlik üretilmez.
 
-İlk sürüm uzaktan giriş göndermediği için Accessibility izni ve Windows giriş enjeksiyonu gerekmez. Yönetici yetkisi ve sistem servisi de varsayılan gereksinim değildir.
+Mevcut sürüm tek kayıtlı karşı cihaz tutar. Yeni eşleştirme eskisinin yerini alır. Unutma güven kaydını kaldırır; özel anahtarı veya işletim sistemi izinlerini sıfırlamaz. Sonraki bağlantıda mevcut pin tekrar doğrulanır. İki farklı cihazın diskine atomik yazma garantisi yoktur; tek tarafta kayıt hatası yeniden eşleştirme gerektirebilir.
 
-Mac kilitlendiğinde aktarım durdurulmalı; açılışta kimliği doğrulanmış oturum ve izin durumu yeniden kontrol edilmeli. Uyku, izin iptali ve uygulama çıkışı güvenli duruşla sonuçlanır. Crash sonrası kalıntı davranışı deneyle doğrulanır.
+## Veri ve kaynak sınırları
 
-Varsayılan loglarda ekran görüntüsü, anahtar, token, sertifika özel anahtarı veya ayrıntılı kullanıcı içeriği bulunmaz. Tanılama yereldir ve sınırlıdır. Üretim kullanımı için kararlı imza/uygulama kimliği gerekir; ad-hoc geliştirme paketi buna eşdeğer değildir.
+[MBV1 protokolü](video-stream.md) sürüm, tip, uzunluk, sıra ve zaman alanlarını doğrular. H.264 access unit en fazla 2 MiB'dır; gövde ayrılmadan uzunluk kontrol edilir. Kısmi başlık/gövde, bilinmeyen NAL türü, uygunsuz SPS/PPS/IDR ve geçersiz zaman/sıra reddedilir. Native decoder boyut/zaman ve 1080p çıktı sınırlarını ayrıca denetler; çıktı döngüsü sınırlıdır.
 
-Normal arayüzde yerel deney 30 saniyelik kullanıcı eylemiyle çalışır; açık geliştirici bayrağıyla süre en fazla 1800 saniyedir. Üretim sürümündeki “alıcı yokken yakalama yok” kuralının tanılama amaçlı, açıkça başlatılan istisnasıdır. Uzun deneyde Mac kilitli gözlenmesine rağmen kaynaklar tamamen kapanmadı; bildirim işleyicisinin süreç içi testi gerçek kilit kabulünü sağlamaz. Gerçek kilitte tam kapanış, uyku/uyanma ve izin iptali doğrulanmadan sürekli kullanıma hazır kabul edilmez. Ayrıntı: [kararlılık kaydı](stability-validation.md).
+Göndericide tek kare kredisi ve en güncel tek bekleyen ham yüzey tutulur. ScreenCaptureKit queueDepth 3, encoder kapasitesi en fazla iki işlemdeki karedir. Windows decoder kanalı iki kareyle sınırlıdır. Süresiz iş veya kare başına UI görevi oluşturulmaz. Kare onayı ilk karede iki saniye, sonraki karelerde 250 ms sınırına tabidir; bu, toplam oturum kotası değildir.
 
+## Yakalama, izinler ve yaşam döngüsü
 
-Bu makinede geliştirme imzası Apple Development sertifikasıyla atılır. Sertifika bulunmazsa ad-hoc fallback uyarılır; bu durumda izin kimliği kararlılığı garanti edilmez. İzin kaydı yenilenirken yalnızca System Settings UI kullanıldı ve Touch ID doğrulamasını kullanıcı tamamladı. TCC veritabanına, güvenlik korumalarına veya başka uygulamaların izinlerine müdahale edilmedi.
+Normal bağlantı yalnız uygulamanın oluşturduğu sanal ekranı yakalar. Boş/ana ekran kimliği, kayıp ekran, yansıtma veya beklenmeyen boyut reddedilir; fiziksel ana ekrana fallback yapılmaz. Görüntü/ses dosyası oluşturulmaz ve ses yakalanmaz. Klavye/trackpad Mac'te kaldığından Accessibility veya Windows giriş enjeksiyonu izni gerekmez.
 
-Otomatik yakalama testi açık --validate-capture bayrağı olmadan çalışmaz. Test kendi ürettiği hareketli pencereyi sanal ekrana koyar; yalnızca sayısal rapor stdout'a gider. Kaynak kodu ve belgeler dışındaki sertifika/anahtar, ekran verisi, stdout/ölçüm ham dosyaları Git'e yüklenmez.
+Ekran kaydı izni kullanıcının açık eylemiyle macOS'tan istenir. TCC veritabanı, güvenlik ayarları ve başka uygulama izinleri kodla değiştirilmez. İmza kimliğinin değişmesi yeniden izin gerektirebilir. Ad-hoc imza, Developer ID/notarization veya kararlı dağıtım kimliği yerine geçmez.
 
+Kilit, uyku, oturum pasifliği, ekran yapılandırma değişimi ve kopmada yeni kare kabulü kapatılır; bağlantı, encoder, yakalama ve sanal ekran temizlenir. Kendiliğinden yeniden aktarım başlamaz. Gerçek kilit ve Ethernet kopması denendi; tüm OS sürümlerindeki gerçek uyku/uyanma, izin geri çekme ve çökme davranışı kabul edilmiş sayılmaz. Kilit bildirimlerinin bir kısmı belgelenmemiştir ve kimlik doğrulama sınırı değildir. [Yaşam döngüsü](session-lifecycle.md), [güncel eksikler](work-plan.md).
 
-Kilit/uyku işleyicisinin ilk düzeltmesi eklendi; otomatik yeniden başlatma yoktur. Dağıtılmış kilit bildirimleri garantili veya authenticated API değildir; gerçek kilit kabulü ve başlangıçta kilitli oturum sınırı [yaşam döngüsü kaydında](session-lifecycle.md) açık tutulur.
+## Tanılama ve kabul sınırları
 
+Geliştirici araçları normal arayüzde gizlidir; `MACBRIDGE_DEVELOPER_TOOLS=1` yalnız arayüz tercihi olup güvenlik sınırı değildir. Açıkça başlatılan süreli yerel yakalama deneyi, alıcı yokken yakalama yapılmaması kuralının geliştirme istisnasıdır. CLI sentetik testler kendi sınırlarına sahiptir. Kimlik import aracı özel malzemeyi stdin üzerinden taşır; komut satırına veya dosyaya yazmaz.
 
-## TLS tanılama istisnası
+Varsayılan loglar piksel, özel anahtar veya kullanıcı ekran içeriği taşımaz. Yine de hata/yerel ölçüm raporları cihaz adı, IP ve yerel dosya yolu içerebilir; paylaşmadan önce kontrol edilmelidir. Derleme ve ham ölçüm çıktıları Git dışında tutulur. Bağımlılık bildirimleri uygulamalarla paketlenir; ana projenin MIT lisansı bu bileşenlerin lisanslarının yerine geçmez.
 
-Eski tek taraflı geliştirici dinleyicisi yalnızca sabit dört bayt cevap verir; istemci yetkilendirmesi veya görüntü oturumu açmaz. 0.1.3 normal Windows arayüzü sadece kayıtlı Mac kimliğini mTLS ile doğrulayan dinleyiciyi açar. Mac tam alıcı sertifika pinini ve SSL trust politikasını doğrular. Geçici kimlik, kullanıcı anahtar deposu ve sınırlar [TLS kaydında](tls-probe.md). Bu kod yolu karşılıklı güven/oturum yetkilendirmesi tamamlanmadan video taşıyamaz.
-
-0.1.4 video başlangıcı mTLS’ye ek olarak sabit profil/decoder hazır cevabı ister. Boyut tahsisten önce kontrol edilir; sıra/zaman/SPS/PPS/IDR ve onay sırası zorunludur. Tek kredi, 2 MiB access unit ve onay deadline’ı uygulanır. Tanılama komutu loopback dışında açık pinle üretim eş kaydını atlayamaz. [Sözleşme ve kabul sınırları](video-stream.md).
+4 Aralık 2026 kaynak incelemesinde yetkisiz denemelerin günlük alıcıyı durdurması düzeltildi. İnceleme platform decoder internallerini ve bütün upstream bağımlılıklarını denetlemedi; kaynak incelemesi güvenlik garantisi değildir. Geçmiş ölçümler ile güncel durum [açık kaynak hazırlık notunda](open-source.md) ayrılır.
