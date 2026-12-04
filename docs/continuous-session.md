@@ -2,7 +2,7 @@
 
 ## Davranış
 
-Mac arayüzünden başlatılan günlük aktarım süre sınırı olmadan sürer. Mac yakalamasının 30 saniyelik ve Windows decoder oturumunun 35 saniyelik kapanışı bu yoldan ayrıldı. Windows görüntü dinleyicisi de 15 dakikada kapanmaz; Durdur, pencere kapanışı veya hata ile sonlanır. Dinleyicide toplam 16 bağlantı denemesi sınırı korunur. TLS tanılaması 15 dakika, yerel yakalama ve standart ağ ölçümleri kendi sınırlı süreleriyle çalışmaya devam eder.
+Mac arayüzünden başlatılan günlük aktarım süre sınırı olmadan sürer. Mac yakalamasının 30 saniyelik ve Windows decoder oturumunun 35 saniyelik kapanışı bu yoldan ayrıldı. Windows görüntü dinleyicisi de 15 dakikada kapanmaz; Durdur, pencere kapanışı veya hata ile sonlanır. Günlük video dinleyicisinde toplam bağlantı denemesi kotası yoktur; yetkisiz denemeler bekleyen alıcıyı kapatmaz. TLS tanılaması ayrı olarak 16 toplam denemeyle sınırlıdır. TLS tanılaması 15 dakika, yerel yakalama ve standart ağ ölçümleri kendi sınırlı süreleriyle çalışmaya devam eder.
 
 Mac’te durdurma; yakalama, encoder, ağ bağlantısı ve sanal ekranı mevcut temizleme yoluyla kapatır. Kilit/uyku/oturum ve ekran yapılandırması olaylarının durdurma yolu değişmedi. Otomatik yeniden bağlanma veya kendiliğinden yakalama eklenmedi. Windows alıcısı bir oturum bitince başka kullanıcı başlatmalı bağlantıyı bekleyebilir.
 
@@ -106,3 +106,9 @@ Test süreleri geliştirici kontrollerinde kalır; günlük kullanım için kald
 
 
 Windows doğrulaması: `9896838` için [47115310432](https://github.com/osmanozbk/MacBridge/actions/runs/47115310432) bütün adımlarıyla geçti. Yeni kayıtlı yeniden bağlantı / doğrulanmamış bağlantı sınırı kontrolleri Windows TLS uygulaması üzerinde de geçti; native decoder ve WPF derlendi, mevcut protokol/eşleştirme/yerleşim kontrolleri tamamlandı. Gerçek kullanıcı ekranında yeni video oturumu başlatılmadı. Etkin Windows uygulaması eski kodla çalışmaya devam eder; sonraki uygun zamanda kapatıp pull/run ile güncellenmelidir.
+
+## 4 Aralık — yetkisiz denemeler sonrası hazır kalma
+
+Önceki bölümde korunan art arda 16 yetkisiz deneme sınırı, LAN istemcisinin alıcıyı kullanıcı müdahalesine kadar durdurmasına izin veriyordu. Günlük video yolunda terminal sayaç kaldırıldı. Bir etkin bağlantı, backlog isteği 1, beş saniye handshake ve 250 ms deneme beklemesi korunur. TLS tanılaması süre/16 toplam deneme sınırını korur. Önceki tarihli sonuçlar o günün davranışını kaydeder.
+
+Regresyon, 10 TLS öncesi kapanış ve 10 geçersiz TLS girdisi sonrasında pinli Mac'in hâlâ bağlanmasını sınar; iptal sonrası portun bırakılmasını da doğrular. Mac localhost sonucu gerçek Windows/GPU kontrolünün yerine geçmez.

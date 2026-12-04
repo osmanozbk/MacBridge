@@ -72,12 +72,12 @@ internal static class ReceiverProbeServer
             var lifetime = receive == null ? $"en fazla {ListenDuration.TotalMinutes:0} dakika" : "Durdur ile kapat";
             progress.Report(new($"{(receive == null ? "TLS deneyi" : "Görüntü alıcısı")} hazır · {address}:{port} · {lifetime}",
                 certificate.GetCertHashString(HashAlgorithmName.SHA256), ProbeUpdateKind.Listening));
-            // One active connection and one pending socket. Diagnostics retain a total cap;
-            // daily video counts only attempts since the last authenticated Mac connection.
+            // Rejected clients must not exhaust the daily receiver's readiness.
+            // The single handshake, backlog and delay still bound resource use.
             var attempts = 0;
-            while (attempts < 16)
+            while (receive != null || attempts < 16)
             {
-                attempts++;
+                if (receive == null) attempts++;
                 using var client = await listener.AcceptTcpClientAsync(token).ConfigureAwait(false);
                 client.NoDelay = true;
                 if (receive != null) ConfigureVideoSocket(client.Client);
@@ -104,15 +104,16 @@ internal static class ReceiverProbeServer
                     }, timeout.Token).ConfigureAwait(false);
                     if (approvedMac != null && (Volatile.Read(ref clientAccepted) != 1 || tls.RemoteCertificate == null))
                         throw new AuthenticationException("Eşleştirilmiş Mac kimliği gerekli.");
-                    if (receive != null) {
+                    if (receive != null)
+                    {
                         if (approvedMac == null) throw new AuthenticationException("Video için kayıtlı Mac kimliği gerekli.");
-                        attempts = 0;
                         await receive(tls, token).ConfigureAwait(false);
-                    } else {
-                    // A fixed four-byte diagnostic reply only; never reads video or commands.
-                    await tls.WriteAsync(approvedMac == null ? Reply : "MBP2"u8.ToArray(), timeout.Token).ConfigureAwait(false);
-                    await tls.FlushAsync(timeout.Token).ConfigureAwait(false);
-                    progress.Report(new($"{(approvedMac == null ? "TLS" : "Karşılıklı TLS")} deneyi tamamlandı · {tls.SslProtocol} · görüntü gönderilmedi"));
+                    }
+                    else
+                    {
+                        await tls.WriteAsync(approvedMac == null ? Reply : "MBP2"u8.ToArray(), timeout.Token).ConfigureAwait(false);
+                        await tls.FlushAsync(timeout.Token).ConfigureAwait(false);
+                        progress.Report(new($"{(approvedMac == null ? "TLS" : "Karşılıklı TLS")} deneyi tamamlandı · {tls.SslProtocol} · görüntü gönderilmedi"));
                     }
                 }
                 catch (Exception error) when (error is AuthenticationException or IOException or OperationCanceledException or TimeoutException or System.Runtime.InteropServices.COMException or DllNotFoundException or EntryPointNotFoundException)
@@ -125,9 +126,7 @@ internal static class ReceiverProbeServer
                 }
                 await Task.Delay(250, token).ConfigureAwait(false);
             }
-            progress.Report(new(receive == null
-                ? "Bağlantı denemesi sınırına ulaşıldı; alıcı durdu."
-                : "Art arda 16 bağlantıda Mac kimliği doğrulanamadı; alıcıyı yeniden hazırla.", Kind: ProbeUpdateKind.Error));
+            progress.Report(new("Bağlantı denemesi sınırına ulaşıldı; TLS deneyi durdu.", Kind: ProbeUpdateKind.Error));
         }
         finally { listener.Stop(); if (advertisement != null) await advertisement.DisposeAsync(); }
     }
