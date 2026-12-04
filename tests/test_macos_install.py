@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE = ROOT / 'build/MacBridge.app'
+SOURCE = ROOT / 'build/macos.noindex/MacBridge.app'
 
 @unittest.skipUnless(sys.platform == 'darwin' and os.environ.get('MACBRIDGE_INSTALL_TEST') == '1', 'Requires macOS and explicit install checks')
 class InstallChecks(unittest.TestCase):

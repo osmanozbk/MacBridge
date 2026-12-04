@@ -23,7 +23,7 @@ def main():
     metrics = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(metrics)
     log = output / 'video.jsonl'
-    process = subprocess.Popen(['open', '-n', '-W', str(root / 'build/MacBridge.app'),
+    process = subprocess.Popen(['open', '-n', '-W', str(root / 'build/macos.noindex/MacBridge.app'),
         '--stdout', str(log), '--stderr', str(output / 'stderr'), '--args', '--stream-paired',
         '--host=' + args.host, '--fps=60', '--seconds=30', '--desktop-content',
         '--prepare-seconds=' + str(args.prepare_seconds)])

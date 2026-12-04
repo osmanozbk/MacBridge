@@ -1,5 +1,12 @@
 # MacBridge Windows alıcısı
 
+## Kurulum paketi — 0.1.9
+
+Hazır Setup EXE veya portable ZIP, .NET runtime ve native DLL'leri içerir; .NET/Visual Studio kurmana gerek yoktur. Setup kullanıcı klasörüne kurar, Başlat menüsü kısayolu ve kaldırma kaydı oluşturur. Güncellemeden önce MacBridge'i kapatıp yeni Setup'ı aynı klasöre kur. Eşleştirme korunur. Paketler şu an imzasız önizlemedir; genel dağıtım imzası henüz yapılandırılmadı. [Paketleme, sınırlar ve testler](../docs/installation-release.md).
+
+Aşağıdaki kaynak geliştirme komutları hazır paket kullanıcıları için gerekli değildir; eski framework-dependent paketlerin ayrı runtime gereksinimi tarihçedir.
+
+
 ## Güncel günlük arayüz — 3 Aralık
 
 Mac tasarımıyla uyumlu koyu, sade pencere. İlk kullanımda **Mac ile eşleştir…**; kayıtlı cihazda **Bağlantıya hazır ol** kullanılır. Dinleme sırasında **Durdur**, pencere altında **Tam ekran (F11)**; Esc geri döndürür. **Ağı yenile** ağ değişince adresleri tekrar okur; dinleme açıksa önce durdur. **Mac’i unut…** mevcut güveni açık onayla kaldırır.

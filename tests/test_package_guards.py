@@ -17,7 +17,7 @@ class PackageGuardChecks(unittest.TestCase):
             script = root / 'scripts/package-macos.py'
             script.parent.mkdir()
             shutil.copy2(ROOT / 'scripts/package-macos.py', script)
-            contents = root / 'build/MacBridge.app/Contents'
+            contents = root / 'build/macos.noindex/MacBridge.app/Contents'
             contents.mkdir(parents=True)
             (contents / 'Info.plist').write_bytes(plistlib.dumps({'CFBundleIdentifier': identifier}))
 

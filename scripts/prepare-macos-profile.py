@@ -14,8 +14,8 @@ def run(*args):
 
 def main():
     root = Path(__file__).resolve().parent.parent
-    source = root / "build/MacBridge.app"
-    destination = root / "build/MacBridge-Profile.app"
+    source = root / "build/macos.noindex/MacBridge.app"
+    destination = root / "build/macos.noindex/MacBridge-Profile.app"
     run("codesign", "--verify", "--deep", "--strict", str(source))
     signature = run("codesign", "-dvv", str(source)).stderr.decode()
     authority = re.search(r"^Authority=(Apple Development:.+)$", signature, re.MULTILINE)

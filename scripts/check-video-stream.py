@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parent.parent
-app = root / 'build/MacBridge.app'
+app = root / 'build/macos.noindex/MacBridge.app'
 project = root / 'tests/ReceiverProbeChecks/ReceiverProbeChecks.csproj'
 subprocess.run(['dotnet', 'build', str(project), '-c', 'Release', '--nologo'], check=True, stdout=subprocess.DEVNULL)
 local = json.loads(subprocess.check_output([str(app / 'Contents/MacOS/MacBridge'), '--tls-identity'], text=True, timeout=20))

@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parent.parent
-app = root / 'build/MacBridge.app'
+app = root / 'build/macos.noindex/MacBridge.app'
 info = plistlib.loads((app / 'Contents/Info.plist').read_bytes())
 if info.get('CFBundleIdentifier') != 'local.macbridge.sender':
     raise SystemExit('Kaynak MacBridge uygulaması değil.')
