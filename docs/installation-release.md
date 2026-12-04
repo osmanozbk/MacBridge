@@ -56,7 +56,7 @@ Kaynak: [Apple komut satırı noter akışı](https://developer.apple.com/docume
 powershell -NoProfile -File .\windows\package.ps1
 ```
 
-Script x64 self-contained publish üretir, NSIS 3.11+ ile Setup ve portable ZIP oluşturur. .NET runtime, native DLL’ler, MIT ve üçüncü taraf lisans metinleri pakete dahildir. WPF için trimming veya Native AOT kullanılmaz. Bundled .NET güvenlik yamaları yeni paket yayımlanarak taşınır; sistem .NET güncellemesi bu paketi güncellemez.
+Script x64 self-contained publish üretir, NSIS 3.11+ ile Setup ve portable ZIP oluşturur. .NET runtime, native DLL’ler, MIT ve üçüncü taraf lisans metinleri pakete dahildir. Gömülü .NET/WPF ve apphost lisans/bildirimleri kullanılan runtime paketlerinden `licenses/dotnet` altına kopyalanır; lisans eksikse paketleme reddedilir. WPF için trimming veya Native AOT kullanılmaz. Bundled .NET güvenlik yamaları yeni paket yayımlanarak taşınır; sistem .NET güncellemesi bu paketi güncellemez.
 
 Setup `$LOCALAPPDATA/Programs/MacBridge` altına kurar; Başlat menüsü kısayolu ve HKCU kaldırma kaydı ekler. Yönetici, sistem servisi veya otomatik firewall kuralı istemez. Güncelleme aynı yola tekrar kurulumla yapılır; atomik rollback sunmaz. Kaldırıcı yalnız paket dosyalarını siler, bilinmeyen dosyaları ve eşleştirmeyi korur.
 

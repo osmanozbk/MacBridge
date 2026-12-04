@@ -14,6 +14,17 @@
   <Target Name="BuildNativeVideo" BeforeTargets="PrepareForBuild" Condition="$([MSBuild]::IsOSPlatform('Windows')) And '$(MacBridgeUsePrebuiltNative)' != 'true'">
     <Exec Command="powershell -NoProfile -File &quot;$(MSBuildProjectDirectory)\build-native.ps1&quot;" />
   </Target>
+  <Target Name="CopyDotNetNotices" AfterTargets="Publish" DependsOnTargets="ResolveFrameworkReferences" Condition="'$(SelfContained)' == 'true'">
+    <ItemGroup>
+      <_DotNetPack Include="@(ResolvedRuntimePack)" Condition="'%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.NETCore.App' Or '%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.WindowsDesktop.App'" />
+      <_DotNetPack Include="@(ResolvedAppHostPack)" />
+      <_DotNetNotice Include="%(_DotNetPack.PackageDirectory)/LICENSE*;%(_DotNetPack.PackageDirectory)/THIRD-PARTY-NOTICES*">
+        <Pack>%(_DotNetPack.NuGetPackageId)</Pack>
+      </_DotNetNotice>
+    </ItemGroup>
+    <Error Condition="!Exists('%(_DotNetPack.PackageDirectory)/LICENSE') And !Exists('%(_DotNetPack.PackageDirectory)/LICENSE.TXT') And !Exists('%(_DotNetPack.PackageDirectory)/LICENSE.txt')" Text="Missing .NET redistribution license: %(_DotNetPack.NuGetPackageId)" />
+    <Copy SourceFiles="@(_DotNetNotice)" DestinationFolder="$(PublishDir)licenses/dotnet/%(_DotNetNotice.Pack)" />
+  </Target>
   <ItemGroup>
     <Content Include="../LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="native/bin/MacBridge.Video.dll" Condition="$([MSBuild]::IsOSPlatform('Windows')) Or Exists('native/bin/MacBridge.Video.dll')" Link="MacBridge.Video.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

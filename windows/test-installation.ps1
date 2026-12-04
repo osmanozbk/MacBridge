@@ -7,7 +7,12 @@ try {
     for ($attempt = 0; $attempt -lt 2; $attempt++) {
         $process = Start-Process -FilePath $Setup -ArgumentList "/S /D=$directory" -Wait -PassThru
         if ($process.ExitCode -ne 0) { throw 'Silent kurulum basarisiz.' }
-        foreach ($name in @('MacBridge.Receiver.exe', 'MacBridge.Video.dll', 'MacBridge.Pairing.dll', 'coreclr.dll', 'Uninstall.exe', 'LICENSE.txt')) {
+        foreach ($name in @('MacBridge.Receiver.exe', 'MacBridge.Video.dll', 'MacBridge.Pairing.dll', 'coreclr.dll', 'Uninstall.exe', 'LICENSE.txt',
+            'licenses/dotnet/Microsoft.NETCore.App.Runtime.win-x64/LICENSE.TXT',
+            'licenses/dotnet/Microsoft.NETCore.App.Runtime.win-x64/THIRD-PARTY-NOTICES.TXT',
+            'licenses/dotnet/Microsoft.WindowsDesktop.App.Runtime.win-x64/LICENSE',
+            'licenses/dotnet/Microsoft.NETCore.App.Host.win-x64/LICENSE.TXT',
+            'licenses/dotnet/Microsoft.NETCore.App.Host.win-x64/THIRD-PARTY-NOTICES.TXT')) {
             if (-not (Test-Path -LiteralPath (Join-Path $directory $name))) { throw "Kurulan dosya eksik: $name" }
         }
         if (-not (Test-Path $key)) { throw 'Kaldirma kaydi eksik.' }

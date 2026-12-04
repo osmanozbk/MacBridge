@@ -62,3 +62,9 @@ Farklı Windows GPU/DPI koşulları, eski Ethernet masaüstü kopmasının kök 
 - Swift/Windows medya, TLS ve kaynak ömrü yolları yeniden gözden geçirildi; bu son turda uygulamanın çalışma kodu değiştirilmedi. Gerekçeyi açıklayan eşzamanlılık/ABI yorumları korundu. Noter onaylı 0.1.9 paketi yeniden derlenmedi veya değiştirilmedi.
 
 Önceki güvenlik bulgusu ve sınırlar yukarıdadır. Bu son kontrol, upstream bağımlılıkların tamamının yeni ve bağımsız bir güvenlik denetimi değildir.
+
+### Windows runtime lisans düzeltmesi
+
+Son CI artifact’i ayrıca açıldığında .NET/WPF ve apphost bildirimlerinin eksik olduğu görüldü. Ana MIT ve UKEY2 bildirimleri mevcuttu. `CopyDotNetNotices` publish hedefi bu dosyaları SDK’nın çözdüğü gerçek paketlerden `licenses/dotnet` altına kopyalar; runtime sürümü veya metin elle yazılmaz. Paketleme ve gerçek installer testleri artık bu beş dosyayı da zorunlu tutar. Yerel self-contained çapraz publish, çözülen 10.0.9 paketleriyle beş dosyanın byte eşliğini doğruladı; Windows installer kabulü ayrıca CI’da sınanır.
+
+Kaynak: [.NET runtime MIT lisansı](https://github.com/dotnet/runtime/blob/main/LICENSE.TXT), 4 Aralık 2026; kurulu SDK `Microsoft.NET.Sdk.FrameworkReferenceResolution.targets` içindeki `ResolvedRuntimePack`/`ResolvedAppHostPack` metadata’sı ve aynı NuGet paketlerinin orijinal lisans/bildirim dosyaları. Bu, uygulamanın medya/TLS çalışma kodunu veya Mac paketini değiştirmez.
