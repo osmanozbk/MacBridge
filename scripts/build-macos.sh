@@ -31,7 +31,22 @@ if [ -z "$signing_identity" ]; then
     signing_identity=-
     printf '%s\n' 'No Apple Development identity found; using ad-hoc signing. Screen recording permission may need renewal.' >&2
 fi
-case "$signing_identity" in
+signing_name=$signing_identity
+if [ "$signing_identity" != - ]; then
+    identities=$(/usr/bin/security find-identity -v -p codesigning)
+    resolved_identity=$(printf '%s\n' "$identities" | /usr/bin/awk -v identity="$signing_identity" '
+        $2 == identity || index($0, "\"" identity "\"") { print $2; exit }
+    ')
+    if [ -z "$resolved_identity" ]; then
+        printf '%s\n' 'Requested signing identity was not found.' >&2
+        exit 1
+    fi
+    signing_name=$(printf '%s\n' "$identities" | /usr/bin/awk -v identity="$resolved_identity" '
+        $2 == identity { sub(/^[^"]*"/, ""); sub(/".*$/, ""); print; exit }
+    ')
+    signing_identity=$resolved_identity
+fi
+case "$signing_name" in
     "Developer ID Application:"*) set -- --options runtime --timestamp ;;
     *) set -- --timestamp=none ;;
 esac
