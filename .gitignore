@@ -11,6 +11,12 @@ xcuserdata/
 *.pfx
 *.p12
 *.key
+*.p8
+*.pem
+*.cer
+*.certSigningRequest
+*.mobileprovision
+*.provisionprofile
 .env
 .env.*
 !.env.example
