@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Kept for local troubleshooting; absent from the daily interface by default.
 struct DeveloperToolsView: View {
     let session: DisplaySession
     let permissionGranted: Bool

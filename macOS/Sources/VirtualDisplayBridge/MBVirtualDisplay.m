@@ -101,7 +101,6 @@ static BOOL MBSignature(Class cls, NSString *selector, const char *result, NSArr
     @try { @autoreleasepool {
         MBDisplayDescriptorABI *descriptor = [[descriptorClass alloc] init];
         descriptor.name = @"MacBridge";
-        // The system API requires a dispatch queue; this is not a polling worker.
         descriptor.queue = dispatch_get_main_queue();
         descriptor.maxPixelsWide = 1920;
         descriptor.maxPixelsHigh = 1080;

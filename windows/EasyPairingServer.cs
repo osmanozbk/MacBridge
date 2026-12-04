@@ -37,30 +37,30 @@ internal static class EasyPairingServer
     internal static async Task<string> ExchangeAsync(Stream stream, X509Certificate2 identity,
         Func<string, CancellationToken, Task<bool>> confirm, CancellationToken sessionToken)
     {
-            using var crypto = new PairingCrypto();
-            using (var handshake = CancellationTokenSource.CreateLinkedTokenSource(sessionToken))
-            {
-                handshake.CancelAfter(TimeSpan.FromSeconds(10));
-                crypto.Read(await ReadAsync(stream, handshake.Token));
-                await WriteAsync(stream, crypto.Next(), handshake.Token);
-                crypto.Read(await ReadAsync(stream, handshake.Token));
-            }
-            if (!await confirm(crypto.Code(), sessionToken)) throw new OperationCanceledException("Eşleştirme reddedildi.", sessionToken);
-            crypto.Confirm();
-            var message = new IdentityMessage(1, "receiver", identity.RawData);
-            await WriteAsync(stream, crypto.Seal(JsonSerializer.SerializeToUtf8Bytes(message)), sessionToken);
-            var peer = JsonSerializer.Deserialize<IdentityMessage>(crypto.Open(await ReadAsync(stream, sessionToken)))
-                ?? throw new IOException("Mac kimliği eksik.");
-            if (peer.version != 1 || peer.role != "sender" || peer.certificate == null || peer.certificate.Length > 4096)
-                throw new IOException("Mac kimliği geçersiz.");
-            using var certificate = X509CertificateLoader.LoadCertificate(peer.certificate);
-            var pin = certificate.GetCertHashString(HashAlgorithmName.SHA256);
-            if (!CertificatePin.AcceptClient(certificate, pin)) throw new IOException("Mac sertifikası sistem doğrulamasını geçemedi.");
-            var receipt = "MBPAIR1-confirmed"u8.ToArray();
-            await WriteAsync(stream, crypto.Seal(receipt), sessionToken);
-            var remoteReceipt = crypto.Open(await ReadAsync(stream, sessionToken));
-            if (!remoteReceipt.AsSpan().SequenceEqual(receipt)) throw new IOException("Mac eşleştirmeyi tamamlamadı.");
-            return pin;
+        using var crypto = new PairingCrypto();
+        using (var handshake = CancellationTokenSource.CreateLinkedTokenSource(sessionToken))
+        {
+            handshake.CancelAfter(TimeSpan.FromSeconds(10));
+            crypto.Read(await ReadAsync(stream, handshake.Token));
+            await WriteAsync(stream, crypto.Next(), handshake.Token);
+            crypto.Read(await ReadAsync(stream, handshake.Token));
+        }
+        if (!await confirm(crypto.Code(), sessionToken)) throw new OperationCanceledException("Eşleştirme reddedildi.", sessionToken);
+        crypto.Confirm();
+        var message = new IdentityMessage(1, "receiver", identity.RawData);
+        await WriteAsync(stream, crypto.Seal(JsonSerializer.SerializeToUtf8Bytes(message)), sessionToken);
+        var peer = JsonSerializer.Deserialize<IdentityMessage>(crypto.Open(await ReadAsync(stream, sessionToken)))
+            ?? throw new IOException("Mac kimliği eksik.");
+        if (peer.version != 1 || peer.role != "sender" || peer.certificate == null || peer.certificate.Length > 4096)
+            throw new IOException("Mac kimliği geçersiz.");
+        using var certificate = X509CertificateLoader.LoadCertificate(peer.certificate);
+        var pin = certificate.GetCertHashString(HashAlgorithmName.SHA256);
+        if (!CertificatePin.AcceptClient(certificate, pin)) throw new IOException("Mac sertifikası sistem doğrulamasını geçemedi.");
+        var receipt = "MBPAIR1-confirmed"u8.ToArray();
+        await WriteAsync(stream, crypto.Seal(receipt), sessionToken);
+        var remoteReceipt = crypto.Open(await ReadAsync(stream, sessionToken));
+        if (!remoteReceipt.AsSpan().SequenceEqual(receipt)) throw new IOException("Mac eşleştirmeyi tamamlamadı.");
+        return pin;
     }
     internal static async Task<byte[]> ReadAsync(Stream stream, CancellationToken token)
     {

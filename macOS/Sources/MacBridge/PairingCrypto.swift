@@ -1,9 +1,7 @@
 import Darwin
 import Foundation
 
-/// Lazy-loaded native UKEY2. No private key or verification bytes are logged or persisted.
-/// Keep the image mapped after first use: BoringSSL registers process/thread callbacks.
-/// Session contexts and socket work are still released after each pairing.
+/// BoringSSL registers process/thread callbacks, so the lazy-loaded image stays mapped.
 final class PairingCrypto {
     private let library: UnsafeMutableRawPointer
     private let session: UnsafeMutableRawPointer

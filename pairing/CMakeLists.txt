@@ -16,7 +16,8 @@ set(protobuf_MSVC_STATIC_RUNTIME ON CACHE BOOL "" FORCE)
 set(protobuf_INSTALL OFF CACHE BOOL "" FORCE)
 set(protobuf_BUILD_PROTOC_BINARIES OFF CACHE BOOL "" FORCE)
 set(OPENSSL_NO_ASM ON CACHE BOOL "" FORCE)
-FetchContent_Declare(abseil URL https://github.com/abseil/abseil-cpp/archive/2065f4ded0558c6f89fee67c8e5228feb4eb960e.tar.gz DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+FetchContent_Declare(abseil URL https://github.com/abseil/abseil-cpp/archive/2065f4ded0558c6f89fee67c8e5228feb4eb960e.tar.gz
+  URL_HASH SHA256=7f4240fe135c0b0dcdd2efa664f1393b1da7e25031e17560515f452182aa0c5e DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
 FetchContent_MakeAvailable(abseil)
 # Only a build tool: official release binary, exact version and producer digest.
 if(WIN32)
@@ -41,11 +42,14 @@ set(PROTOC_EXECUTABLE ${protoc_tool_SOURCE_DIR}/bin/${PROTOC_NAME})
 if(APPLE)
   file(CHMOD ${PROTOC_EXECUTABLE} PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE)
 endif()
-FetchContent_Declare(protobuf URL https://github.com/protocolbuffers/protobuf/archive/2c74169b34066ceb8ddb6b882fcb3fb32d737a55.tar.gz DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+FetchContent_Declare(protobuf URL https://github.com/protocolbuffers/protobuf/archive/2c74169b34066ceb8ddb6b882fcb3fb32d737a55.tar.gz
+  URL_HASH SHA256=ef957adfc3ec0e2794031697e6a94bbc213103cead96c26a1fccb0dbdadd3404 DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
 FetchContent_MakeAvailable(protobuf)
-FetchContent_Declare(boringssl URL https://github.com/google/boringssl/archive/0131ae9d78e42fcc2c1811315e62410ad96d8230.tar.gz DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+FetchContent_Declare(boringssl URL https://github.com/google/boringssl/archive/0131ae9d78e42fcc2c1811315e62410ad96d8230.tar.gz
+  URL_HASH SHA256=893e755fe720627769d7bd49d15815e86cc0fd4a4ae84b3717caf6fce4255bb4 DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
 FetchContent_MakeAvailable(boringssl)
-FetchContent_Declare(ukey2 URL https://github.com/google/ukey2/archive/10fc737aa901e873a3367e7e26b88eb01cd55d69.tar.gz DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+FetchContent_Declare(ukey2 URL https://github.com/google/ukey2/archive/10fc737aa901e873a3367e7e26b88eb01cd55d69.tar.gz
+  URL_HASH SHA256=be8024eb51d6aac11a3fabbfe030b0feaa0dd905c586247f83d3cfc67d9b7277 DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
 FetchContent_MakeAvailable(ukey2)
 set(GENERATED ${CMAKE_CURRENT_BINARY_DIR}/generated)
 file(MAKE_DIRECTORY ${GENERATED})

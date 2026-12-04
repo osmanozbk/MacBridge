@@ -2,7 +2,6 @@ import CryptoKit
 import Foundation
 import Security
 
-/// Only our own records and identity are queried; no enumeration of user credentials.
 @MainActor
 enum PairingStore {
     private static let identityService = "local.macbridge.sender-identity.v1"

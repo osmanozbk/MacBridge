@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Static vector scenery. No bitmap, blur, animation or drawing timer.
 struct StudioBackdrop: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.colorSchemeContrast) private var contrast

@@ -1,7 +1,7 @@
 import CoreMedia
 import Foundation
 
-/// MBV1: 1080p at 30 or 60 FPS, Annex B access units. No image conversion or disk output.
+/// MBV1: 1080p at 30 or 60 FPS, Annex B access units.
 enum VideoPacket {
     // Windows Media Foundation converts microseconds to signed 100 ns units.
     static let maximumTimestampMicroseconds = Int64.max / 10

@@ -30,7 +30,7 @@ internal static class VideoProtocol
             if (await stream.ReadAsync(header.AsMemory(0, 1), token) == 0) return null;
             await stream.ReadExactlyAsync(header.AsMemory(1), token);
             var length = ValidateHeader(header, sequence, timestamp);
-            var payload = new byte[length]; // Length validated BEFORE allocation.
+            var payload = new byte[length];
             await stream.ReadExactlyAsync(payload, token);
             var key = header[24] == 1;
             ValidateAnnexB(payload, key, sequence == 0);

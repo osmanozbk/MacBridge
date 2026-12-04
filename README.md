@@ -1,6 +1,6 @@
 # MacBridge
 
-MacBook Air M4'ün masaüstünü aynı yerel ağdaki Windows bilgisayarın monitörüne genişleten kişisel geliştirme/önizleme uygulaması.
+Mac masaüstünü aynı yerel ağdaki Windows bilgisayarın monitörüne genişleten native bir geliştirme/önizleme uygulaması. Ana hedef, Mac üzerinde düşük pil, CPU ve bellek maliyetidir.
 
 Mac ana bilgisayardır; ikinci ekrandaki uygulamalar da Mac'te çalışır. Windows yalnızca görüntüyü alıp gösterir. Mac'in klavyesi ve trackpad'i kullanılır. Ethernet ve Wi-Fi ile gerçek cihaz aktarımı denendi.
 
@@ -82,4 +82,8 @@ Ek sunucu projesi, bulut, telemetri ve otomatik güncelleme yoktur. Derleme çı
 - [Sürekli oturum](docs/continuous-session.md), [kopma](docs/disconnection-validation.md), [kilit/oturum olayları](docs/session-lifecycle.md).
 - [Önceki altı adım](docs/next-steps.md) ve [aşamalar](docs/roadmap.md) tarihsel kayıtlardır; eski kutular güncel eksik listesi yerine kullanılmaz.
 
-Private GitHub deposu: [osmanozbk/MacBridge](https://github.com/osmanozbk/MacBridge).
+GitHub deposu: [osmanozbk/MacBridge](https://github.com/osmanozbk/MacBridge).
+
+## Lisans ve katkı
+
+Ana proje [MIT lisanslıdır](LICENSE). İlk eşleştirme bileşenlerinin ayrı lisansları [pairing/README.md](pairing/README.md) içinde kayıtlıdır ve `ThirdPartyNotices.txt` olarak paketlenir. Katkı için [CONTRIBUTING.md](CONTRIBUTING.md), güvenlik bildirimi için [SECURITY.md](SECURITY.md), yayın öncesi inceleme için [açık kaynak notu](docs/open-source.md).
