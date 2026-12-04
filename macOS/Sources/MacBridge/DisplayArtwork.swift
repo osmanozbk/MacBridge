@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// A static display medallion, rendered with native shapes and SF Symbols.
 struct DisplayArtwork: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.colorSchemeContrast) private var contrast

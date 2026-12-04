@@ -7,7 +7,7 @@
 - Protobuf: `2c74169b34066ceb8ddb6b882fcb3fb32d737a55` (36.2)
 - Abseil: `2065f4ded0558c6f89fee67c8e5228feb4eb960e` (20260817.0)
 
-Kaynaklar GitHub'daki ilgili resmi projelerden yalnızca derleme sırasında çekilir. CMake sürüm 3.25+ gerekir. Commitler sabittir; otomatik güncelleme yoktur. Tüm lisans metinleri `ThirdPartyNotices.txt` olarak uygulama paketine kopyalanır. UKEY2 projesi resmi desteklenen bir Google ürünü olmadığını belirtir; bu entegrasyon bağımsız güvenlik denetimi yapılmış ürün olarak sunulmaz.
+Kaynaklar GitHub'daki ilgili resmi projelerden yalnızca derleme sırasında çekilir. CMake sürüm 3.25+ gerekir. Commitler ve indirilen kaynak arşivlerinin SHA-256 özetleri sabittir; otomatik güncelleme yoktur. Kaynak arşivi özetleri mevcut yerel derleme arşivlerinden kaydedilmiştir; yayıncının ayrı bir imza doğrulaması olarak sunulmaz. Protoc aracı için resmi sürüm özeti ayrıca kullanılır. Tüm lisans metinleri `ThirdPartyNotices.txt` olarak uygulama paketine kopyalanır. UKEY2 projesi resmi desteklenen bir Google ürünü olmadığını belirtir; bu entegrasyon bağımsız güvenlik denetimi yapılmış ürün olarak sunulmaz.
 
 ## Sınır
 

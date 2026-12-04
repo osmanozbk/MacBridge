@@ -15,6 +15,7 @@
     <Exec Command="powershell -NoProfile -File &quot;$(MSBuildProjectDirectory)\build-native.ps1&quot;" />
   </Target>
   <ItemGroup>
+    <Content Include="../LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="native/bin/MacBridge.Video.dll" Condition="$([MSBuild]::IsOSPlatform('Windows')) Or Exists('native/bin/MacBridge.Video.dll')" Link="MacBridge.Video.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../build/pairing-native/Release/MacBridge.Pairing.dll" Condition="$([MSBuild]::IsOSPlatform('Windows'))" Link="MacBridge.Pairing.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../build/pairing-native/ThirdPartyNotices.txt" Condition="$([MSBuild]::IsOSPlatform('Windows'))" Link="ThirdPartyNotices.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

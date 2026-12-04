@@ -3,7 +3,6 @@ using System.Windows.Media;
 
 namespace MacBridge.Receiver;
 
-/// Small app-local palette; no theme runtime, animations or system preference writes.
 internal static class ReceiverTheme
 {
     internal static void Apply(Window window, bool highContrast)

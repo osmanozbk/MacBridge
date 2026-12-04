@@ -38,7 +38,7 @@ cd MacBridge
 dotnet run --project windows/MacBridge.Receiver.csproj --configuration Release
 ```
 
-Depo private olduğu için GitHub hesabınla erişim gerekir; token veya parolayı proje dosyalarına koyma. Kopya zaten varsa yeniden clone yerine o klasörde `git pull --ff-only` kullan. Başarısız pull veya yerel değişiklikte zorla reset yapma.
+Depo erişimi gerekiyorsa GitHub üzerinden kimlik doğrula; token veya parolayı proje dosyalarına koyma. Kopya zaten varsa yeniden clone yerine o klasörde `git pull --ff-only` kullan. Başarısız pull veya yerel değişiklikte zorla reset yapma.
 
 ## Sadece hazırlanan paketi açma
 
@@ -119,7 +119,7 @@ Yukarıdaki 0.1.1/0.1.2 bölümleri eski davranışın tarihçesidir. Güncel uy
 
 ## 0.1.4 — video deneyi ve native derleme
 
-Yeni “Görüntü alıcısını başlat” düğmesi, kayıtlı Mac kimliğiyle 1080p/30 veya 60 H.264 alır. Günlük aktarım süre sınırı olmadan çalışır; kullanıcı durdurması, bağlantı hatası veya Mac sistem olayıyla sona erer. Media Foundation/Direct3D 11 native DLL için .NET SDK yanında Visual Studio Installer’dan **Desktop development with C++** ve Windows SDK gerekir. `dotnet run` gerekli DLL’yi otomatik derler. Alternatif olarak private repodaki elle başlatılan Windows build Actions işinin tüm artifact’i açılabilir; C++ geliştirme araçları o paketi çalıştırmak için gerekmez. Mac çapraz build’i DLL üretmez. [Profil, sınırlar ve gerçek doğrulama kaydı](../docs/video-stream.md).
+Yeni “Görüntü alıcısını başlat” düğmesi, kayıtlı Mac kimliğiyle 1080p/30 veya 60 H.264 alır. Günlük aktarım süre sınırı olmadan çalışır; kullanıcı durdurması, bağlantı hatası veya Mac sistem olayıyla sona erer. Media Foundation/Direct3D 11 native DLL için .NET SDK yanında Visual Studio Installer’dan **Desktop development with C++** ve Windows SDK gerekir. `dotnet run` gerekli DLL’yi otomatik derler. Alternatif olarak depodaki elle başlatılan Windows build Actions işinin tüm artifact’i açılabilir; C++ geliştirme araçları o paketi çalıştırmak için gerekmez. Mac çapraz build’i DLL üretmez. [Profil, sınırlar ve gerçek doğrulama kaydı](../docs/video-stream.md).
 
 İlk gerçek video sonucu: Mac’in 10 saniyelik sentetik deneyinde 254 kodlanan/decoder tarafından onaylanan kare ve temiz Mac ekran kapanışı raporlandı. Kullanıcı hareketli test görüntüsünü gördüğünü doğruladı; fiziksel gösterilen kare sayısı, GPU sayaçları ve enerji ölçümü alınmadı. [Gerçek cihaz kaydı](../docs/video-stream.md).
 

@@ -3,7 +3,7 @@ import CryptoKit
 import Network
 import Security
 
-/// Exact leaf pin plus platform SSL policy; no global trust-store modification.
+/// Validates the approved leaf certificate with the platform SSL policy.
 enum PinnedTLS {
     static func verify(_ trust: sec_trust_t, fingerprint: Data, name: String) -> ProbeFailure? {
         let reference = sec_trust_copy_ref(trust).takeRetainedValue()

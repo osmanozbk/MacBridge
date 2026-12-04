@@ -11,10 +11,12 @@ import tempfile
 root = Path(__file__).resolve().parent.parent
 app = root / 'build/MacBridge.app'
 info = plistlib.loads((app / 'Contents/Info.plist').read_bytes())
-assert info['CFBundleIdentifier'] == 'local.macbridge.sender'
+if info.get('CFBundleIdentifier') != 'local.macbridge.sender':
+    raise SystemExit('Kaynak MacBridge uygulaması değil.')
 subprocess.run(['codesign', '--verify', '--deep', '--strict', str(app)], check=True)
 entitlements = subprocess.run(['codesign', '-d', '--entitlements', ':-', str(app)], check=True, capture_output=True).stdout
-assert not (plistlib.loads(entitlements) if entitlements.strip() else {}).get('com.apple.security.get-task-allow'), 'Profil kopyası paketlenemez.'
+if (plistlib.loads(entitlements) if entitlements.strip() else {}).get('com.apple.security.get-task-allow'):
+    raise SystemExit('Profil kopyası paketlenemez.')
 architectures = subprocess.check_output(['lipo', '-archs', str(app / 'Contents/MacOS/MacBridge')], text=True).strip().replace(' ', '-')
 version = info['CFBundleShortVersionString']
 output = root / 'build/distribution'

@@ -19,7 +19,6 @@ final class CaptureExperiment {
     @ObservationIgnored private var output: CaptureOutput?
     @ObservationIgnored private var monitor: Task<Void, Never>?
     @ObservationIgnored private var stopOperation: Task<Void, Never>?
-    // Required by SCStream's callback API. No new dispatch job or Task per frame.
     @ObservationIgnored private let mediaQueue = DispatchQueue(label: "local.macbridge.media", qos: .userInitiated, autoreleaseFrequency: .workItem)
 
     func start(displayID: CGDirectDisplayID, frameRate: Int, durationSeconds: Int? = 30,
