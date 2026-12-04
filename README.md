@@ -26,6 +26,17 @@ Komutlar depo kökünde çalışır. Mevcut proje Swift tools 6.2+, Xcode ve CMa
 
 ```sh
 sh scripts/build-macos.sh
+```
+
+Yeni bir Mac'te ilk eşleştirmeden önce cihazın TLS kimliği bir kez hazırlanmalıdır. Şu an bu geliştirme adımı **Mac'te de .NET 10 SDK** gerektirir; native ilk kullanım kurulumu henüz yoktur. Uygulama kapalıyken, yalnız kimliği henüz oluşturulmamış cihazda:
+
+```sh
+dotnet run --project tools/ProvisionMacIdentity -c Release -- "$PWD/build/MacBridge.app/Contents/MacOS/MacBridge"
+```
+
+Mevcut kimlik varsa aracı yeniden çalıştırma; eski kimliği değiştirmez ve hata verir. Yardımcı özel malzemeyi yalnız uygulamanın stdin'ine verir, Keychain'e kaydeder; normal uygulama .NET gerektirmez. [Kimlik kurulumu ve sınırları](docs/pairing.md#mac-için-tek-seferlik-geliştirme-kurulumu).
+
+```sh
 open build/MacBridge.app
 ```
 
