@@ -1,6 +1,6 @@
 # Kurulum sürümü — 0.1.9
 
-4 Aralık 2026. Hedef ilk paket Apple Silicon Mac ve Windows x64'tür. Günlük kullanım için SDK, Git veya terminal gerekmemelidir. Kaynaktan derleme ayrı geliştirici akışıdır. Yeni, genel imzalı sürüm henüz yayımlanmadı.
+4 Aralık 2026. Hedef ilk paket Apple Silicon Mac ve Windows x64'tür. Günlük kullanım için SDK, Git veya terminal gerekmemelidir. Kaynaktan derleme ayrı geliştirici akışıdır. Mac paketleri Developer ID ile imzalanıp Apple noter onayından geçti. Henüz herkese açık bir GitHub Release yayımlanmadı; Windows paketi imzasız önizlemedir.
 
 ## Mac
 
@@ -74,3 +74,11 @@ Sonraki hesap kurulumu: kullanıcı web portalında Account Holder olarak doğru
 Kullanıcı `MacBridge-Notary` hesabını kendi Terminal'inde gizli parola istemiyle doğrulayıp Keychain'e kaydetti. 4 Aralık 2026'da imzalı uygulama ZIP'i Apple'a yüklendi: `c603c446-1531-4a82-bbf1-f4b0d7a1e9c2`. İlk gözlemde durum `In Progress`; bu bekleme kabul veya ret sonucu değildir. Sonuç, `xcrun notarytool info GONDERIM_ID --keychain-profile MacBridge-Notary` ile aynı başvuru üzerinden okunabilir. Aynı uygulamayı sırf bekleme uzadığı için yeniden göndermek gerekmez.
 
 Paketleyici `--notarized-app` seçeneğinde önce uygulamanın stapled biletini doğrular; doğrulanmayan uygulama için onaylı kurulum metni üretmez. Son dağıtım manifesti ancak DMG bileti de başarıyla doğrulandıktan sonra `notarized: true` olur. Python `-O` altında yabancı paket, debug imzası ve eksik noter bileti reddi için üç paket koruma testi geçti. Bu değişiklikler uygulama çalışma zamanına veya medya hattına ek iş getirmez.
+
+### Tamamlanan noter onayı
+
+4 Aralık 2026: uygulama başvurusu `c603c446-1531-4a82-bbf1-f4b0d7a1e9c2` ve DMG başvurusu `b2b360de-1718-48a7-9a0a-26c28ee46603` Apple tarafından `Accepted` olarak sonuçlandı. İki JSON raporunda da `issues: null`; raporlar yerel `build/notary-app-result.json` ve `build/notary-dmg-result.json` dosyalarındadır. Önceki bekleme kayıtları tarihsel aşamalardır.
+
+Uygulama ve DMG için staple/validate geçti. ZIP geçici klasöre açıldı; içindeki uygulamanın strict/deep kod imzası ve stapled bileti doğrulandı. Son DMG/ZIP boyut ve SHA-256 değerleri manifestle eşleşti; manifest `notarized: true`. Bu Mac'te `spctl --assess --type execute --verbose=2` sonucu `accepted`, kaynak `Notarized Developer ID` oldu. Gatekeeper veya güvenlik ayarları değiştirilmedi. Başka temiz fiziksel Mac üzerinde indirilmiş dosyayla kurulum/izin kabulü yapılmış sayılmaz.
+
+Paketler `build/distribution/MacBridge-0.1.9-macOS-arm64.dmg` ve aynı adlı `.zip` dosyalarıdır. Günlük kurulu kopya bu kontrol sırasında değiştirilmedi; GitHub Release veya public repo yayını yapılmadı. Sonraki kaynak değişikliğinden sonra yeniden derlenen/imzalanan uygulama için yeni noter onayı gerekir; bu bilet gelecekteki farklı ikililere otomatik taşınmaz.

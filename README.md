@@ -6,7 +6,7 @@ Mac ana bilgisayardır; ikinci ekrandaki uygulamalar da Mac'te çalışır. Wind
 
 ## Kişisel kullanım sürümü
 
-Mevcut işlevler kişisel günlük kullanım için sabitlendi. Kullanıcı kararıyla yeni uzun test kampanyası açılmayacak; somut sorunlar kullanım sırasında ele alınacak. 0.1.9 ile ilk kurulum ve bağımsız paket hazırlığı eklendi; genel dağıtım imzası henüz tamamlanmadı. [Aç ve bağlan — kısa rehber](docs/personal-use.md).
+Mevcut işlevler kişisel günlük kullanım için sabitlendi. Kullanıcı kararıyla yeni uzun test kampanyası açılmayacak; somut sorunlar kullanım sırasında ele alınacak. 0.1.9 ile ilk kurulum ve bağımsız paket hazırlığı eklendi. Mac DMG/ZIP paketleri Developer ID ile imzalandı ve Apple noter onayından geçti; Windows paketi imzasız önizlemedir. [Aç ve bağlan — kısa rehber](docs/personal-use.md).
 
 ## Mevcut durum
 
@@ -14,7 +14,7 @@ Mevcut işlevler kişisel günlük kullanım için sabitlendi. Kullanıcı karar
 - Windows'ta .NET 10/WPF arayüzü, Media Foundation/Direct3D 11 video ve F11/Esc tam ekran vardır. Gerçek görüntü ve Wi-Fi laptopta 30 dakikalık tek oturum doğrulandı; ortalama 47.5 FPS. GPU/netlik/gecikme ve bağlantı döngüsü kabulü açık.
 - Yerel cihaz keşfi ve iki tarafta aynı kısa kodun onayıyla ilk eşleştirme çalışır. Kayıtlı cihaza normal bağlantıda IP veya parmak izi taşınmaz. Video hattı pin doğrulamalı karşılıklı TLS kullanır.
 - Günlük aktarımda 30 dakika veya başka bir toplam süre kotası yoktur. Kullanıcı durdurması, bağlantı hatası veya kilit/uyku gibi olaylarda kapanır; kendiliğinden yeniden başlamaz. Gerçek kilit ve Ethernet kopması sınandı; gerçek uyku/uyanma ve izin geri çekme kabulü açık.
-- Mac 0.1.9'de sade kontrol penceresi, menü çubuğu, ilk kullanım rehberi, yardım ve kalıcı görünüm tercihi vardır. Yerel kişisel installer ve DMG/ZIP hazırlanır; genel dağıtım/notarization tamamlanmamıştır.
+- Mac 0.1.9'de sade kontrol penceresi, menü çubuğu, ilk kullanım rehberi, yardım ve kalıcı görünüm tercihi vardır. Yerel kişisel installer ve Developer ID imzalı, Apple noter onaylı DMG/ZIP hazırdır; başka temiz Mac üzerinde kurulum kabulü henüz yapılmadı.
 
 Ana hedef Mac üzerinde düşük pil, CPU ve bellek maliyetidir. Bu aşamada 50–60 FPS yeterlidir; sabit 60 için ek kuyruk/yük oluşturulmaz. Kısa testlerde hedefe ulaşan ve altında kalan koşular vardır. Uzun enerji/pil ölçümü ve sayısal ürün bütçeleri henüz tamamlanmadı. Güvenlik performans uğruna kapatılmaz.
 
