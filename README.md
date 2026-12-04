@@ -77,4 +77,4 @@ Kaynaklar `macOS/`, `windows/` ve yalnız ilk kimlik/eşleştirme için kullanı
 
 Katkılar için [CONTRIBUTING.md](CONTRIBUTING.md), güvenlik açıkları için [SECURITY.md](SECURITY.md) yönergelerini kullan.
 
-Ana proje [MIT lisanslıdır](LICENSE). UKEY2, BoringSSL, Protobuf ve Abseil kendi lisanslarını korur; paketlere üçüncü taraf lisans metinleri eklenir. Kaynak, sürüm ve lisans bilgileri [pairing/README.md](pairing/README.md) içindedir.
+Ana proje [MIT lisanslıdır](LICENSE). UKEY2, BoringSSL, Protobuf ve Abseil kendi lisanslarını korur; paketlere üçüncü taraf lisans metinleri eklenir. Windows paketinde gömülü .NET/WPF ve apphost bildirimleri de `licenses/dotnet` altında bulunur. Kaynak, sürüm ve lisans bilgileri [pairing/README.md](pairing/README.md) içindedir.

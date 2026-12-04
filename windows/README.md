@@ -56,7 +56,7 @@ NSIS 3.11+ yalnız Setup üretimi için gerekir:
 powershell -NoProfile -File .\windows\package.ps1
 ```
 
-Çıktılar `build/distribution` altındadır: Setup EXE, portable ZIP ve SHA-256/boyut manifesti. Paket self-contained’dır; WPF için trimming veya Native AOT kullanılmaz.
+Çıktılar `build/distribution` altındadır: Setup EXE, portable ZIP ve SHA-256/boyut manifesti. Paket self-contained’dır; WPF için trimming veya Native AOT kullanılmaz. Gömülü .NET/WPF ve apphost lisansları `licenses/dotnet` altında bulunur; bu dosyalar eksikse paketleme durur.
 
 [Windows build](https://github.com/osmanozbk/MacBridge/actions/workflows/windows.yml), native/WPF derlemesini, protokol/eşleştirme kontrollerini ve geçici klasörde kurulum–yeniden kurulum–kaldırma akışını sınar. Artifact’ler yedi gün tutulur. CI testleri gerçek cihazda GPU, görüntü netliği veya farklı DPI kabulü değildir.
 
