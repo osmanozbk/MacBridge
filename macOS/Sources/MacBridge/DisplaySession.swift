@@ -63,13 +63,13 @@ final class DisplaySession {
 
     private func createOwnedDisplay() async throws {
         try Task.checkCancellation()
-        guard bridge.createDisplay() else { throw ProbeFailure(bridge.lastError ?? "Sanal ekran oluşturulamadı.") }
+        guard bridge.createDisplay() else { throw ProbeFailure(bridge.lastError.map(L10n.text) ?? L10n.s("Could not create the virtual display.")) }
         displayID = bridge.displayID
         do {
             guard try await waitForDisplay(displayID, online: true), try await extendDisplay(),
                   CGDisplayIsInMirrorSet(displayID) == 0,
                   CGDisplayPixelsWide(displayID) == 1920, CGDisplayPixelsHigh(displayID) == 1080 else {
-                throw ProbeFailure("1920 × 1080 genişletilmiş ekran doğrulanamadı.")
+                throw ProbeFailure(L10n.s("Could not verify a 1920 × 1080 extended display."))
             }
         } catch {
             bridge.removeDisplay()
@@ -96,15 +96,15 @@ final class DisplaySession {
                     guard (1...30).contains(durationSeconds) else { throw MediaPipelineError.invalidDuration }
                 }
                 guard CGPreflightScreenCaptureAccess() else { throw MediaPipelineError.permissionRequired }
-                guard let identity = try PairingStore.identity() else { throw ProbeFailure("Mac kimliği henüz hazırlanmadı.") }
+                guard let identity = try PairingStore.identity() else { throw ProbeFailure(L10n.s("The Mac identity is not ready yet.")) }
                 let pin: String
                 if let diagnosticFingerprint {
                     guard host == "127.0.0.1", durationSeconds != nil, prepareDisplay != nil, !hasDisplay else {
-                        throw ProbeFailure("Açık tanılama pini yalnızca yerel sentetik test içindir.")
+                        throw ProbeFailure(L10n.s("An explicit diagnostic pin is only allowed for a local synthetic test."))
                     }
                     pin = diagnosticFingerprint
                 } else {
-                    guard let approved = try PairingStore.receiver() else { throw ProbeFailure("Önce Windows kimliğini onaylayın.") }
+                    guard let approved = try PairingStore.receiver() else { throw ProbeFailure(L10n.s("Approve the Windows identity first.")) }
                     pin = approved
                 }
                 let options = try ReceiverProbeOptions(arguments: ["--probe-receiver", "--host=\(host)", "--port=\(port)", "--fingerprint=\(pin)"])
@@ -112,13 +112,13 @@ final class DisplaySession {
                 videoLink = link
                 try await link.connect()
                 try Task.checkCancellation()
-                guard canStartSession else { throw ProbeFailure("Oturum şu anda etkin değil.") }
+                guard canStartSession else { throw ProbeFailure(L10n.s("The session is not active.")) }
                 if !hasDisplay { try await createOwnedDisplay() }
                 guard bridge.displayID == displayID else { throw MediaPipelineError.invalidDisplay }
                 try prepareDisplay?(displayID)
                 await experiment.start(displayID: displayID, frameRate: frameRate, durationSeconds: durationSeconds,
                                        videoLink: link, externalFailure: { link.failureMessage })
-                guard experiment.isRunning else { throw ProbeFailure(experiment.errorMessage ?? "Görüntü aktarımı başlatılamadı.") }
+                guard experiment.isRunning else { throw ProbeFailure(experiment.errorMessage ?? L10n.s("Could not start video streaming.")) }
                 isStreaming = true
             } catch {
                 if !Task.isCancelled && !(error is CancellationError) { streamError = error.localizedDescription }
@@ -131,7 +131,7 @@ final class DisplaySession {
 
     func requestScreenPermission() {
         if !CGRequestScreenCaptureAccess() {
-            errorMessage = "Sistem Ayarları > Gizlilik ve Güvenlik > Ekran Kaydı bölümünden izin verip uygulamayı yeniden açın."
+            errorMessage = L10n.s("Allow screen recording in System Settings > Privacy & Security, then reopen the app.")
         } else {
             errorMessage = nil
         }
@@ -140,7 +140,7 @@ final class DisplaySession {
     func startExperiment(frameRate: Int, durationSeconds: Int = 30) {
         guard canStartSession, !isBusy, !isStopping, hasDisplay, !experiment.isRunning, !experiment.isTransitioning else { return }
         guard bridge.displayID == displayID else {
-            errorMessage = "MacBridge ekranının kimliği doğrulanamadı."
+            errorMessage = L10n.s("Could not verify the MacBridge display identity.")
             return
         }
         errorMessage = nil
@@ -182,7 +182,7 @@ final class DisplaySession {
         operation?.cancel()
         Task {
             await stop()
-            errorMessage = "Sistem olayı nedeniyle oturum durduruldu. Devam etmek için Ekran ekle’yi seçin."
+            errorMessage = L10n.s("A system event stopped the session. Choose Add display to continue.")
         }
     }
 
@@ -196,7 +196,7 @@ final class DisplaySession {
         videoLink?.close()
         Task {
             await stop()
-            errorMessage = "Sanal ekran yapılandırması değişti; oturum durduruldu."
+            errorMessage = L10n.s("The virtual display configuration changed; the session was stopped.")
         }
     }
 
@@ -225,10 +225,10 @@ final class DisplaySession {
                     displayID = 0
                     errorMessage = nil
                 } else {
-                    errorMessage = "Ekran henüz kaldırılmadı. Yeniden deneyin veya uygulamadan çıkın."
+                    errorMessage = L10n.s("The display has not been removed yet. Try again or quit the app.")
                 }
             } catch {
-                errorMessage = "Ekranın kaldırılması doğrulanamadı."
+                errorMessage = L10n.s("Could not verify display removal.")
             }
         }
         stopOperation = cleanup

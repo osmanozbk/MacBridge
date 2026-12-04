@@ -10,11 +10,11 @@ internal sealed class VideoReceiveTiming
     private long decoderMaximum, queueMaximum, writeMaximum, ageMaximum;
     private long lastQueue, lastDecoder, lastWrite, lastAge;
     private ulong? currentSequence, lastWrittenSequence;
-    private string stage = "hazırlık";
+    private string stage = "preparing";
 
     internal void BeginFrame(ulong sequence, long queueTicks)
     {
-        currentSequence = sequence; stage = "kuyruk";
+        currentSequence = sequence; stage = "queue";
         lastQueue = queueTicks; lastDecoder = lastWrite = lastAge = 0;
     }
 
@@ -27,7 +27,7 @@ internal sealed class VideoReceiveTiming
         queueMaximum = Math.Max(queueMaximum, queueTicks); decoderMaximum = Math.Max(decoderMaximum, decoderTicks);
         lastQueue = queueTicks; lastDecoder = decoderTicks;
         lastWrite = lastAge = 0;
-        stage = "TLS onay yazımı";
+        stage = "writing TLS acknowledgement";
     }
 
     internal void RecordWrite(ulong sequence, long writeTicks, long frameAgeTicks)
@@ -35,7 +35,7 @@ internal sealed class VideoReceiveTiming
         written++; writeTotal += writeTicks;
         writeMaximum = Math.Max(writeMaximum, writeTicks); ageMaximum = Math.Max(ageMaximum, frameAgeTicks);
         lastWrite = writeTicks; lastAge = frameAgeTicks; lastWrittenSequence = sequence;
-        stage = "sonraki kare bekleniyor";
+        stage = "waiting for next frame";
     }
 
     internal Snapshot GetSnapshot() => new(decoded, written, currentSequence, lastWrittenSequence, stage,
@@ -52,11 +52,11 @@ internal sealed class VideoReceiveTiming
         double LastQueue, double LastDecoder, double LastWrite, double LastAge)
     {
         internal string Describe() =>
-            $"Decoder çağrısı: {DecoderAverage:F2} ms ort / {DecoderMaximum:F2} ms maks · " +
-            $"Decoder kuyruğu: {QueueAverage:F2} ms ort / {QueueMaximum:F2} ms maks · " +
-            $"TLS onay yazımı: {WriteAverage:F2} ms ort / {WriteMaximum:F2} ms maks\n" +
-            $"Son kare: {CurrentSequence?.ToString() ?? "yok"} · Son yazılan onay: {LastWrittenSequence?.ToString() ?? "yok"} · Aşama: {Stage}\n" +
-            $"Son kare kuyruk/decoder/TLS: {LastQueue:F2}/{LastDecoder:F2}/{LastWrite:F2} ms · " +
-            $"Alım→onay: {LastAge:F2} ms son / {AgeMaximum:F2} ms maks";
+            L10n.F($"Decoder call: {DecoderAverage:F2} ms avg / {DecoderMaximum:F2} ms max · ") +
+            L10n.F($"Decoder queue: {QueueAverage:F2} ms avg / {QueueMaximum:F2} ms max · ") +
+            L10n.F($"TLS acknowledgement write: {WriteAverage:F2} ms avg / {WriteMaximum:F2} ms max\n") +
+            L10n.F($"Last frame: {CurrentSequence?.ToString() ?? L10n.S("none")} · Last written acknowledgement: {LastWrittenSequence?.ToString() ?? L10n.S("none")} · Stage: {L10n.S(Stage)}\n") +
+            L10n.F($"Last frame queue/decoder/TLS: {LastQueue:F2}/{LastDecoder:F2}/{LastWrite:F2} ms · ") +
+            L10n.F($"Receive→acknowledge: {LastAge:F2} ms last / {AgeMaximum:F2} ms max");
     }
 }

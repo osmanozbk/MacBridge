@@ -16,7 +16,7 @@ internal sealed class ReceiverAdvertisement : IAsyncDisposable
     internal static async Task<ReceiverAdvertisement> StartAsync(IPAddress address, ushort port, string fingerprint, bool pairing, CancellationToken token)
     {
         if (!ReceiverProbeServer.IsPrivateIPv4(address) || port == 0)
-            throw new ArgumentException("Keşif için özel yerel IPv4 ve geçerli port gerekli.");
+            throw new ArgumentException(L10n.S("Discovery requires a private local IPv4 address and valid port."));
         token.ThrowIfCancellationRequested();
         var advertisement = new ReceiverAdvertisement();
         try
@@ -28,7 +28,7 @@ internal sealed class ReceiverAdvertisement : IAsyncDisposable
             var ip = BitConverter.ToUInt32(address.GetAddressBytes());
             advertisement.instance = DnsServiceConstructInstance(name, label + ".local", ref ip, IntPtr.Zero,
                 port, 0, 0, 6, ["v", "ipv4", "port", "mode", "pin", "pairport"], ["1", address.ToString(), port.ToString(System.Globalization.CultureInfo.InvariantCulture), pairing ? "pair" : "video", CertificatePin.Normalize(fingerprint), "54434"]);
-            if (advertisement.instance == IntPtr.Zero) throw new Win32Exception("DNS-SD ilanı oluşturulamadı.");
+            if (advertisement.instance == IntPtr.Zero) throw new Win32Exception(L10n.S("Could not create the DNS-SD advertisement."));
             advertisement.cancel = Marshal.AllocHGlobal(IntPtr.Size);
             Marshal.WriteIntPtr(advertisement.cancel, IntPtr.Zero);
             advertisement.context = GCHandle.ToIntPtr(GCHandle.Alloc(advertisement));
@@ -43,7 +43,7 @@ internal sealed class ReceiverAdvertisement : IAsyncDisposable
             // A cancellation can race successful registration; DisposeAsync removes it.
             advertisement.registered = status == 0;
             token.ThrowIfCancellationRequested();
-            if (status != 0) throw new Win32Exception(status, "Windows cihaz ilanı yayınlanamadı.");
+            if (status != 0) throw new Win32Exception(status, L10n.S("Could not publish the Windows device advertisement."));
             return advertisement;
         }
         catch { await advertisement.DisposeAsync(); throw; }
@@ -65,7 +65,7 @@ internal sealed class ReceiverAdvertisement : IAsyncDisposable
         if (request != IntPtr.Zero) { Marshal.FreeHGlobal(request); request = IntPtr.Zero; }
         if (cancel != IntPtr.Zero) { Marshal.FreeHGlobal(cancel); cancel = IntPtr.Zero; }
         if (instance != IntPtr.Zero) { DnsServiceFreeInstance(instance); instance = IntPtr.Zero; }
-        if (status != 0) throw new Win32Exception(status, "Cihaz ilanı kaldırılamadı.");
+        if (status != 0) throw new Win32Exception(status, L10n.S("Could not remove the device advertisement."));
     }
 
     private static void OnComplete(int status, IntPtr context, IntPtr returnedInstance)

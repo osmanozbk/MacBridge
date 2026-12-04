@@ -15,7 +15,7 @@ internal static class VideoProtocol
     {
         if (hello.Length != 16 || !hello[..8].SequenceEqual(Hello[..8]) ||
             (hello[8] != 30 && hello[8] != 60) || !hello[9..].SequenceEqual(Hello[9..]))
-            throw new InvalidDataException("Desteklenmeyen video profili; MBV1 1080p/30 veya 1080p/60 H.264 gerekli.");
+            throw new InvalidDataException(L10n.S("Unsupported video profile; MBV1 requires 1080p/30 or 1080p/60 H.264."));
         return hello[8];
     }
 
@@ -43,12 +43,12 @@ internal static class VideoProtocol
     internal static int ValidateHeader(ReadOnlySpan<byte> header, ulong sequence, ulong previousTime)
     {
         if (header.Length != 32 || !header[..4].SequenceEqual("MBF1"u8) || header[24] > 1 ||
-            header[25..].IndexOfAnyExcept((byte)0) >= 0) throw new InvalidDataException("Geçersiz video başlığı.");
+            header[25..].IndexOfAnyExcept((byte)0) >= 0) throw new InvalidDataException(L10n.S("Invalid video header."));
         var length = BinaryPrimitives.ReadUInt32BigEndian(header[4..]);
         var time = BinaryPrimitives.ReadUInt64BigEndian(header[16..]);
         if (length < 5 || length > MaximumPayload || BinaryPrimitives.ReadUInt64BigEndian(header[8..]) != sequence ||
             (sequence == 0 ? time != 0 : time <= previousTime) || time > MaximumTimestampMicroseconds)
-            throw new InvalidDataException("Video boyut/sıra/zaman sınırı aşıldı.");
+            throw new InvalidDataException(L10n.S("The video size, sequence or timestamp limit was exceeded."));
         return (int)length;
     }
 
@@ -60,15 +60,15 @@ internal static class VideoProtocol
         while (offset < data.Length)
         {
             if (data.Length - offset < 5 || !data.Slice(offset, 4).SequenceEqual("\0\0\0\u0001"u8) || ++count > 1024)
-                throw new InvalidDataException("Geçersiz Annex B sınırı.");
+                throw new InvalidDataException(L10n.S("Invalid Annex B boundary."));
             var type = data[offset + 4] & 31;
             if ((data[offset + 4] & 128) != 0 || type is not (1 or 5 or 6 or 7 or 8 or 9 or 12))
-                throw new InvalidDataException("Desteklenmeyen H.264 NAL tipi.");
+                throw new InvalidDataException(L10n.S("Unsupported H.264 NAL type."));
             sps |= type == 7; pps |= type == 8; idr |= type == 5;
             var next = data[(offset + 4)..].IndexOf("\0\0\0\u0001"u8);
             offset = next < 0 ? data.Length : offset + 4 + next;
         }
         if (key != idr || ((first || key) && !(sps && pps && idr)))
-            throw new InvalidDataException("Akış SPS/PPS ve IDR anahtar karesiyle başlamalı.");
+            throw new InvalidDataException(L10n.S("The stream must start with SPS/PPS and an IDR keyframe."));
     }
 }

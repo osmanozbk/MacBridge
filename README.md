@@ -1,45 +1,49 @@
 # MacBridge
 
-Windows bilgisayarını Mac’inin ikinci ekranı olarak kullan. MacBridge, Mac’te oluşturduğu genişletilmiş masaüstünü aynı yerel ağdaki Windows alıcısına aktarır. Uygulamalar, klavye ve trackpad Mac’te kalır.
+Use a Windows computer as a second display for your Mac. MacBridge creates an extended desktop on the Mac and streams it to a Windows receiver on the same local network. Apps, keyboard and trackpad stay on the Mac.
 
-Mac tarafında düşük pil, CPU ve bellek tüketimi önceliklidir. Görüntü dosyaya kaydedilmez; bulut hesabı, telemetri veya aracı sunucu yoktur.
+Low battery, CPU and memory overhead on the Mac is the main priority. Video is not recorded to disk. There is no cloud account, telemetry or relay server.
 
-## Nasıl çalışır?
+## How it works
 
-- Mac’te 1920 × 1080 sanal ekran oluşturulur. ScreenCaptureKit görüntüyü yakalar, VideoToolbox donanım H.264 kodlamasını yapar.
-- Windows alıcısı görüntüyü Media Foundation ve Direct3D 11 ile gösterir. **F11** tam ekranı açar, **Esc** geri döndürür.
-- Cihazlar yerel ağda bulunur. İlk bağlantıda iki ekrandaki kısa kod karşılaştırılıp onaylanır; sonraki bağlantılarda IP veya parmak izi taşımak gerekmez.
-- Görüntü, kayıtlı cihaz kimlikleriyle karşılıklı TLS üzerinden aktarılır. Bağlantı kesildiğinde, Mac kilitlendiğinde veya uykuya geçtiğinde oturum durur; kendiliğinden yeniden başlamaz.
+- The Mac creates a 1920 × 1080 virtual display. ScreenCaptureKit captures it and VideoToolbox encodes H.264 in hardware.
+- The Windows receiver presents video through Media Foundation and Direct3D 11. **F11** enters full screen; **Esc** returns to the window.
+- Devices are discovered locally. Compare and approve a short code on both screens once; subsequent connections need no copied IP address or fingerprint.
+- Video uses mutual TLS with saved device identities. Disconnection, locking or sleeping the Mac stops the session. Streaming never resumes automatically.
 
-## Durum ve gereksinimler
+## Status and requirements
 
-**0.1.9 kişisel kullanım/önizleme sürümüdür.** Wi-Fi ve Ethernet üzerinden gerçek aktarım denendi. Wi-Fi laptopta 30 dakikalık koşu 85.514 alınan ve gösterilen kareyle tamamlandı; ortalama 47,5 FPS. Gerçek akıcılık ağ, içerik ve donanıma bağlıdır. [Ölçüm kaydı](docs/wifi-long-validation-20261203.md).
+**MacBridge is a personal-use preview.** Real streaming has been tested over Wi-Fi and Ethernet. A 30-minute Wi-Fi laptop run completed with 85,514 received and displayed frames, averaging 47.5 FPS. Actual cadence depends on content, network and hardware. [Measurement record](docs/wifi-long-validation-20261203.md).
 
-| Platform | Gereksinim ve sınır |
+| Platform | Requirements and limits |
 | --- | --- |
-| Mac gönderici | Paket Apple Silicon içindir. Derleme hedefi macOS 14+; sanal ekran için private `CGVirtualDisplay` kullanılır. Bütün macOS sürümlerinde uyumluluk doğrulanmadı. |
-| Windows alıcı | x64; gerçek cihaz denemeleri Windows 11 üzerinde yapıldı. Media Foundation/Direct3D 11 ve uygun ekran sürücüsü gerekir. |
-| Ağ | Aynı yerel ağ; Wi-Fi veya Ethernet. İnternet üzerinden bağlantı desteklenmez. |
+| Mac sender | Packages target Apple Silicon. The build target is macOS 14+, but virtual displays use private `CGVirtualDisplay` APIs. Compatibility across macOS releases has not been verified. |
+| Windows receiver | x64; physical device tests used Windows 11. Media Foundation, Direct3D 11 and a compatible graphics driver are required. |
+| Network | Both devices on the same LAN, over Wi-Fi or Ethernet. Internet connections are not supported. |
 
-Mac DMG/ZIP, Developer ID ile imzalanmış ve Apple noter onayından geçmiştir. Windows Setup/ZIP, .NET runtime ve native DLL’leri içerir; paketler henüz imzasızdır. Herkese açık binary Release yayını henüz yoktur. [Paketleme ve doğrulama](docs/installation-release.md).
+The 0.1.9 Mac DMG/ZIP was Developer ID signed and notarized by Apple. The 0.1.10 localization update is being validated. Windows Setup/ZIP includes the .NET runtime and native DLLs, and is currently unsigned. There is no public binary Release yet. [Packaging and verification](docs/installation-release.md).
 
-Ses, uzaktan klavye/fare, çoklu alıcı, HDR/4K ve tarayıcı alıcısı kapsam dışındadır. Farklı GPU/DPI koşulları, gerçek uyku/izin geri çekme ve uzun pil karşılaştırmaları tamamlanmadı. [Bilinen sınırlar ve kalan işler](docs/work-plan.md).
+Audio, remote keyboard/mouse, multiple receivers, HDR/4K and browser receivers are outside the current scope. Different GPU/DPI configurations, physical sleep/permission withdrawal and controlled long battery comparisons remain open. [Known limits and remaining work](docs/work-plan.md).
 
-## Bağlanma
+## Connect
 
-1. Windows alıcısında ilk kullanım için **Mac ile eşleştir…** seç.
-2. Mac’te MacBridge’i aç. Gerekirse **Ekran izni ver…** üzerinden macOS ekran kaydı iznini ver; yerel ağ izni istenirse onayla.
-3. **Ekran ekle…** ile Windows bilgisayarını bul. İki cihazdaki kodu karşılaştırıp ikisinde de onayla.
-4. Sonraki kullanımlarda Windows’ta **Bağlantıya hazır ol**, Mac’te **Ekran ekle…** seç.
-5. Mac pencerelerini ikinci masaüstüne taşı. Bitirince **Bağlantıyı kes** seç; sanal ekran da kaldırılır.
+1. On first use, choose **Pair with Mac…** in the Windows receiver.
+2. Open MacBridge on the Mac. Use **Allow screen recording…** if needed, and grant local network access if macOS asks.
+3. Choose **Add display…** and select the Windows computer. Compare the code and approve it on both devices.
+4. For later sessions, choose **Ready to connect** on Windows, then **Add display…** on the Mac.
+5. Move your Mac windows to the second desktop. Choose **Disconnect** when finished; the virtual display is removed too.
 
-Mac penceresini kapatmak uygulamayı kapatmaz; menü çubuğundan yeniden açabilir veya **Çıkış** seçebilirsin. Aynı anda tek Windows bilgisayarı kaydedilir. [Kullanım ve bağlantı yardımı](docs/personal-use.md).
+Closing the Mac window leaves the app in the menu bar. Reopen it there or choose **Quit**. One Windows identity is saved at a time. [Usage and troubleshooting](docs/personal-use.md).
 
-## Kaynaktan derleme
+### Language
+
+Both apps start in **English** by default and offer **Türkçe**. Change Language in the Mac setup/help sheet or the Windows window. Restart MacBridge to apply the saved choice; changing it does not interrupt an active stream.
+
+## Build from source
 
 ### Mac
 
-Xcode, Swift tools 6.2+ ve CMake 3.25+ gerekir. İlk derleme eşleştirme bileşenlerinin sabitlenmiş kaynaklarını indirir.
+Requires Xcode, Swift tools 6.2+ and CMake 3.25+. The first build downloads pinned pairing component sources.
 
 ```sh
 git clone https://github.com/osmanozbk/MacBridge.git
@@ -48,11 +52,11 @@ sh scripts/build-macos.sh
 open build/macos.noindex/MacBridge.app
 ```
 
-Yerel Apple Development kimliği yoksa derleme ad-hoc imzalanır; bu, resmî dağıtım imzasının yerine geçmez. İlk eşleştirmede cihaz kimliği uygulama içinde hazırlanıp Keychain’e kaydedilir; son kullanıcı için .NET veya sertifika dosyası kurulumu gerekmez. [Mac geliştirme](docs/development.md), [kurulum](docs/macos-installation.md).
+Without a local Apple Development identity, the script uses ad-hoc signing. This is not a distribution signature. On first pairing, the app creates its device identity in Keychain; end users do not install .NET or certificate files. [Mac development](docs/development.md), [installation](docs/macos-installation.md).
 
 ### Windows
 
-.NET 10 **x64 SDK**, Visual Studio veya Build Tools içindeki **Desktop development with C++**, Windows SDK ve CMake araçları gerekir. Bunlar hazır paketi çalıştırmak için gerekli değildir.
+Requires the .NET 10 **x64 SDK**, and Visual Studio or Build Tools with **Desktop development with C++**, Windows SDK and CMake tools. These are not needed to run a packaged build.
 
 ```powershell
 git clone https://github.com/osmanozbk/MacBridge.git
@@ -60,21 +64,21 @@ cd MacBridge
 dotnet run --project .\windows\MacBridge.Receiver.csproj -c Release
 ```
 
-Native DLL’ler ilk derlemede hazırlanır. [Windows kurulum ve geliştirme rehberi](windows/README.md).
+Native DLLs are built on the first run. [Windows setup and development](windows/README.md).
 
-## Geliştirme
+## Development
 
 ```sh
 swift test --package-path macOS --configuration release
 python3 -m unittest discover -s tests -p 'test_*.py'
 ```
 
-Donanım, ekran ve birlikte çalışabilirlik testleri ayrıca etkinleştirilir. Geliştirici araçları günlük arayüzde gizlidir; `MACBRIDGE_DEVELOPER_TOOLS=1` ile açılır. Günlük aktarımda toplam süre kotası yoktur; süreli deneyler ayrı geliştirici modlarıdır.
+Hardware, display and interoperability tests require explicit opt-in. Developer tools are hidden in normal use and enabled with `MACBRIDGE_DEVELOPER_TOOLS=1`. Normal streaming has no total duration quota; timed experiments are separate developer modes.
 
-Kaynaklar `macOS/`, `windows/` ve yalnız ilk kimlik/eşleştirme için kullanılan `pairing/` altında bulunur. [Mimari](docs/architecture.md), [performans yöntemi](docs/performance.md), [belge dizini](docs/README.md).
+Sources live in `macOS/`, `windows/` and `pairing/`, which is used only for initial identity setup and pairing. [Architecture](docs/architecture.md), [performance methodology](docs/performance.md), [documentation index](docs/README.md).
 
-## Katkı ve lisans
+## Contributing and license
 
-Katkılar için [CONTRIBUTING.md](CONTRIBUTING.md), güvenlik açıkları için [SECURITY.md](SECURITY.md) yönergelerini kullan.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for contributions and [SECURITY.md](SECURITY.md) for vulnerability reports.
 
-Ana proje [MIT lisanslıdır](LICENSE). UKEY2, BoringSSL, Protobuf ve Abseil kendi lisanslarını korur; paketlere üçüncü taraf lisans metinleri eklenir. Windows paketinde gömülü .NET/WPF ve apphost bildirimleri de `licenses/dotnet` altında bulunur. Kaynak, sürüm ve lisans bilgileri [pairing/README.md](pairing/README.md) içindedir.
+The main project uses the [MIT license](LICENSE). UKEY2, BoringSSL, Protobuf and Abseil retain their own licenses, included in app packages. Windows packages also carry the embedded .NET/WPF and apphost notices under `licenses/dotnet`. [Component versions, sources and licenses](pairing/README.md).

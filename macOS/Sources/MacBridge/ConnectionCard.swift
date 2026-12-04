@@ -8,19 +8,19 @@ struct ConnectionCard: View {
     let addScreen: () -> Void
 
     private var title: String {
-        if session.isBusy { return "Birazdan hazır" }
-        if session.isStreaming { return "Çalışma alanın genişledi" }
-        if session.experiment.isRunning { return "Yerel deney çalışıyor" }
-        if !permissionGranted { return "Mac’ini hazırlayalım" }
-        return "Ekranına bağlan"
+        if session.isBusy { return L10n.s("Getting ready") }
+        if session.isStreaming { return L10n.s("Your workspace just grew") }
+        if session.experiment.isRunning { return L10n.s("Local experiment running") }
+        if !permissionGranted { return L10n.s("Set up your Mac") }
+        return L10n.s("Connect your display")
     }
 
     private var detail: String {
-        if session.isBusy { return "Bağlantı ve ekran kaynakları düzenleniyor." }
-        if session.isStreaming { return "Pencerelerini ikinci ekrana taşı. Geri kalanı Mac’inde alıştığın gibi." }
-        if session.experiment.isRunning { return "Bu deney Windows’a görüntü göndermez." }
-        if !permissionGranted { return "İkinci ekranı paylaşabilmek için macOS ekran kaydı izni gerekiyor." }
-        return "Windows bilgisayarını Mac’inin ikinci ekranı olarak kullan. Aynı ağda, yanında."
+        if session.isBusy { return L10n.s("Preparing the connection and display.") }
+        if session.isStreaming { return L10n.s("Move your windows to the second display. Keep working on your Mac as usual.") }
+        if session.experiment.isRunning { return L10n.s("This experiment does not send video to Windows.") }
+        if !permissionGranted { return L10n.s("macOS screen recording permission is required to share the second display.") }
+        return L10n.s("Use your Windows computer as a second display for your Mac. On the same local network.")
     }
 
     var body: some View {
@@ -37,9 +37,9 @@ struct ConnectionCard: View {
             if session.isStreaming {
                 HStack(spacing: 10) {
                     Image(systemName: "desktopcomputer").foregroundStyle(.blue).accessibilityHidden(true)
-                    Text(receiverName ?? "Windows bilgisayarı").font(.callout.weight(.medium))
+                    Text(receiverName ?? L10n.s("Windows computer")).font(.callout.weight(.medium))
                     Spacer(minLength: 8)
-                    Label("Bağlı", systemImage: "checkmark.circle.fill")
+                    Label(L10n.s("Connected"), systemImage: "checkmark.circle.fill")
                         .font(.caption).foregroundStyle(.green)
                 }
                 .padding(14)
@@ -51,27 +51,27 @@ struct ConnectionCard: View {
                     HStack {
                         ProgressView().controlSize(.small)
                         Spacer()
-                        Button("Vazgeç") { Task { await session.stop() } }.nativeActionStyle()
+                        Button(L10n.s("Cancel")) { Task { await session.stop() } }.nativeActionStyle()
                     }
                 } else if session.isStreaming {
                     Button {
                         Task { await session.stop() }
                     } label: {
-                        Label("Bağlantıyı kes", systemImage: "stop.fill").frame(maxWidth: .infinity)
+                        Label(L10n.s("Disconnect"), systemImage: "stop.fill").frame(maxWidth: .infinity)
                     }
                     .nativeActionStyle().controlSize(.large)
                 } else if session.experiment.isRunning || session.experiment.isTransitioning {
-                    Button("Yerel deneyi durdur") { Task { await session.stopExperiment() } }
+                    Button(L10n.s("Stop local experiment")) { Task { await session.stopExperiment() } }
                         .nativeActionStyle()
                         .disabled(session.experiment.isTransitioning)
                 } else if !permissionGranted {
                     Button(action: requestPermission) {
-                        Label("Ekran izni ver…", systemImage: "lock.open").frame(maxWidth: .infinity)
+                        Label(L10n.s("Allow screen recording…"), systemImage: "lock.open").frame(maxWidth: .infinity)
                     }
                     .nativeActionStyle(prominent: true, monochrome: true).controlSize(.large)
                 } else {
                     Button(action: addScreen) {
-                        Label("Ekran ekle…", systemImage: "plus").frame(maxWidth: .infinity)
+                        Label(L10n.s("Add display…"), systemImage: "plus").frame(maxWidth: .infinity)
                     }
                     .nativeActionStyle(prominent: true, monochrome: true).controlSize(.large)
                     .disabled(!session.canStartSession)

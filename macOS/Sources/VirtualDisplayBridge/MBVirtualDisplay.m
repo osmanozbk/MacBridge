@@ -69,7 +69,7 @@ static BOOL MBSignature(Class cls, NSString *selector, const char *result, NSArr
     Class modeClass = NSClassFromString(@"CGVirtualDisplayMode");
     Class settingsClass = NSClassFromString(@"CGVirtualDisplaySettings");
     if (!displayClass || !descriptorClass || !modeClass || !settingsClass) {
-        _lastError = @"Bu macOS sürümünde sanal ekran API’si bulunamadı.";
+        _lastError = @"The virtual display API is unavailable on this macOS version.";
         return NO;
     }
 
@@ -93,7 +93,7 @@ static BOOL MBSignature(Class cls, NSString *selector, const char *result, NSArr
     }
     compatible &= MBSignature(descriptorClass, @"setSizeInMillimeters:", @encode(void), @[@(@encode(CGSize))]);
     if (!compatible) {
-        _lastError = @"Sanal ekran API’sinin imzası bu sürümle uyumlu değil.";
+        _lastError = @"The virtual display API signature is incompatible with this version.";
         return NO;
     }
 
@@ -119,21 +119,21 @@ static BOOL MBSignature(Class cls, NSString *selector, const char *result, NSArr
         MBDisplayModeABI *mode = [[modeClass alloc] initWithWidth:1920 height:1080 refreshRate:60];
         MBDisplaySettingsABI *settings = [[settingsClass alloc] init];
         if (!descriptor || !mode || !settings) {
-            _lastError = @"Sanal ekran yapılandırması oluşturulamadı.";
+            _lastError = @"Could not create the virtual display configuration.";
             return NO;
         }
         settings.hiDPI = 0;
         settings.modes = @[mode];
         MBDisplayABI *candidate = [[displayClass alloc] initWithDescriptor:descriptor];
         if (!candidate || ![candidate applySettings:settings] || candidate.displayID == 0) {
-            _lastError = @"macOS sanal ekranı oluşturamadı. Grafik oturumunu ve sürüm uyumunu kontrol edin.";
+            _lastError = @"macOS could not create the virtual display. Check your graphical session and OS compatibility.";
             return NO;
         }
         _display = candidate;
         return YES;
     } } @catch (NSException *exception) {
         _display = nil;
-        _lastError = @"macOS sanal ekran yapılandırmasını reddetti.";
+        _lastError = @"macOS rejected the virtual display configuration.";
         return NO;
     }
 }
@@ -159,7 +159,7 @@ static BOOL MBSignature(Class cls, NSString *selector, const char *result, NSArr
         }
     }
     if (result != kCGErrorSuccess) {
-        _lastError = [NSString stringWithFormat:@"Ekran düzeni uygulanamadı (CoreGraphics %d).", result];
+        _lastError = [NSString stringWithFormat:@"Could not apply the display layout (CoreGraphics %d).", result];
         return NO;
     }
     _lastError = nil;

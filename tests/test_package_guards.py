@@ -40,11 +40,11 @@ with patch('subprocess.run', side_effect=codesign):
             self.assertFalse((root / 'build/distribution').exists())
 
     def test_rejects_foreign_bundle_with_optimization(self):
-        self.check_rejected('example.other', {}, 'Kaynak MacBridge uygulaması değil')
+        self.check_rejected('example.other', {}, 'The source is not a MacBridge app')
 
     def test_rejects_debuggable_bundle_with_optimization(self):
         self.check_rejected('local.macbridge.sender', {'com.apple.security.get-task-allow': True},
-                            'Profil kopyası paketlenemez')
+                            'The profiling copy cannot be packaged')
 
     def test_rejects_missing_notary_ticket_before_packaging(self):
         with tempfile.TemporaryDirectory(prefix='MacBridge-notary-guard-') as directory:

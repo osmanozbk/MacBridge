@@ -43,7 +43,7 @@ internal static class VideoReceiver
                         var dequeuedAt = Stopwatch.GetTimestamp();
                         timings.BeginFrame(decodedSequence, dequeuedAt - frame.ReceivedAt);
                         if (Stopwatch.GetElapsedTime(frame.ReceivedAt, dequeuedAt) > TimeSpan.FromMilliseconds(250))
-                            throw new IOException("Çözme kuyruğu 250 ms sınırını aştı.");
+                            throw new IOException(L10n.S("The decode queue exceeded the 250 ms limit."));
                         timings.BeginDecode();
                         Marshal.ThrowExceptionForHR(MBVideoSubmit(decoder, frame.Payload, (uint)frame.Payload.Length,
                             checked((long)frame.Timestamp), frame.Key, out var displayed));
@@ -75,7 +75,7 @@ internal static class VideoReceiver
             await ready.Task.WaitAsync(session.Token);
             await stream.WriteAsync("MBV1"u8.ToArray(), session.Token);
             await stream.FlushAsync(session.Token);
-            progress.Report(new($"Video alıcısı hazır · 1080p/{frameRate} · D3D11 NV12", Kind: ProbeUpdateKind.Receiving));
+            progress.Report(new(L10n.F($"Video receiver ready · 1080p/{frameRate} · D3D11 NV12"), Kind: ProbeUpdateKind.Receiving));
             var reader = new VideoProtocol.Reader();
             var lastReport = DeveloperTools.IsEnabled ? Stopwatch.GetTimestamp() : 0;
             while (await reader.ReadAsync(stream, session.Token) is { } frame)
@@ -85,7 +85,7 @@ internal static class VideoReceiver
                 if (DeveloperTools.IsEnabled && Stopwatch.GetElapsedTime(lastReport) >= TimeSpan.FromSeconds(1))
                 {
                     lastReport = Stopwatch.GetTimestamp();
-                    progress.Report(new($"Gelen: {received} · Gösterilen: {Volatile.Read(ref rendered)} · D3D11 NV12"));
+                    progress.Report(new(L10n.F($"Received: {received} · Displayed: {Volatile.Read(ref rendered)} · D3D11 NV12")));
                 }
             }
         }
@@ -95,7 +95,7 @@ internal static class VideoReceiver
             channel.Writer.TryComplete();
             try { await worker; } catch (Exception) when (worker.IsFaulted || worker.IsCanceled) { }
         }
-        var diagnostic = $"Video tanılama · Gelen: {received} · Gösterilen: {rendered}\n{timings.GetSnapshot().Describe()}";
+        var diagnostic = L10n.F($"Video diagnostics · Received: {received} · Displayed: {rendered}\n{timings.GetSnapshot().Describe()}");
         if (Volatile.Read(ref failure) is { } decoderError && decoderError is not OperationCanceledException)
         {
             decoderError.Data["VideoTiming"] = diagnostic;
@@ -106,8 +106,8 @@ internal static class VideoReceiver
             receivingError.Data["VideoTiming"] = diagnostic;
             ExceptionDispatchInfo.Capture(receivingError).Throw();
         }
-        if (received == 0 || rendered == 0) throw new IOException("Görüntü gösterilemedi; decoder/sürücü çıktısını kontrol edin.");
-        progress.Report(new($"Video tamamlandı · Gelen: {received} · Gösterilen: {rendered}\n" + timings.GetSnapshot().Describe(), Kind: ProbeUpdateKind.Completed));
+        if (received == 0 || rendered == 0) throw new IOException(L10n.S("No video was displayed; check the decoder/driver output."));
+        progress.Report(new(L10n.F($"Video completed · Received: {received} · Displayed: {rendered}\n") + timings.GetSnapshot().Describe(), Kind: ProbeUpdateKind.Completed));
     }
 
     [DllImport("MacBridge.Video.dll", ExactSpelling = true)]

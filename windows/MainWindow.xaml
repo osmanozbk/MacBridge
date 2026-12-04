@@ -55,11 +55,21 @@
             <RowDefinition Height="*" /><RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <DockPanel x:Name="TitlePanel" Margin="0,0,0,14">
-            <Button x:Name="RefreshAddressesButton" DockPanel.Dock="Right" Content="Ağı yenile" Click="OnRefreshAddresses"
-                    ToolTip="Yerel ağ adreslerini yeniden oku" VerticalAlignment="Center" />
+            <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="10,0,0,0">
+                <ComboBox x:Name="LanguageBox" Width="100" SelectedValuePath="Tag"
+                          SelectionChanged="OnLanguageChanged" AutomationProperties.Name="{local:Translate Key='Language'}">
+                    <ComboBoxItem Content="English" Tag="en" />
+                    <ComboBoxItem Content="Türkçe" Tag="tr" />
+                </ComboBox>
+                <TextBlock x:Name="LanguageHint" Text="{local:Translate Key='Restart MacBridge to apply the language change.'}"
+                           Visibility="Collapsed" MaxWidth="180" TextWrapping="Wrap" FontSize="11"
+                           Margin="0,4,0,0" Foreground="{DynamicResource SecondaryTextBrush}" />
+            </StackPanel>
+            <Button x:Name="RefreshAddressesButton" DockPanel.Dock="Right" Content="{local:Translate Key='Refresh network'}" Click="OnRefreshAddresses"
+                    ToolTip="{local:Translate Key='Read local network addresses again'}" VerticalAlignment="Center" />
             <StackPanel>
                 <TextBlock Text="MacBridge" FontSize="22" FontWeight="SemiBold" />
-                <TextBlock Text="Mac’in için daha fazla alan." FontSize="12" Margin="0,3,0,0"
+                <TextBlock Text="{local:Translate Key='More space for your Mac.'}" FontSize="12" Margin="0,3,0,0"
                            Foreground="{DynamicResource SecondaryTextBrush}" />
             </StackPanel>
         </DockPanel>
@@ -67,38 +77,38 @@
                       VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel>
                 <WrapPanel>
-                    <Button x:Name="StartVideoButton" Content="Bağlantıya hazır ol" Style="{StaticResource PrimaryButtonStyle}"
+                    <Button x:Name="StartVideoButton" Content="{local:Translate Key='Ready to connect'}" Style="{StaticResource PrimaryButtonStyle}"
                             Margin="0,0,8,6" Click="OnStartVideo" />
-                    <Button x:Name="EasyPairButton" Content="Mac ile eşleştir…" Margin="0,0,8,6" Click="OnStartPairing" />
-                    <Button x:Name="StopProbeButton" Content="Durdur" Margin="0,0,0,6" IsEnabled="False"
+                    <Button x:Name="EasyPairButton" Content="{local:Translate Key='Pair with Mac…'}" Margin="0,0,8,6" Click="OnStartPairing" />
+                    <Button x:Name="StopProbeButton" Content="{local:Translate Key='Stop'}" Margin="0,0,0,6" IsEnabled="False"
                             Visibility="Collapsed" Click="OnStopProbe" />
                 </WrapPanel>
-                <Expander x:Name="PairingExpander" Header="Geliştirici araçları" Foreground="{DynamicResource PrimaryTextBrush}" Visibility="Collapsed" IsEnabled="False" Margin="0,4,0,0">
+                <Expander x:Name="PairingExpander" Header="{local:Translate Key='Developer tools'}" Foreground="{DynamicResource PrimaryTextBrush}" Visibility="Collapsed" IsEnabled="False" Margin="0,4,0,0">
                    <StackPanel Margin="0,8,0,0">
-                <TextBlock Text="Normal bağlantıda IP veya parmak izi kopyalaman gerekmez." TextWrapping="Wrap" Margin="0,0,0,10" />
+                <TextBlock Text="{local:Translate Key='You do not need to copy an IP address or fingerprint for a normal connection.'}" TextWrapping="Wrap" Margin="0,0,0,10" />
                 <WrapPanel>
-                    <TextBlock Text="Ağ adresi:" VerticalAlignment="Center" Margin="0,0,8,8" />
+                    <TextBlock Text="{local:Translate Key='Network address:'}" VerticalAlignment="Center" Margin="0,0,8,8" />
                     <ComboBox x:Name="InterfaceBox" Width="160" Margin="0,0,8,8"
-                              SelectionChanged="OnInterfaceChanged" AutomationProperties.Name="Dinlenecek yerel IPv4 adresi" />
+                              SelectionChanged="OnInterfaceChanged" AutomationProperties.Name="{local:Translate Key='Local IPv4 address to listen on'}" />
 
                 </WrapPanel>
-                <TextBox x:Name="StatusText" Text="Henüz bağlantı yok." TextWrapping="Wrap"
+                <TextBox x:Name="StatusText" Text="{local:Translate Key='No connection yet.'}" TextWrapping="Wrap"
                          IsReadOnly="True" BorderThickness="0" Background="Transparent" Foreground="{DynamicResource SecondaryTextBrush}" Padding="0" Margin="0,0,0,12"
-                         AutomationProperties.Name="Ayrıntılı bağlantı ve ölçüm sonucu; seçip kopyalanabilir" />
-                <Button x:Name="StartProbeButton" Content="TLS deneyi başlat" Padding="10,5"
+                         AutomationProperties.Name="{local:Translate Key='Detailed connection and measurement result; select and copy'}" />
+                <Button x:Name="StartProbeButton" Content="{local:Translate Key='Start TLS test'}" Padding="10,5"
                         HorizontalAlignment="Left" Margin="0,0,0,8" Click="OnStartProbe" />
-                <TextBlock Text="SHA-256 parmak izini Mac’te doğrulamak için kopyala:" TextWrapping="Wrap" />
+                <TextBlock Text="{local:Translate Key='Copy the SHA-256 fingerprint to verify it on your Mac:'}" TextWrapping="Wrap" />
                 <TextBox x:Name="FingerprintBox" IsReadOnly="True" TextWrapping="Wrap"
                          Margin="0,6,0,6" FontFamily="Consolas" MinHeight="40"
-                         AutomationProperties.Name="Alıcı sertifikasının SHA-256 parmak izi" />
-                <Button Content="Windows parmak izini kopyala" HorizontalAlignment="Left"
+                         AutomationProperties.Name="{local:Translate Key='Receiver certificate SHA-256 fingerprint'}" />
+                <Button Content="{local:Translate Key='Copy Windows fingerprint'}" HorizontalAlignment="Left"
                         Padding="10,5" Click="OnCopyFingerprint" />
-                <TextBlock Text="Mac’te gösterilen SHA-256 parmak izi:" Margin="0,12,0,0" />
+                <TextBlock Text="{local:Translate Key='SHA-256 fingerprint shown on the Mac:'}" Margin="0,12,0,0" />
                 <TextBox x:Name="MacFingerprintBox" MaxLength="256" TextWrapping="Wrap"
                          FontFamily="Consolas" Margin="0,6,0,6" MinHeight="40"
-                         AutomationProperties.Name="Onaylanacak Mac parmak izi" />
+                         AutomationProperties.Name="{local:Translate Key='Mac fingerprint to approve'}" />
                 <WrapPanel>
-                    <Button x:Name="PairButton" Content="Mac’i onayla…" Padding="10,5" Margin="0,0,8,0" Click="OnPair" />
+                    <Button x:Name="PairButton" Content="{local:Translate Key='Approve Mac…'}" Padding="10,5" Margin="0,0,8,0" Click="OnPair" />
 
                 </WrapPanel>
                    </StackPanel>
@@ -130,8 +140,8 @@
                                 <Rectangle Width="60" Height="4" RadiusX="2" RadiusY="2" Canvas.Left="60" Canvas.Top="125" Fill="{DynamicResource SecondaryTextBrush}" />
                             </Canvas>
                         </Viewbox>
-                        <TextBlock Text="İkinci ekranın hazır" TextAlignment="Center" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" />
-                        <TextBlock x:Name="WelcomeDescription" Text="Bu bilgisayarı Mac’inin ikinci ekranı olarak kullan. Aynı ağa bağlan, MacBridge’den ekranını ekle."
+                        <TextBlock Text="{local:Translate Key='Your second display is ready'}" TextAlignment="Center" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock x:Name="WelcomeDescription" Text="{local:Translate Key='Use this computer as a second display for your Mac. Join the same network, then add your display in MacBridge.'}"
                                    TextAlignment="Center" Margin="0,10,0,0" TextWrapping="Wrap" FontSize="14"
                                    Foreground="{DynamicResource SecondaryTextBrush}" />
                     </StackPanel>
@@ -140,13 +150,13 @@
             </Grid>
         </Border>
         <DockPanel x:Name="FooterPanel" Grid.Row="3" Margin="0,14,0,0" LastChildFill="True">
-            <Button x:Name="FullScreenButton" DockPanel.Dock="Right" Content="Tam ekran (F11)" Margin="12,0,0,0"
-                    Click="OnToggleFullScreen" AutomationProperties.Name="Tam ekranı aç veya kapat" VerticalAlignment="Center" />
+            <Button x:Name="FullScreenButton" DockPanel.Dock="Right" Content="{local:Translate Key='Full screen (F11)'}" Margin="12,0,0,0"
+                    Click="OnToggleFullScreen" AutomationProperties.Name="{local:Translate Key='Toggle full screen'}" VerticalAlignment="Center" />
             <StackPanel VerticalAlignment="Center">
-                <TextBlock x:Name="ConnectionTitle" Text="Mac’ini bağla" FontWeight="SemiBold" TextWrapping="Wrap" />
-                <TextBlock x:Name="ConnectionHint" Text="İlk bağlantı için Mac ile eşleştir’i seç."
+                <TextBlock x:Name="ConnectionTitle" Text="{local:Translate Key='Connect your Mac'}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock x:Name="ConnectionHint" Text="{local:Translate Key='Choose Pair with Mac for your first connection.'}"
                            TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource SecondaryTextBrush}" />
-                <Button x:Name="ForgetButton" Content="Mac’i unut…" Click="OnForget" HorizontalAlignment="Left"
+                <Button x:Name="ForgetButton" Content="{local:Translate Key='Forget Mac…'}" Click="OnForget" HorizontalAlignment="Left"
                         Visibility="Collapsed" Margin="0,8,0,0" Padding="8,4" MinHeight="26" />
             </StackPanel>
         </DockPanel>

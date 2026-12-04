@@ -41,7 +41,7 @@ final class HardwareEncoder: @unchecked Sendable {
             outputCallback: nil, refcon: nil, compressionSessionOut: &candidate
         )
         guard status == noErr, let candidate else {
-            throw MediaPipelineError.videoToolbox("oluşturma", status)
+            throw MediaPipelineError.videoToolbox(L10n.s("creation"), status)
         }
         do {
             let properties: [(CFString, CFTypeRef)] = [
@@ -57,10 +57,10 @@ final class HardwareEncoder: @unchecked Sendable {
             ]
             for (key, value) in properties {
                 let result = VTSessionSetProperty(candidate, key: key, value: value)
-                guard result == noErr else { throw MediaPipelineError.videoToolbox("yapılandırma", result) }
+                guard result == noErr else { throw MediaPipelineError.videoToolbox(L10n.s("configuration"), result) }
             }
             let prepared = VTCompressionSessionPrepareToEncodeFrames(candidate)
-            guard prepared == noErr else { throw MediaPipelineError.videoToolbox("hazırlama", prepared) }
+            guard prepared == noErr else { throw MediaPipelineError.videoToolbox(L10n.s("preparation"), prepared) }
             var hardware: Unmanaged<CFTypeRef>?
             let queried = VTSessionCopyProperty(candidate,
                 key: kVTCompressionPropertyKey_UsingHardwareAcceleratedVideoEncoder,

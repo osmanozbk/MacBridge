@@ -42,7 +42,7 @@ final class CaptureOutput: NSObject, SCStreamOutput, SCStreamDelegate, @unchecke
         lock.withLock {
             acceptingSamples = false
             latestPixels = nil
-            failure = "Ekran yakalama durdu: \(error.localizedDescription)"
+            failure = L10n.s("Screen capture stopped: \(error.localizedDescription)")
         }
     }
 
@@ -69,7 +69,7 @@ final class CaptureOutput: NSObject, SCStreamOutput, SCStreamDelegate, @unchecke
                 if status == .blank || status == .suspended || status == .stopped {
                     acceptingSamples = false
                     latestPixels = nil
-                    failure = "Ekran içeriği kullanılamıyor; deney durduruldu."
+                    failure = L10n.s("Screen content is unavailable; the experiment was stopped.")
                 }
                 return
             }

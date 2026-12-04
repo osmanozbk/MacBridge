@@ -2,11 +2,11 @@
 set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 app="$root/build/macos.noindex/MacBridge.app"
-profile=${1:?Kullanim: sh scripts/notarize-macos.sh KEYCHAIN_PROFILE}
+profile=${1:?Usage: sh scripts/notarize-macos.sh KEYCHAIN_PROFILE}
 signature=$(/usr/bin/codesign -dvv "$app" 2>&1)
 case "$signature" in
     *"Authority=Developer ID Application:"*) ;;
-    *) printf '%s\n' 'Developer ID Application imzasi gerekli; hicbir dosya yuklenmedi.' >&2; exit 1 ;;
+    *) printf '%s\n' 'A Developer ID Application signature is required; nothing was uploaded.' >&2; exit 1 ;;
 esac
 /usr/bin/codesign --verify --deep --strict "$app"
 temporary=$(mktemp -d "$root/build/notarize.XXXXXX")

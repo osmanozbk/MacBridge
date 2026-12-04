@@ -16,7 +16,7 @@ struct DiagnosticPatternView: View {
         }
         // Keep constant text outside the per-frame immediate-mode renderer.
         .overlay(alignment: .top) {
-            Text("MacBridge · \(frameRate) FPS doğrulama")
+            Text(L10n.s("MacBridge · \(frameRate) FPS validation"))
                 .font(.largeTitle)
                 .foregroundStyle(.cyan)
                 .padding(.top, 28)

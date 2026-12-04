@@ -55,7 +55,7 @@ final class VideoLink: @unchecked Sendable {
     init(options: ReceiverProbeOptions, identity: SecIdentity, frameRate: Int = 60, collectTimings: Bool = false) throws {
         self.collectTimings = collectTimings
         hello = try VideoPacket.hello(frameRate: frameRate)
-        guard let local = sec_identity_create(identity) else { throw ProbeFailure("Mac TLS kimliği kullanılamadı.") }
+        guard let local = sec_identity_create(identity) else { throw ProbeFailure(L10n.s("The Mac TLS identity could not be used.")) }
         deadline = DispatchSource.makeTimerSource(queue: queue)
         let tls = NWProtocolTLS.Options()
         sec_protocol_options_set_local_identity(tls.securityProtocolOptions, local)
@@ -73,7 +73,7 @@ final class VideoLink: @unchecked Sendable {
         deadline.schedule(deadline: .distantFuture)
         deadline.setEventHandler { [weak self] in
             guard let self, lock.withLock({ !closed && pending != nil && DispatchTime.now().uptimeNanoseconds >= deadlineNanoseconds }) else { return }
-            fail("Windows kareyi zamanında onaylamadı; aktarım durduruldu.", timeoutObservedAt: DispatchTime.now().uptimeNanoseconds)
+            fail(L10n.s("Windows did not acknowledge the frame in time; streaming was stopped."), timeoutObservedAt: DispatchTime.now().uptimeNanoseconds)
         }
         deadline.resume()
     }
@@ -110,7 +110,7 @@ final class VideoLink: @unchecked Sendable {
                     connection?.start(queue: queue)
                     queue.asyncAfter(deadline: .now() + 10) { [weak self] in
                         guard let self, continuation != nil else { return }
-                        fail("Video bağlantısı 10 saniyede hazır olmadı.")
+                        fail(L10n.s("The video connection was not ready within 10 seconds."))
                     }
                 }
             }
@@ -121,7 +121,7 @@ final class VideoLink: @unchecked Sendable {
         connection?.receive(minimumIncompleteLength: 4, maximumLength: 4) { [weak self] data, _, _, error in
             guard let self else { return }
             guard error == nil, data == Data("MBV1".utf8), lock.withLock({ verified && !closed }) else {
-                fail(error?.localizedDescription ?? "Windows video alıcısı hazır değil."); return
+                fail(error?.localizedDescription ?? L10n.s("The Windows video receiver is not ready.")); return
             }
             lock.withLock { ready = true }
             finishConnect(.success(()))
@@ -186,7 +186,7 @@ final class VideoLink: @unchecked Sendable {
         connection?.receive(minimumIncompleteLength: 12, maximumLength: 12) { [weak self] data, _, _, error in
             guard let self, !lock.withLock({ closed }) else { return }
             guard error == nil, let data, data.count == 12, data.prefix(4) == Data("MBA1".utf8) else {
-                fail(error?.localizedDescription ?? "Windows video bağlantısını kapattı veya geçersiz onay verdi."); return
+                fail(error?.localizedDescription ?? L10n.s("Windows closed the video connection or sent an invalid acknowledgement.")); return
             }
             let acknowledged = data.dropFirst(4).reduce(UInt64(0)) { ($0 << 8) | UInt64($1) }
             let accepted = lock.withLock {
@@ -203,7 +203,7 @@ final class VideoLink: @unchecked Sendable {
                 deadline.schedule(deadline: .distantFuture)
                 return true
             }
-            guard accepted else { fail("Video kare onay sırası geçersiz."); return }
+            guard accepted else { fail(L10n.s("Invalid video frame acknowledgement sequence.")); return }
             if let drained { self.drained = nil; close(); drained.resume() }
             else {
                 receiveAcknowledgement()
@@ -240,7 +240,7 @@ final class VideoLink: @unchecked Sendable {
         connection?.cancel()
         queue.async { [weak self] in
             guard let self else { return }
-            finishConnect(.failure(ProbeFailure(failureMessage ?? "Video bağlantısı kapatıldı.")))
+            finishConnect(.failure(ProbeFailure(failureMessage ?? L10n.s("The video connection was closed."))))
             if let drained { self.drained = nil; drained.resume() }
         }
     }
