@@ -63,8 +63,10 @@ internal static class VideoListenerChecks
             await tcp.ConnectAsync(IPAddress.Loopback, port, cancellation.Token);
             using var tls = new SslStream(tcp.GetStream(), false, (_, cert, _, _) =>
                 cert?.GetCertHashString(HashAlgorithmName.SHA256) == receiverPin);
-            await tls.AuthenticateAsClientAsync(new SslClientAuthenticationOptions {
-                TargetHost = DeviceIdentity.ServerName, AllowTlsResume = false,
+            await tls.AuthenticateAsClientAsync(new SslClientAuthenticationOptions
+            {
+                TargetHost = DeviceIdentity.ServerName,
+                AllowTlsResume = false,
                 LocalCertificateSelectionCallback = (_, _, _, _, _) => mac,
                 ClientCertificates = new X509CertificateCollection { mac },
                 EnabledSslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13
@@ -109,8 +111,10 @@ internal static class VideoListenerChecks
                 await tcp.ConnectAsync(IPAddress.Loopback, port, cancellation.Token);
                 using var tls = new SslStream(tcp.GetStream(), false, (_, cert, _, _) =>
                     cert?.GetCertHashString(HashAlgorithmName.SHA256) == receiverPin);
-                await tls.AuthenticateAsClientAsync(new SslClientAuthenticationOptions {
-                    TargetHost = DeviceIdentity.ServerName, AllowTlsResume = false,
+                await tls.AuthenticateAsClientAsync(new SslClientAuthenticationOptions
+                {
+                    TargetHost = DeviceIdentity.ServerName,
+                    AllowTlsResume = false,
                     LocalCertificateSelectionCallback = (_, _, _, _, _) => mac,
                     ClientCertificates = new X509CertificateCollection { mac },
                     EnabledSslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13
@@ -141,7 +145,8 @@ internal static class VideoListenerChecks
             await stream.WriteAsync(new byte[] { 1 }, token);
         }
         var errors = Channel.CreateBounded<bool>(20);
-        var progress = new Progress<ProbeUpdate>(update => {
+        var progress = new Progress<ProbeUpdate>(update =>
+        {
             if (update.Kind == ProbeUpdateKind.Error) errors.Writer.TryWrite(true);
         });
         var server = ReceiverProbeServer.RunVideoAsync(IPAddress.Loopback, receiver, macPin,
@@ -165,8 +170,10 @@ internal static class VideoListenerChecks
             await approvedClient.ConnectAsync(IPAddress.Loopback, port, cancellation.Token);
             using var tls = new SslStream(approvedClient.GetStream(), false, (_, cert, _, _) =>
                 cert?.GetCertHashString(HashAlgorithmName.SHA256) == receiverPin);
-            await tls.AuthenticateAsClientAsync(new SslClientAuthenticationOptions {
-                TargetHost = DeviceIdentity.ServerName, AllowTlsResume = false,
+            await tls.AuthenticateAsClientAsync(new SslClientAuthenticationOptions
+            {
+                TargetHost = DeviceIdentity.ServerName,
+                AllowTlsResume = false,
                 LocalCertificateSelectionCallback = (_, _, _, _, _) => mac,
                 ClientCertificates = new X509CertificateCollection { mac },
                 EnabledSslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13
@@ -209,8 +216,10 @@ internal static class VideoListenerChecks
             await tcp.ConnectAsync(IPAddress.Loopback, port, cancellation.Token);
             using var tls = new SslStream(tcp.GetStream(), false, (_, cert, _, _) =>
                 cert?.GetCertHashString(HashAlgorithmName.SHA256) == receiverPin);
-            await tls.AuthenticateAsClientAsync(new SslClientAuthenticationOptions {
-                TargetHost = DeviceIdentity.ServerName, AllowTlsResume = false,
+            await tls.AuthenticateAsClientAsync(new SslClientAuthenticationOptions
+            {
+                TargetHost = DeviceIdentity.ServerName,
+                AllowTlsResume = false,
                 LocalCertificateSelectionCallback = (_, _, _, _, _) => mac,
                 ClientCertificates = new X509CertificateCollection { mac },
                 EnabledSslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13
