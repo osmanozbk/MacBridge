@@ -1,3 +1,5 @@
+> **4 Aralık 2026, 0.1.9:** İlk Mac kimliği uygulama içinde hazırlanır; derleme çıktısı `.noindex` klasöründedir. Windows self-contained installer/ZIP hazırlığı eklendi. Güncel akış ve doğrulama: [kurulum sürümü](installation-release.md). Aşağıdaki tarihli kayıtlar eski sürümlerin durumunu anlatır.
+
 > **3 Aralık 2026 — kullanıcı kararı:** Tarayıcı/WebRTC denemesi iptal edildi. Kullanıcı bağlantı kararsızlığını ve Mac'te daha fazla ısınma hissettiğini bildirdi; kontrollü enerji karşılaştırması yapılmadı. Aktif ürün native Mac gönderici + Windows alıcısıdır. Tarayıcı kodu `codex/browser-receiver-experiment` dalında iptal edilmiş deney olarak arşivlendi. Native geri dönüş noktası `checkpoint/native-before-browser-20261203` (`d7caf5b`). Kullanıcı yeniden istemedikçe tarayıcı yolu geliştirilmez veya test edilmez.
 
 # Kişisel kullanım planı — 3 Aralık 2026

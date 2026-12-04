@@ -1,3 +1,5 @@
+> **4 Aralık 2026, 0.1.9:** İlk Mac kimliği uygulama içinde hazırlanır; derleme çıktısı `.noindex` klasöründedir. Windows self-contained installer/ZIP hazırlığı eklendi. Güncel akış ve doğrulama: [kurulum sürümü](installation-release.md). Aşağıdaki tarihli kayıtlar eski sürümlerin durumunu anlatır.
+
 # Mac arayüzü ve kişisel kurulum — 0.1.8
 
 11 Kasım 2026. Bu adım Windows erişimi olmadan Mac üzerinde tamamlandı. Windows alıcısı/protokolü değişmedi.

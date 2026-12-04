@@ -31,7 +31,7 @@ sh scripts/notarize-macos.sh NOTARY_KEYCHAIN_PROFILE
 
 ## Windows
 
-`windows/package.ps1`, x64 self-contained publish klasörünü paketler. .NET runtime ve iki native DLL dahildir; WPF için trimming veya Native AOT eklenmedi. Paket boyutu artar, kullanıcının runtime kurma adımı kalkar. Mac'te çalışan bileşen eklenmez.
+`windows/package.ps1`, x64 self-contained publish klasörünü paketler. .NET runtime ve iki native DLL dahildir; WPF için trimming veya Native AOT eklenmedi. Paket boyutu artar, kullanıcının runtime kurma adımı kalkar. Mac'te çalışan bileşen eklenmez. Bundled .NET güvenlik yamaları yeni paket yayımlanarak taşınır; sistemin ayrı .NET güncellemesi bu paketi güncellemez.
 
 Ücretsiz NSIS 3.11+ yalnız paket üretme aracıdır. Setup EXE kullanıcı klasörüne kurar, Başlat menüsü kısayolu ve Uygulamalar'da kaldırma kaydı oluşturur; yönetici/sistem servisi istemez. Aynı klasöre tekrar kurulum güncelleme yoludur; uygulama önce kapatılmalıdır. Installer açık dosyada kopyalama hatasını bildirir; otomatik zorla süreç sonlandırmaz. Güncelleme atomik rollback sunmaz. Kaldırıcı yalnız paketteki dosyaları kaldırır, bilinmeyen dosyaları ve LocalApplicationData/sertifika deposundaki eşleştirmeyi korur. Otomatik firewall kuralı veya güvenlik ayarı değişikliği yapmaz.
 
@@ -48,3 +48,13 @@ Yeni Mac kimliği yalnız bellek içinde SecPKCS12Import ile açıldı; clientAu
 Windows CI native DLL, Schannel, kısa kod, WPF kontrollerine ek olarak installer üretimi, temiz CI kullanıcısında boşluklu yola kurulum, tekrar kurulum, kaldırma ve bilinmeyen dosyanın korunmasını sınar. Sonuç alınmadan başarılı sayılmaz. Gerçek Windows GPU aktarımı bu paket testinin kapsamı değildir.
 
 4 Aralık'ta okunan kaynaklar: [Apple SecPKCS12Import](https://developer.apple.com/documentation/security/secpkcs12import(_:_:_:)), kurulu SDK SecImportExport.h (`kSecImportToMemoryOnly`, macOS 15+), pinned BoringSSL `x509.h`/`pkcs8.h` API sözleşmeleri, [Microsoft self-contained yayın](https://learn.microsoft.com/en-us/dotnet/core/deploying/), [NSIS lisansı](https://nsis.sourceforge.io/License) ve [Modern UI](https://nsis.sourceforge.io/Docs/Modern%20UI%202/Readme.html). Yeni SDK veya minimum OS benimsenmedi: Xcode 27.2, Swift 6.4.2, macOS 14 hedefi korundu.
+
+## Bu Mac'te tamamlanan kontroller
+
+0.1.9 `~/Applications/MacBridge.app` konumuna kuruldu; altı Python paket/kurulum kontrolü geçti. Swift 38 kayıtlı testin 15 opt-in ekran/donanım/interop kontrolü atlandı; yeni bellek içi kimlik testi çalıştı ve geçti. Native girdi/kapasite sınırları ve mevcut 20 UKEY2 sentetik oturumu geçti. Kurulu GUI'de sürüm 0.1.9 (9), ekran izni hazır ve yardım açma/kapama görüldü. Eşleştirme/izin silinmedi; aktarım veya sanal ekran başlatılmadı.
+
+Spotlight `mdfind` ve Launch Services sorguları güncelleme sonrası yalnız `~/Applications/MacBridge.app` döndürdü. Eski `build/MacBridge.app` kaldırıldı; yeni `.noindex` derleme kopyası sonuçlara girmedi. Spotlight GUI aracı açılamadığı için görsel arama listesinin ayrıca kontrol edildiği iddia edilmez.
+
+Mac DMG/ZIP oluşturuldu; ZIP içindeki sürüm, lisans bildirimleri ve iki paketin manifest boyut/SHA-256 değerleri doğrulandı. Mevcut Developer ID Application kimliği sayısı 0; notarization yapılmadı ve Apple'a dosya yüklenmedi. Paket kişisel önizleme geliştirme imzasını taşır. Windows [CI 47375865096](https://github.com/osmanozbk/MacBridge/actions/runs/47375865096), `a531bd2`, bütünüyle geçti: self-contained native/WPF publish, NSIS Setup ve portable ZIP, temiz CI kullanıcısında boşluklu yola kurulum, aynı yola yeniden kurulum, kaldırma ve ilgisiz dosyanın korunması. Schannel, kısa kod, DNS-SD ve mevcut WPF/native sınır kontrolleri de geçti. Kullanıcı cihazında installer görsel akışı ve gerçek GPU aktarımı yeniden denenmedi.
+
+Kullanıcı aktif Apple Developer üyeliğini bildirdi. Xcode → Apple Accounts → takım → Manage Certificates açıldı; mevcut Apple Development/Apple Distribution kimlikleri görüldü fakat Developer ID Application üretme seçeneği araçta pasif geldi. Kullanıcıdan bu adımı yerel Xcode'da kontrol etmesi istendi. Yeni sertifika veya notary kimliği henüz oluşturulmadı; parola/özel anahtar talep edilmedi. Apple Distribution, Developer ID Application yerine kullanılmaz.

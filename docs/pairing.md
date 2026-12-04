@@ -1,3 +1,5 @@
+> **4 Aralık 2026, 0.1.9:** İlk Mac kimliği uygulama içinde hazırlanır; derleme çıktısı `.noindex` klasöründedir. Windows self-contained installer/ZIP hazırlığı eklendi. Güncel akış ve doğrulama: [kurulum sürümü](installation-release.md). Aşağıdaki tarihli kayıtlar eski sürümlerin durumunu anlatır.
+
 # Kalıcı eşleştirme ve karşılıklı TLS — 0.1.3
 
 6 Kasım 2026. Önceki tek taraflı gerçek TLS deneyi başarılıydı. Bu sürüm iki tarafın kimliğini doğrulayan tanılama ekler; video/ses taşımaz. Yerel mTLS kontrolleri ve gerçek Mac → Windows laptop mTLS bağlantısı geçti. Windows kimliğinin uygulama/işletim sistemi yeniden başlatması sonrası kalıcılığı ve yeni WPF arayüzünün tüm senaryoları henüz doğrulanmadı.
