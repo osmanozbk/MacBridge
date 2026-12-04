@@ -82,7 +82,7 @@ internal static class VideoListenerChecks
         try { listener.Start(1); } finally { listener.Stop(); }
         await CheckFailureSnapshotAsync(receiver, mac, receiverPin, macPin, port);
         await CheckRepeatedConnectionsAsync(receiver, mac, receiverPin, macPin, port);
-        await CheckUnverifiedLimitAsync(receiver, macPin, port);
+        await CheckUnverifiedRecoveryAsync(receiver, mac, receiverPin, macPin, port);
         Console.WriteLine("PASS: configured TCP keepalive, paired video cancellation, handler cleanup and listener port release (no native decoder assertion)");
     }
 
@@ -130,16 +130,17 @@ internal static class VideoListenerChecks
         Console.WriteLine("PASS: 20 authenticated listener sessions including video failures retain readiness (localhost, no decoder)");
     }
 
-    private static async Task CheckUnverifiedLimitAsync(X509Certificate2 receiver, string macPin, int port)
+    private static async Task CheckUnverifiedRecoveryAsync(X509Certificate2 receiver, X509Certificate2 mac,
+        string receiverPin, string macPin, int port)
     {
         using var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(20));
         var handled = 0;
-        Task Receive(SslStream stream, CancellationToken token)
+        async Task Receive(SslStream stream, CancellationToken token)
         {
             Interlocked.Increment(ref handled);
-            return Task.CompletedTask;
+            await stream.WriteAsync(new byte[] { 1 }, token);
         }
-        var errors = Channel.CreateBounded<bool>(17);
+        var errors = Channel.CreateBounded<bool>(20);
         var progress = new Progress<ProbeUpdate>(update => {
             if (update.Kind == ProbeUpdateKind.Error) errors.Writer.TryWrite(true);
         });
@@ -147,18 +148,33 @@ internal static class VideoListenerChecks
             progress, cancellation.Token, Receive, port);
         try
         {
-            for (var i = 0; i < 16; i++)
+            for (var i = 0; i < 20; i++)
             {
                 using (var tcp = new TcpClient())
                 {
                     await tcp.ConnectAsync(IPAddress.Loopback, port, cancellation.Token);
-                    // Close before TLS: an unverified peer must never enter the video handler.
+                    if (i >= 10)
+                        await tcp.GetStream().WriteAsync("not a TLS record"u8.ToArray(), cancellation.Token);
                 }
                 // Wait for this rejection rather than flooding the bounded accept backlog.
                 await errors.Reader.ReadAsync(cancellation.Token);
+                if (server.IsCompleted) throw new InvalidOperationException("Unverified clients stopped the daily listener");
             }
-            await server.WaitAsync(cancellation.Token);
             if (Volatile.Read(ref handled) != 0) throw new InvalidOperationException("Unverified peer reached video handler");
+            using var approvedClient = new TcpClient();
+            await approvedClient.ConnectAsync(IPAddress.Loopback, port, cancellation.Token);
+            using var tls = new SslStream(approvedClient.GetStream(), false, (_, cert, _, _) =>
+                cert?.GetCertHashString(HashAlgorithmName.SHA256) == receiverPin);
+            await tls.AuthenticateAsClientAsync(new SslClientAuthenticationOptions {
+                TargetHost = DeviceIdentity.ServerName, AllowTlsResume = false,
+                LocalCertificateSelectionCallback = (_, _, _, _, _) => mac,
+                ClientCertificates = new X509CertificateCollection { mac },
+                EnabledSslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13
+            }, cancellation.Token);
+            var marker = new byte[1];
+            await tls.ReadExactlyAsync(marker, cancellation.Token);
+            if (marker[0] != 1 || Volatile.Read(ref handled) != 1)
+                throw new InvalidOperationException("Approved Mac could not connect after rejected clients");
         }
         finally
         {
@@ -167,7 +183,7 @@ internal static class VideoListenerChecks
         }
         var listener = new TcpListener(IPAddress.Loopback, port);
         try { listener.Start(1); } finally { listener.Stop(); }
-        Console.WriteLine("PASS: 16 consecutive unverified connections still stop the listener and release the port");
+        Console.WriteLine("PASS: 20 rejected clients cannot stop readiness; approved Mac connects, cancellation releases port");
     }
 
     private static async Task CheckFailureSnapshotAsync(X509Certificate2 receiver, X509Certificate2 mac,
