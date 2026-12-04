@@ -16,8 +16,10 @@
   </Target>
   <Target Name="CopyDotNetNotices" AfterTargets="Publish" DependsOnTargets="ResolveFrameworkReferences" Condition="'$(SelfContained)' == 'true'">
     <ItemGroup>
-      <_DotNetPack Include="@(ResolvedRuntimePack)" Condition="'%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.NETCore.App' Or '%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.WindowsDesktop.App'" />
-      <_DotNetPack Include="@(ResolvedAppHostPack)" />
+      <_DotNetPack Include="@(ResolvedRuntimePack)" Condition="'%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.NETCore.App' Or '%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.WindowsDesktop.App'">
+        <PackageDirectory Condition="'%(ResolvedRuntimePack.PackageDirectory)' == ''">%(ResolvedRuntimePack.Path)</PackageDirectory>
+        <NuGetPackageId Condition="'%(ResolvedRuntimePack.NuGetPackageId)' == ''">%(ResolvedRuntimePack.Identity)</NuGetPackageId>
+      </_DotNetPack>
       <_DotNetNotice Include="%(_DotNetPack.PackageDirectory)/LICENSE*;%(_DotNetPack.PackageDirectory)/THIRD-PARTY-NOTICES*">
         <Pack>%(_DotNetPack.NuGetPackageId)</Pack>
       </_DotNetNotice>
