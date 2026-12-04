@@ -15,7 +15,7 @@ trap 'rm -rf "$temporary"' EXIT HUP INT TERM
 xcrun notarytool submit "$temporary/MacBridge.zip" --keychain-profile "$profile" --wait
 xcrun stapler staple "$app"
 xcrun stapler validate "$app"
-python3 "$root/scripts/package-macos.py"
+python3 "$root/scripts/package-macos.py" --notarized-app
 version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Contents/Info.plist")
 arch=$(/usr/bin/lipo -archs "$app/Contents/MacOS/MacBridge" | tr ' ' '-')
 disk="$root/build/distribution/MacBridge-$version-macOS-$arch.dmg"
