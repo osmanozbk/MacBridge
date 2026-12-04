@@ -28,7 +28,7 @@ final class EasyPairingModel {
             let channel = PairingChannel(host: receiver.host)
             defer { timeout.cancel() }
             do {
-                guard let identity = try PairingStore.identity() else { throw ProbeFailure("Mac kimliği henüz hazırlanmadı.") }
+                let identity = try await PairingStore.prepareIdentity()
                 var certificate: SecCertificate?
                 guard SecIdentityCopyCertificate(identity, &certificate) == errSecSuccess, let certificate else { throw ProbeFailure("Mac kimliği okunamadı.") }
                 let verification = try await channel.begin()

@@ -9,7 +9,7 @@ import tempfile
 
 root = Path(__file__).resolve().parent.parent
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--source', type=Path, default=root / 'build/MacBridge.app')
+parser.add_argument('--source', type=Path, default=root / 'build/macos.noindex/MacBridge.app')
 parser.add_argument('--destination', type=Path, default=Path.home() / 'Applications/MacBridge.app')
 args = parser.parse_args()
 source, destination = args.source.resolve(), args.destination.expanduser().resolve()
@@ -48,4 +48,14 @@ with tempfile.TemporaryDirectory(prefix='.MacBridge-install-', dir=destination.p
             previous.rename(destination)
         raise
 print(f'Kuruldu: {destination} · {info["CFBundleShortVersionString"]}')
+register = '/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister'
+if destination == (Path.home() / 'Applications/MacBridge.app').resolve():
+    legacy = root / 'build/MacBridge.app'
+    if legacy != source and legacy.is_dir() and not legacy.is_symlink():
+        legacy_info = plistlib.loads((legacy / 'Contents/Info.plist').read_bytes())
+        if legacy_info.get('CFBundleIdentifier') == info['CFBundleIdentifier']:
+            subprocess.run([register, '-u', str(legacy)], check=False, capture_output=True)
+            shutil.rmtree(legacy)
+    subprocess.run([register, '-u', str(source)], check=False, capture_output=True)
+    subprocess.run([register, '-f', str(destination)], check=True, capture_output=True)
 print('Uygulamayı Finder’dan açabilirsiniz. İzinler ve eşleştirme kayıtları değiştirilmedi.')

@@ -6,7 +6,7 @@ Mac ana bilgisayardır; ikinci ekrandaki uygulamalar da Mac'te çalışır. Wind
 
 ## Kişisel kullanım sürümü
 
-Mevcut işlevler kişisel günlük kullanım için sabitlendi. Kullanıcı kararıyla yeni uzun test kampanyası açılmayacak; somut sorunlar kullanım sırasında ele alınacak. Kurulum ve genel dağıtım sonraya bırakıldı. [Aç ve bağlan — kısa rehber](docs/personal-use.md).
+Mevcut işlevler kişisel günlük kullanım için sabitlendi. Kullanıcı kararıyla yeni uzun test kampanyası açılmayacak; somut sorunlar kullanım sırasında ele alınacak. 0.1.9 ile ilk kurulum ve bağımsız paket hazırlığı eklendi; genel dağıtım imzası henüz tamamlanmadı. [Aç ve bağlan — kısa rehber](docs/personal-use.md).
 
 ## Mevcut durum
 
@@ -14,7 +14,7 @@ Mevcut işlevler kişisel günlük kullanım için sabitlendi. Kullanıcı karar
 - Windows'ta .NET 10/WPF arayüzü, Media Foundation/Direct3D 11 video ve F11/Esc tam ekran vardır. Gerçek görüntü ve Wi-Fi laptopta 30 dakikalık tek oturum doğrulandı; ortalama 47.5 FPS. GPU/netlik/gecikme ve bağlantı döngüsü kabulü açık.
 - Yerel cihaz keşfi ve iki tarafta aynı kısa kodun onayıyla ilk eşleştirme çalışır. Kayıtlı cihaza normal bağlantıda IP veya parmak izi taşınmaz. Video hattı pin doğrulamalı karşılıklı TLS kullanır.
 - Günlük aktarımda 30 dakika veya başka bir toplam süre kotası yoktur. Kullanıcı durdurması, bağlantı hatası veya kilit/uyku gibi olaylarda kapanır; kendiliğinden yeniden başlamaz. Gerçek kilit ve Ethernet kopması sınandı; gerçek uyku/uyanma ve izin geri çekme kabulü açık.
-- Mac 0.1.8'de sade kontrol penceresi, menü çubuğu, ilk kullanım rehberi, yardım ve kalıcı görünüm tercihi vardır. Yerel kişisel installer ve DMG/ZIP hazırlanır; genel dağıtım/notarization tamamlanmamıştır.
+- Mac 0.1.9'de sade kontrol penceresi, menü çubuğu, ilk kullanım rehberi, yardım ve kalıcı görünüm tercihi vardır. Yerel kişisel installer ve DMG/ZIP hazırlanır; genel dağıtım/notarization tamamlanmamıştır.
 
 Ana hedef Mac üzerinde düşük pil, CPU ve bellek maliyetidir. Bu aşamada 50–60 FPS yeterlidir; sabit 60 için ek kuyruk/yük oluşturulmaz. Kısa testlerde hedefe ulaşan ve altında kalan koşular vardır. Uzun enerji/pil ölçümü ve sayısal ürün bütçeleri henüz tamamlanmadı. Güvenlik performans uğruna kapatılmaz.
 
@@ -28,16 +28,10 @@ Komutlar depo kökünde çalışır. Mevcut proje Swift tools 6.2+, Xcode ve CMa
 sh scripts/build-macos.sh
 ```
 
-Yeni bir Mac'te ilk eşleştirmeden önce cihazın TLS kimliği bir kez hazırlanmalıdır. Şu an bu geliştirme adımı **Mac'te de .NET 10 SDK** gerektirir; native ilk kullanım kurulumu henüz yoktur. Uygulama kapalıyken, yalnız kimliği henüz oluşturulmamış cihazda:
+Mac, ilk eşleştirmede eksik cihaz kimliğini uygulama içinde oluşturup Keychain'e kaydeder. Mevcut kimlik değiştirilmez. Mac'te .NET, terminal komutu veya sertifika dosyası kurulumu gerekmez.
 
 ```sh
-dotnet run --project tools/ProvisionMacIdentity -c Release -- "$PWD/build/MacBridge.app/Contents/MacOS/MacBridge"
-```
-
-Mevcut kimlik varsa aracı yeniden çalıştırma; eski kimliği değiştirmez ve hata verir. Yardımcı özel malzemeyi yalnız uygulamanın stdin'ine verir, Keychain'e kaydeder; normal uygulama .NET gerektirmez. [Kimlik kurulumu ve sınırları](docs/pairing.md#mac-için-tek-seferlik-geliştirme-kurulumu).
-
-```sh
-open build/MacBridge.app
+open build/macos.noindex/MacBridge.app
 ```
 
 CMake yoksa yalnız geliştirme aracı olarak `python3 -m pip install --target build/pairing-tools cmake==4.1.2` kullanılabilir. Çalışan uygulama Python veya CMake gerektirmez. İlk native eşleştirme derlemesi mevcut açık kaynak bileşenlerini indirebilir; kaynak/lisans kaydı [pairing/README.md](pairing/README.md) içindedir.
@@ -98,3 +92,5 @@ GitHub deposu: [osmanozbk/MacBridge](https://github.com/osmanozbk/MacBridge).
 ## Lisans ve katkı
 
 Ana proje [MIT lisanslıdır](LICENSE). İlk eşleştirme bileşenlerinin ayrı lisansları [pairing/README.md](pairing/README.md) içinde kayıtlıdır ve `ThirdPartyNotices.txt` olarak paketlenir. Katkı için [CONTRIBUTING.md](CONTRIBUTING.md), güvenlik bildirimi için [SECURITY.md](SECURITY.md), yayın öncesi inceleme için [açık kaynak notu](docs/open-source.md).
+
+Kurulabilir 0.1.9 paketlerinin akışı ve doğrulama sınırları: [kurulum sürümü](docs/installation-release.md).

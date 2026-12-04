@@ -36,3 +36,7 @@ Resmi kaynaklar: [UKEY2](https://github.com/google/ukey2), [BoringSSL](https://g
 ### Mac kütüphane ömrü
 
 Upstream BoringSSL macOS'ta pthread_atfork ve thread-local destructor callback'leri kaydeder (`crypto/rand/internal.h`, `crypto/thread_pthread.cc`). Bu yüzden ilk yüklemede `RTLD_NODELETE` kullanılır: oturum bağlamı silinir ve dlopen referansı dlclose ile bırakılır, fakat callback kodunun adresi süreç boyunca geçerli kalır. İlk kullanım öncesi yüklenmez; ilk kullanım sonrası tüm imagenin kaldırıldığı veya RAM'in sıfır ek maliyete döndüğü iddia edilmez. Eşleştirme bittikten sonra arka plan kripto işi/bağlantısı kalmaz. Mevcut SDK dlfcn.h ve dlopen(3) sözleşmesi 7 Kasım 2026'da okundu; macOS 14 hedefi korundu.
+
+## 0.1.9 — Mac ilk kimliği
+
+Yerel bileşen, yalnız Mac'te eksik ilk TLS kimliğini de üretir (`SenderIdentity.cpp`). Mevcut BoringSSL X.509/PKCS#12 API'leri kullanılır; özel anahtar ve parola yalnız süreç belleğinde Apple Security'ye aktarılır. İki taraflı UKEY2 onayı ve native pinli mTLS değişmez. Sonraki günlük bağlantılarda bu üretim yolu çalışmaz. [Kurulum ve doğrulama](../docs/installation-release.md).

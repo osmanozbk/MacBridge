@@ -14,7 +14,7 @@ def main():
         raise RuntimeError("This check exercises the signed macOS app and requires macOS.")
     root = Path(__file__).resolve().parent.parent
     project = root / "tests/ReceiverProbeChecks/ReceiverProbeChecks.csproj"
-    app = root / "build/MacBridge.app"
+    app = root / "build/macos.noindex/MacBridge.app"
     if not app.exists():
         raise RuntimeError("Build the signed app with scripts/build-macos.sh first.")
     subprocess.run(["dotnet", "build", str(project), "-c", "Release", "--nologo"],

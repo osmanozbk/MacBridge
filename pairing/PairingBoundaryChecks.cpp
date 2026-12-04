@@ -6,6 +6,16 @@
 #define Require(value) do { if (!(value)) { std::fprintf(stderr, "Boundary check failed at line %d\n", __LINE__); return 1; } } while (0)
 int main() {
     std::array<uint8_t, 16384> bytes{}, sealed{}, clear{};
+#ifdef __APPLE__
+    const char* password = "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF";
+    bytes.fill(0xA5);
+    Require(MBIdentityCreate(nullptr, bytes.data(), bytes.size()) < 0);
+    Require(MBIdentityCreate("short", bytes.data(), bytes.size()) < 0);
+    Require(MBIdentityCreate(password, nullptr, bytes.size()) < 0);
+    Require(MBIdentityCreate(password, bytes.data(), 32) < 0);
+    Require(MBIdentityCreate(password, bytes.data(), 16385) < 0);
+    Require(std::all_of(bytes.begin(), bytes.end(), [](uint8_t value) { return value == 0xA5; }));
+#endif
     Require(!MBPairCreate(2));
     for (int run = 0; run < 20; ++run) {
         auto a = MBPairCreate(1), b = MBPairCreate(0);
