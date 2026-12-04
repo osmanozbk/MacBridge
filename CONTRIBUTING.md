@@ -1,21 +1,21 @@
-# Katkıda bulunma
+# Contributing
 
-MacBridge, Mac masaüstünü Windows ekranına genişleten native bir uygulamadır. Önce [README](README.md), ardından değiştireceğin alanın [mimari](docs/architecture.md), [güvenlik](docs/security.md) veya [performans](docs/performance.md) belgesini oku.
+MacBridge extends a Mac desktop onto a Windows display. Start with the [README](README.md), then read the [architecture](docs/architecture.md), [security](docs/security.md) or [performance](docs/performance.md) guide relevant to your change.
 
-Küçük, tek amaca yönelik pull request'ler tercih edilir. Sorunu, değişen davranışı ve gerçekten çalıştırdığın kontrolleri açıkla. Yeni bir runtime bağımlılığı, protokol, bulut hizmeti veya büyük mimari değişiklik öncesinde öneriyi bir issue'da tartışalım.
+Prefer small pull requests with one purpose. Describe the problem, the resulting behavior and the checks you actually ran. Discuss new runtime dependencies, protocols, cloud services or major architecture changes in an issue first.
 
-## Geliştirme ilkeleri
+## Development principles
 
-- Mac gönderici, Windows görüntü alıcısıdır. Kullanıcı girişi Mac'te kalır.
-- Mac'in pil, CPU ve bellek maliyeti önceliklidir. Daha yüksek FPS için kuyruk büyütme; performans değişikliğini aynı iş yüküyle karşılaştır.
-- Video karelerini UI state'inden geçirme. Sınırsız kuyruk, kare başına Task veya ana thread'de kodlama ekleme.
-- Sertifika pinlerini, karşılıklı TLS'yi ve iki taraflı ilk eşleştirme onayını koru. Gerçek cihaz anahtarlarını veya ekran içeriğini paylaşma.
-- Kod isimleri İngilizce, proje belgeleri Türkçe olsun. Yorumlar kodu tekrar etmek yerine gerekçeyi, sözleşmeyi veya eşzamanlılık kuralını açıklasın.
-- Private sanal ekran API'si için hata ve kaynak temizliği yollarını koru. Derleme alt sınırı, bütün macOS sürümleri için çalışırlık garantisi değildir.
+- The Mac sends; Windows receives video. Input stays on the Mac.
+- Battery, CPU and memory cost on the Mac take priority. Do not grow queues to increase FPS; compare performance with the same workload.
+- Keep frames out of UI state. Avoid unbounded queues, a Task per frame and encoding on the main thread.
+- Preserve certificate pins, mutual TLS and confirmation on both devices. Never share real device keys or screen content.
+- Use English for code and documentation. Keep user-facing strings in the English/Turkish localization resources. Comments should explain intent, contracts or concurrency rules rather than repeat the code.
+- Preserve error handling and cleanup around private virtual display APIs. A build deployment target is not a compatibility guarantee for every macOS release.
 
-## Kontroller
+## Checks
 
-Depo kökünde, kurulu platform araçlarıyla:
+From the repository root with the required platform tools installed:
 
 ```sh
 swift test --package-path macOS --configuration release
@@ -24,8 +24,8 @@ dotnet run --project tests/ReceiverProbeChecks -c Release -- --video-protocol
 dotnet run --project tests/ReceiverProbeChecks -c Release -- --video-listener
 ```
 
-Son komut geçici kimliklerle localhost TLS bağlantıları açar; kullanıcı eşleştirmesine yazmaz. Mac'te kripto API erişimi gerekebilir. Gerçek ekranı değiştiren veya donanım kullanan testler açıkça etkinleştirilir; [geliştirme rehberine](docs/development.md) bak.
+The last command uses temporary identities and localhost TLS connections. It does not write user pairing records. macOS may require access to cryptographic system services. Tests that change real displays or use hardware are opt-in; see the [development guide](docs/development.md).
 
-Mac uygulamasını `sh scripts/build-macos.sh` ile derle. Windows değişikliklerinde Windows build işini ve ilgili testleri çalıştır; Mac çapraz derlemesi gerçek WPF/GPU/Schannel doğrulaması değildir. Atlanan veya çalıştırılamayan kontrolleri PR'da belirt. Paket ayrıştırma, yetkilendirme veya yaşam döngüsü mantığı değişiyorsa ilgili riski sınayan regresyon testi ekle; basit UI değişiklikleri için kodu tekrar eden test yazma.
+Build the Mac app with `sh scripts/build-macos.sh`. For Windows changes, run the Windows build job and relevant checks. Mac cross-compilation does not verify WPF, GPU or Schannel behavior. State which checks were skipped or could not run. Add regression tests for parsing, authorization or lifetime changes; avoid tests that simply repeat UI implementation details.
 
-Katkılar ana projenin [MIT lisansı](LICENSE) kapsamında sunulur. Üçüncü taraf kaynaklarının kendi lisans ve bildirimleri korunur. Güvenlik açığı bildirimi için [SECURITY.md](SECURITY.md) yönergesini kullan.
+Contributions are offered under the project's [MIT license](LICENSE). Retain upstream component licenses and notices. Follow [SECURITY.md](SECURITY.md) when reporting vulnerabilities.

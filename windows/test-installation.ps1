@@ -1,29 +1,30 @@
 param([Parameter(Mandatory)][string]$Setup)
 $ErrorActionPreference = 'Stop'
 $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\MacBridge'
-if (Test-Path $key) { throw 'Mevcut kurulum var; bu kontrol yalniz temiz CI kullanicisinda calistirilir.' }
+if (Test-Path $key) { throw 'An installation already exists; run this check only with a clean CI user.' }
 $directory = Join-Path ([IO.Path]::GetTempPath()) ('MacBridge install check ' + [Guid]::NewGuid().ToString('N'))
 try {
     for ($attempt = 0; $attempt -lt 2; $attempt++) {
         $process = Start-Process -FilePath $Setup -ArgumentList "/S /D=$directory" -Wait -PassThru
-        if ($process.ExitCode -ne 0) { throw 'Silent kurulum basarisiz.' }
+        if ($process.ExitCode -ne 0) { throw 'Silent installation failed.' }
         foreach ($name in @('MacBridge.Receiver.exe', 'MacBridge.Video.dll', 'MacBridge.Pairing.dll', 'coreclr.dll', 'Uninstall.exe', 'LICENSE.txt',
+            'tr/MacBridge.Receiver.resources.dll',
             'licenses/dotnet/Microsoft.NETCore.App.Runtime.win-x64/LICENSE.TXT',
             'licenses/dotnet/Microsoft.NETCore.App.Runtime.win-x64/THIRD-PARTY-NOTICES.TXT',
             'licenses/dotnet/Microsoft.WindowsDesktop.App.Runtime.win-x64/LICENSE')) {
-            if (-not (Test-Path -LiteralPath (Join-Path $directory $name))) { throw "Kurulan dosya eksik: $name" }
+            if (-not (Test-Path -LiteralPath (Join-Path $directory $name))) { throw "Missing installed file: $name" }
         }
-        if (-not (Test-Path $key)) { throw 'Kaldirma kaydi eksik.' }
+        if (-not (Test-Path $key)) { throw 'The uninstall registration is missing.' }
         if ($attempt -eq 0) { Set-Content (Join-Path $directory 'user-note.txt') 'preserve this unrelated file' }
     }
     $uninstall = Join-Path $directory 'Uninstall.exe'
     $process = Start-Process -FilePath $uninstall -ArgumentList '/S' -Wait -PassThru
-    if ($process.ExitCode -ne 0) { throw 'Silent kaldirma basarisiz.' }
+    if ($process.ExitCode -ne 0) { throw 'Silent uninstall failed.' }
     $deadline = [DateTime]::UtcNow.AddSeconds(15)
     while ((Test-Path $key) -and [DateTime]::UtcNow -lt $deadline) { Start-Sleep -Milliseconds 250 }
-    if (Test-Path $key) { throw 'Kaldirma kaydi kaldi.' }
-    if (Test-Path (Join-Path $directory 'MacBridge.Receiver.exe')) { throw 'Uygulama kaldirilmadi.' }
-    if ((Get-Content (Join-Path $directory 'user-note.txt')) -ne 'preserve this unrelated file') { throw 'Ilgisiz dosya kayboldu.' }
+    if (Test-Path $key) { throw 'The uninstall registration was not removed.' }
+    if (Test-Path (Join-Path $directory 'MacBridge.Receiver.exe')) { throw 'The app was not removed.' }
+    if ((Get-Content (Join-Path $directory 'user-note.txt')) -ne 'preserve this unrelated file') { throw 'An unrelated file was removed.' }
     Write-Host 'PASS: per-user install, reinstall, runtime payload, uninstall and unrelated file preservation'
 }
 finally {

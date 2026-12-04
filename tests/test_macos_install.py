@@ -38,7 +38,7 @@ class InstallChecks(unittest.TestCase):
             result = self.install(target)
             self.assertNotEqual(result.returncode, 0)
             self.assertEqual(path.read_bytes(), original)
-            self.assertIn('başka bir uygulama', result.stderr)
+            self.assertIn('another application', result.stderr)
 
 if __name__ == '__main__':
     unittest.main()

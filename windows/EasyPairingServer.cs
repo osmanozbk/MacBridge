@@ -14,7 +14,7 @@ internal static class EasyPairingServer
     internal static async Task<string> RunAsync(IPAddress address, X509Certificate2 identity,
         Func<string, CancellationToken, Task<bool>> confirm, CancellationToken token)
     {
-        if (!ReceiverProbeServer.IsPrivateIPv4(address)) throw new ArgumentException("Özel yerel IPv4 gerekli.");
+        if (!ReceiverProbeServer.IsPrivateIPv4(address)) throw new ArgumentException(L10n.S("A private local IPv4 address is required."));
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
         timeout.CancelAfter(TimeSpan.FromMinutes(15));
         var listener = new TcpListener(address, 54434);
@@ -45,21 +45,21 @@ internal static class EasyPairingServer
             await WriteAsync(stream, crypto.Next(), handshake.Token);
             crypto.Read(await ReadAsync(stream, handshake.Token));
         }
-        if (!await confirm(crypto.Code(), sessionToken)) throw new OperationCanceledException("Eşleştirme reddedildi.", sessionToken);
+        if (!await confirm(crypto.Code(), sessionToken)) throw new OperationCanceledException(L10n.S("Pairing rejected."), sessionToken);
         crypto.Confirm();
         var message = new IdentityMessage(1, "receiver", identity.RawData);
         await WriteAsync(stream, crypto.Seal(JsonSerializer.SerializeToUtf8Bytes(message)), sessionToken);
         var peer = JsonSerializer.Deserialize<IdentityMessage>(crypto.Open(await ReadAsync(stream, sessionToken)))
-            ?? throw new IOException("Mac kimliği eksik.");
+            ?? throw new IOException(L10n.S("The Mac identity is missing."));
         if (peer.version != 1 || peer.role != "sender" || peer.certificate == null || peer.certificate.Length > 4096)
-            throw new IOException("Mac kimliği geçersiz.");
+            throw new IOException(L10n.S("Invalid Mac identity."));
         using var certificate = X509CertificateLoader.LoadCertificate(peer.certificate);
         var pin = certificate.GetCertHashString(HashAlgorithmName.SHA256);
-        if (!CertificatePin.AcceptClient(certificate, pin)) throw new IOException("Mac sertifikası sistem doğrulamasını geçemedi.");
+        if (!CertificatePin.AcceptClient(certificate, pin)) throw new IOException(L10n.S("The Mac certificate failed system validation."));
         var receipt = "MBPAIR1-confirmed"u8.ToArray();
         await WriteAsync(stream, crypto.Seal(receipt), sessionToken);
         var remoteReceipt = crypto.Open(await ReadAsync(stream, sessionToken));
-        if (!remoteReceipt.AsSpan().SequenceEqual(receipt)) throw new IOException("Mac eşleştirmeyi tamamlamadı.");
+        if (!remoteReceipt.AsSpan().SequenceEqual(receipt)) throw new IOException(L10n.S("The Mac did not complete pairing."));
         return pin;
     }
     internal static async Task<byte[]> ReadAsync(Stream stream, CancellationToken token)
@@ -67,14 +67,14 @@ internal static class EasyPairingServer
         var header = new byte[4];
         await stream.ReadExactlyAsync(header, token);
         var length = BinaryPrimitives.ReadUInt32BigEndian(header);
-        if (length is < 1 or > 16384) throw new IOException("Eşleştirme mesajı boyutu geçersiz.");
+        if (length is < 1 or > 16384) throw new IOException(L10n.S("Invalid pairing message size."));
         var data = new byte[length];
         await stream.ReadExactlyAsync(data, token);
         return data;
     }
     internal static async Task WriteAsync(Stream stream, byte[] message, CancellationToken token)
     {
-        if (message.Length is < 1 or > 16384) throw new IOException("Eşleştirme mesajı boyutu geçersiz.");
+        if (message.Length is < 1 or > 16384) throw new IOException(L10n.S("Invalid pairing message size."));
         var header = new byte[4];
         BinaryPrimitives.WriteUInt32BigEndian(header, (uint)message.Length);
         await stream.WriteAsync(header, token);

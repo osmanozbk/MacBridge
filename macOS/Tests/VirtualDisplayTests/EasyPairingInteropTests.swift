@@ -19,11 +19,11 @@ struct EasyPairingInteropTests {
         func line() throws -> Data {
             var data = Data()
             while data.count < 8192 {
-                guard let byte = try output.fileHandleForReading.read(upToCount: 1), !byte.isEmpty else { throw ProbeFailure("Test alıcısı kapandı.") }
+                guard let byte = try output.fileHandleForReading.read(upToCount: 1), !byte.isEmpty else { throw ProbeFailure("The test receiver closed.") }
                 if byte[0] == 10 { return data }
                 data.append(byte)
             }
-            throw ProbeFailure("Test raporu boyutu aşıldı.")
+            throw ProbeFailure("The test report size limit was exceeded.")
         }
         struct Identity: Decodable { let clientCertificate: Data; let fingerprint: String }
         struct Code: Decodable { let code: String }

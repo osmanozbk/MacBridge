@@ -30,13 +30,13 @@ struct DiscoveredReceiver: Identifiable, Sendable, Equatable {
 @MainActor @Observable
 final class ReceiverDiscovery {
     private(set) var receivers: [DiscoveredReceiver] = []
-    private(set) var status = "Windows bilgisayarlar aranıyor…"
+    private(set) var status = L10n.s("Searching for Windows computers…")
     @ObservationIgnored private var browser: NWBrowser?
     @ObservationIgnored private var generation = UUID()
 
     func start() {
         stop()
-        status = "Windows’ta Mac ile eşleştir’i aç. Bilgisayarlar aranıyor…"
+        status = L10n.s("Choose Pair with Mac on Windows. Searching for computers…")
         let generation = self.generation
         let browser = NWBrowser(for: .bonjourWithTXTRecord(type: "_macbridge._tcp", domain: "local."), using: .tcp)
         self.browser = browser
@@ -49,14 +49,14 @@ final class ReceiverDiscovery {
             Task { @MainActor [weak self] in
                 guard let self, self.generation == generation else { return }
                 self.receivers = Array(receivers)
-                self.status = receivers.isEmpty ? "Windows’ta MacBridge alıcısını aç." : "Bağlanmak istediğin bilgisayarı seç."
+                self.status = receivers.isEmpty ? L10n.s("Open the MacBridge receiver on Windows.") : L10n.s("Choose the computer you want to connect to.")
             }
         }
         browser.stateUpdateHandler = { [weak self] state in
             let message: String?
             switch state {
-            case .failed: message = "Cihazlar bulunamadı. Yerel ağ iznini kontrol et."
-            case .waiting: message = "Yerel ağ erişimi bekleniyor. Sistem Ayarları’nda MacBridge’e izin ver."
+            case .failed: message = L10n.s("No devices found. Check local network permission.")
+            case .waiting: message = L10n.s("Waiting for local network access. Allow MacBridge in System Settings.")
             default: message = nil
             }
             if let message {

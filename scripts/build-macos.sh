@@ -8,7 +8,7 @@ if [ -z "$cmake_path" ]; then
     cmake_path="$project_root/build/pairing-tools/cmake/data/bin/cmake"
 fi
 if [ ! -x "$cmake_path" ]; then
-    printf '%s\n' 'CMake 3.25+ gerekli. Geliştirme kurulumu: python3 -m pip install --target build/pairing-tools cmake==4.1.2' >&2
+    printf '%s\n' 'CMake 3.25+ is required. Development setup: python3 -m pip install --target build/pairing-tools cmake==4.1.2' >&2
     exit 1
 fi
 "$cmake_path" -S "$project_root/pairing" -B "$project_root/build/pairing-native" -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0
@@ -23,6 +23,7 @@ cp "$project_root/LICENSE" "$app_path/Contents/Resources/LICENSE.txt"
 cp "$binary_path/MacBridge" "$app_path/Contents/MacOS/MacBridge"
 cp "$package_path/Resources/AppIcon.icns" "$app_path/Contents/Resources/"
 cp "$package_path/Resources/Info.plist" "$app_path/Contents/Info.plist"
+cp -R "$package_path/Resources/en.lproj" "$package_path/Resources/tr.lproj" "$app_path/Contents/Resources/"
 signing_identity=${MACBRIDGE_SIGNING_IDENTITY:-}
 if [ -z "$signing_identity" ]; then
     signing_identity=$(/usr/bin/security find-identity -v -p codesigning | /usr/bin/awk '/"Apple Development:/ {print $2; exit}')

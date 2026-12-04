@@ -9,6 +9,9 @@ OutFile "${OUTPUT}"
 InstallDir "$LOCALAPPDATA\Programs\MacBridge"
 InstallDirRegKey HKCU "Software\MacBridge\Receiver" "InstallDir"
 !define MUI_ABORTWARNING
+!define MUI_LANGDLL_REGISTRY_ROOT "HKCU"
+!define MUI_LANGDLL_REGISTRY_KEY "Software\MacBridge\Receiver"
+!define MUI_LANGDLL_REGISTRY_VALUENAME "InstallerLanguage"
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_LICENSE "${ROOT}\LICENSE"
 !insertmacro MUI_PAGE_DIRECTORY
@@ -16,13 +19,26 @@ InstallDirRegKey HKCU "Software\MacBridge\Receiver" "InstallDir"
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
+!insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "Turkish"
+LangString UnsupportedArchitecture ${LANG_ENGLISH} "This package requires Windows x64."
+LangString UnsupportedArchitecture ${LANG_TURKISH} "Bu paket Windows x64 içindir."
+LangString CopyFailed ${LANG_ENGLISH} "Could not copy files. Close MacBridge and try again."
+LangString CopyFailed ${LANG_TURKISH} "Dosyalar kopyalanamadı. Açık MacBridge'i kapatıp yeniden deneyin."
 
 Function .onInit
+    SetRegView 64
+    StrCpy $LANGUAGE ${LANG_ENGLISH}
+    !insertmacro MUI_LANGDLL_DISPLAY
     ${IfNot} ${RunningX64}
-        MessageBox MB_ICONSTOP "Bu paket Windows x64 içindir."
+        MessageBox MB_ICONSTOP "$(UnsupportedArchitecture)"
         Abort
     ${EndIf}
+FunctionEnd
+
+Function un.onInit
+    SetRegView 64
+    !insertmacro MUI_UNGETLANGUAGE
 FunctionEnd
 
 Section "MacBridge"
@@ -31,7 +47,7 @@ Section "MacBridge"
     SetOutPath "$INSTDIR"
     File /r "${PAYLOAD}\*"
     IfErrors 0 +3
-        MessageBox MB_ICONSTOP "Dosyalar kopyalanamadı. Açık MacBridge'i kapatıp yeniden deneyin."
+        MessageBox MB_ICONSTOP "$(CopyFailed)"
         Abort
     WriteUninstaller "$INSTDIR\Uninstall.exe"
     CreateDirectory "$SMPROGRAMS\MacBridge"

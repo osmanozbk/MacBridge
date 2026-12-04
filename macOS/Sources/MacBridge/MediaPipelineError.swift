@@ -12,19 +12,19 @@ enum MediaPipelineError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .permissionRequired:
-            "Önce ekran kaydı izni verin ve gerekiyorsa uygulamayı yeniden açın."
+            L10n.s("Allow screen recording first, then reopen the app if needed.")
         case .invalidDisplay:
-            "Yakalanabilir MacBridge sanal ekranı bulunamadı. Ana ekran yakalanmayacak."
+            L10n.s("No capturable MacBridge virtual display was found. The main display will not be captured.")
         case .invalidFrameRate:
-            "Deney yalnızca 30 veya 60 FPS ile çalışır."
+            L10n.s("The experiment only supports 30 or 60 FPS.")
         case .invalidDuration:
-            "Deney süresi 1–1800 saniye arasında olmalı."
+            L10n.s("The experiment duration must be between 1 and 1800 seconds.")
         case let .invalidValidationOptions(message):
             message
         case let .videoToolbox(step, code):
-            "VideoToolbox \(step) işlemi başarısız (\(code))."
+            L10n.s("VideoToolbox \(step) failed (\(code)).")
         case .hardwareUnavailable:
-            "Donanım H.264 kodlayıcı doğrulanamadı; yazılım kodlamaya geçilmedi."
+            L10n.s("Could not verify a hardware H.264 encoder; software encoding was not used.")
         }
     }
 }

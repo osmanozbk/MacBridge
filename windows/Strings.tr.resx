@@ -1,0 +1,467 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="A paired Mac identity is required." xml:space="preserve">
+    <value>Eşleştirilmiş Mac kimliği gerekli.</value>
+  </data>
+  <data name="A private local IPv4 address is required." xml:space="preserve">
+    <value>Özel yerel IPv4 gerekli.</value>
+  </data>
+  <data name="A time-limited connection test is running; see diagnostics for details." xml:space="preserve">
+    <value>Süreli bağlantı deneyi açık; ayrıntılar tanılama bölümünde.</value>
+  </data>
+  <data name="Approve Mac" xml:space="preserve">
+    <value>Mac’i onayla</value>
+  </data>
+  <data name="Approve Mac…" xml:space="preserve">
+    <value>Mac’i onayla…</value>
+  </data>
+  <data name="Approve only if both screens show the same code. This pairing replaces any previously saved device." xml:space="preserve">
+    <value>Yalnızca iki ekranda aynı kodu gördüğünde onayla. Kayıtlı cihaz varsa bu eşleştirme onun yerini alır.</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>İptal</value>
+  </data>
+  <data name="Check that both devices are on the same network and reconnect from your Mac. Stop and restart the receiver if needed." xml:space="preserve">
+    <value>Aynı ağda olduğunu kontrol edip Mac’ten yeniden bağlan. Gerekirse alıcıyı durdurup yeniden hazırla.</value>
+  </data>
+  <data name="Check that both devices are on the same network, then compare and approve the code on both screens." xml:space="preserve">
+    <value>Aynı ağda olduğunu kontrol et; iki ekrandaki kısa kodu onaylayarak yeniden dene.</value>
+  </data>
+  <data name="Check that you are on the same local network, then choose Refresh network and try again." xml:space="preserve">
+    <value>Aynı yerel ağa bağlı olduğunu kontrol et; Ağı yenile ile tekrar dene.</value>
+  </data>
+  <data name="Choose Pair with Mac for your first connection." xml:space="preserve">
+    <value>İlk bağlantı için Mac ile eşleştir’i seç.</value>
+  </data>
+  <data name="Choose Pair with Mac, then open Add display on your Mac." xml:space="preserve">
+    <value>Mac ile eşleştir’i seç; ardından Mac’te Ekran ekle’yi aç.</value>
+  </data>
+  <data name="Choose Ready to connect to use it again." xml:space="preserve">
+    <value>Tekrar kullanmak için Bağlantıya hazır ol’u seç.</value>
+  </data>
+  <data name="Choose Ready to connect, then select this computer in Add display on your Mac." xml:space="preserve">
+    <value>Bağlantıya hazır ol’u seç; ardından Mac’te Ekran ekle’den bu bilgisayara bağlan.</value>
+  </data>
+  <data name="Choose Stop to close" xml:space="preserve">
+    <value>Durdur ile kapat</value>
+  </data>
+  <data name="Choose a private local IPv4 address." xml:space="preserve">
+    <value>Özel bir yerel IPv4 adresi seçin.</value>
+  </data>
+  <data name="Connect to your local network, then choose Refresh network." xml:space="preserve">
+    <value>Yerel ağa bağlan, ardından Ağı yenile’yi seç.</value>
+  </data>
+  <data name="Connect your Mac" xml:space="preserve">
+    <value>Mac’ini bağla</value>
+  </data>
+  <data name="Connection lost or could not be established" xml:space="preserve">
+    <value>Bağlantı kesildi veya kurulamadı</value>
+  </data>
+  <data name="Copy Windows fingerprint" xml:space="preserve">
+    <value>Windows parmak izini kopyala</value>
+  </data>
+  <data name="Copy the SHA-256 fingerprint to verify it on your Mac:" xml:space="preserve">
+    <value>SHA-256 parmak izini Mac’te doğrulamak için kopyala:</value>
+  </data>
+  <data name="Could not authenticate the pairing message." xml:space="preserve">
+    <value>Eşleştirme mesajı doğrulanamadı.</value>
+  </data>
+  <data name="Could not complete pairing: {0}" xml:space="preserve">
+    <value>Eşleştirme tamamlanamadı: {0}</value>
+  </data>
+  <data name="Could not confirm pairing." xml:space="preserve">
+    <value>Eşleştirme onaylanamadı.</value>
+  </data>
+  <data name="Could not copy; select the fingerprint and copy it manually." xml:space="preserve">
+    <value>Kopyalanamadı; parmak izini seçip elle kopyalayın.</value>
+  </data>
+  <data name="Could not create the DNS-SD advertisement." xml:space="preserve">
+    <value>DNS-SD ilanı oluşturulamadı.</value>
+  </data>
+  <data name="Could not generate the pairing code." xml:space="preserve">
+    <value>Eşleştirme kodu oluşturulamadı.</value>
+  </data>
+  <data name="Could not load the identity or pairing: {0}" xml:space="preserve">
+    <value>Kimlik veya eşleştirme yüklenemedi: {0}</value>
+  </data>
+  <data name="Could not publish the Windows device advertisement." xml:space="preserve">
+    <value>Windows cihaz ilanı yayınlanamadı.</value>
+  </data>
+  <data name="Could not read local network addresses; refresh them and try again." xml:space="preserve">
+    <value>Yerel ağ adresleri okunamadı; adresleri yeniden yenileyin.</value>
+  </data>
+  <data name="Could not remove pairing: {0}" xml:space="preserve">
+    <value>Eşleştirme silinemedi: {0}</value>
+  </data>
+  <data name="Could not remove the device advertisement." xml:space="preserve">
+    <value>Cihaz ilanı kaldırılamadı.</value>
+  </data>
+  <data name="Could not save pairing: {0}" xml:space="preserve">
+    <value>Eşleştirme kaydedilemedi: {0}</value>
+  </data>
+  <data name="Could not save the language preference: {0}" xml:space="preserve">
+    <value>Dil tercihi kaydedilemedi: {0}</value>
+  </data>
+  <data name="Could not start device discovery; you can connect manually using the IP address." xml:space="preserve">
+    <value>Cihaz keşfi açılamadı; elle IP ile bağlantı kullanılabilir.</value>
+  </data>
+  <data name="Could not start secure pairing." xml:space="preserve">
+    <value>Güvenli eşleştirme başlatılamadı.</value>
+  </data>
+  <data name="Could not start the receiver" xml:space="preserve">
+    <value>Alıcı başlatılamadı</value>
+  </data>
+  <data name="Could not start the receiver: {0}" xml:space="preserve">
+    <value>Alıcı başlatılamadı: {0}</value>
+  </data>
+  <data name="Decoder call: {0:F2} ms avg / {1:F2} ms max · " xml:space="preserve">
+    <value>Decoder çağrısı: {0:F2} ms ort / {1:F2} ms maks · </value>
+  </data>
+  <data name="Decoder queue: {0:F2} ms avg / {1:F2} ms max · " xml:space="preserve">
+    <value>Decoder kuyruğu: {0:F2} ms ort / {1:F2} ms maks · </value>
+  </data>
+  <data name="Detailed connection and measurement result; select and copy" xml:space="preserve">
+    <value>Ayrıntılı bağlantı ve ölçüm sonucu; seçip kopyalanabilir</value>
+  </data>
+  <data name="Developer tools" xml:space="preserve">
+    <value>Geliştirici araçları</value>
+  </data>
+  <data name="Discovery requires a private local IPv4 address and valid port." xml:space="preserve">
+    <value>Keşif için özel yerel IPv4 ve geçerli port gerekli.</value>
+  </data>
+  <data name="Does the Mac show the same code?" xml:space="preserve">
+    <value>Mac ekranında aynı kod var mı?</value>
+  </data>
+  <data name="Exit full screen (Esc)" xml:space="preserve">
+    <value>Tam ekrandan çık (Esc)</value>
+  </data>
+  <data name="F11 for full screen · Esc to go back · Use the keyboard and trackpad on your Mac." xml:space="preserve">
+    <value>Tam ekran için F11 · Geri dönmek için Esc · Klavye ve trackpad Mac’te kullanılır.</value>
+  </data>
+  <data name="Forget Mac…" xml:space="preserve">
+    <value>Mac’i unut…</value>
+  </data>
+  <data name="Forget pairing" xml:space="preserve">
+    <value>Eşleştirmeyi unut</value>
+  </data>
+  <data name="Full screen (F11)" xml:space="preserve">
+    <value>Tam ekran (F11)</value>
+  </data>
+  <data name="Invalid Annex B boundary." xml:space="preserve">
+    <value>Geçersiz Annex B sınırı.</value>
+  </data>
+  <data name="Invalid Mac identity." xml:space="preserve">
+    <value>Mac kimliği geçersiz.</value>
+  </data>
+  <data name="Invalid pairing message size." xml:space="preserve">
+    <value>Eşleştirme mesajı boyutu geçersiz.</value>
+  </data>
+  <data name="Invalid pairing message." xml:space="preserve">
+    <value>Geçersiz eşleştirme mesajı.</value>
+  </data>
+  <data name="Invalid video header." xml:space="preserve">
+    <value>Geçersiz video başlığı.</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Dil</value>
+  </data>
+  <data name="Last frame queue/decoder/TLS: {0:F2}/{1:F2}/{2:F2} ms · " xml:space="preserve">
+    <value>Son kare kuyruk/decoder/TLS: {0:F2}/{1:F2}/{2:F2} ms · </value>
+  </data>
+  <data name="Last frame: {0} · Last written acknowledgement: {1} · Stage: {2}&#10;" xml:space="preserve">
+    <value>Son kare: {0} · Son yazılan onay: {1} · Aşama: {2}
+</value>
+  </data>
+  <data name="Local IPv4 address to listen on" xml:space="preserve">
+    <value>Dinlenecek yerel IPv4 adresi</value>
+  </data>
+  <data name="Mac fingerprint to approve" xml:space="preserve">
+    <value>Onaylanacak Mac parmak izi</value>
+  </data>
+  <data name="Mac paired. Starting the video receiver…" xml:space="preserve">
+    <value>Mac eşleştirildi. Görüntü alıcısı açılıyor…</value>
+  </data>
+  <data name="Mac saved. Approve the Windows identity on the Mac too." xml:space="preserve">
+    <value>Mac kaydedildi. Mac’te de Windows kimliğini onaylayın.</value>
+  </data>
+  <data name="MacBridge is not ready" xml:space="preserve">
+    <value>MacBridge hazır değil</value>
+  </data>
+  <data name="MacBridge is preparing the connection. Choose Stop to cancel." xml:space="preserve">
+    <value>MacBridge bağlantıyı hazırlıyor. Durdur ile vazgeçebilirsin.</value>
+  </data>
+  <data name="More space for your Mac." xml:space="preserve">
+    <value>Mac’in için daha fazla alan.</value>
+  </data>
+  <data name="Multiple MacBridge identities were found; no identity was selected automatically." xml:space="preserve">
+    <value>Birden fazla MacBridge kimliği bulundu; otomatik seçim yapılmadı.</value>
+  </data>
+  <data name="Mutual TLS" xml:space="preserve">
+    <value>Karşılıklı TLS</value>
+  </data>
+  <data name="Network address:" xml:space="preserve">
+    <value>Ağ adresi:</value>
+  </data>
+  <data name="Network addresses ready." xml:space="preserve">
+    <value>Ağ adresleri hazır.</value>
+  </data>
+  <data name="No connection yet." xml:space="preserve">
+    <value>Henüz bağlantı yok.</value>
+  </data>
+  <data name="No network connection found" xml:space="preserve">
+    <value>Ağ bağlantısı bulunamadı</value>
+  </data>
+  <data name="No private local IPv4 address was found; check your connection and refresh the addresses." xml:space="preserve">
+    <value>Özel yerel IPv4 bulunamadı; ağ bağlantısını kontrol edip adresleri yenileyin.</value>
+  </data>
+  <data name="No video was displayed; check the decoder/driver output." xml:space="preserve">
+    <value>Görüntü gösterilemedi; decoder/sürücü çıktısını kontrol edin.</value>
+  </data>
+  <data name="Open Add display on your Mac and select this computer. Pairing stays open for up to 15 minutes." xml:space="preserve">
+    <value>Mac’te Ekran ekle’yi açıp bu bilgisayarı seç. Eşleştirme en fazla 15 dakika açık.</value>
+  </data>
+  <data name="Open Add display on your Mac and select this computer. The receiver stays open until you stop it." xml:space="preserve">
+    <value>Mac’te Ekran ekle’yi açıp bu bilgisayarı seç. Alıcı sen durdurana kadar açık kalır.</value>
+  </data>
+  <data name="Open Add display on your Mac. Compare and approve the short code on both computers." xml:space="preserve">
+    <value>Mac’te Ekran ekle’yi aç. İki bilgisayardaki kısa kodu karşılaştırıp onayla.</value>
+  </data>
+  <data name="Pair with Mac" xml:space="preserve">
+    <value>Mac ile eşleştir</value>
+  </data>
+  <data name="Pair with Mac…" xml:space="preserve">
+    <value>Mac ile eşleştir…</value>
+  </data>
+  <data name="Pair your Mac" xml:space="preserve">
+    <value>Mac’ini eşleştir</value>
+  </data>
+  <data name="Pairing code " xml:space="preserve">
+    <value>Eşleştirme kodu </value>
+  </data>
+  <data name="Pairing forgotten." xml:space="preserve">
+    <value>Eşleştirme unutuldu.</value>
+  </data>
+  <data name="Pairing not completed" xml:space="preserve">
+    <value>Eşleştirme tamamlanmadı</value>
+  </data>
+  <data name="Pairing rejected." xml:space="preserve">
+    <value>Eşleştirme reddedildi.</value>
+  </data>
+  <data name="Pairing was cancelled or timed out." xml:space="preserve">
+    <value>Eşleştirme iptal edildi veya süresi doldu.</value>
+  </data>
+  <data name="Preparing connection test" xml:space="preserve">
+    <value>Bağlantı deneyi hazırlanıyor</value>
+  </data>
+  <data name="Preparing receiver" xml:space="preserve">
+    <value>Alıcı hazırlanıyor</value>
+  </data>
+  <data name="Read local network addresses again" xml:space="preserve">
+    <value>Yerel ağ adreslerini yeniden oku</value>
+  </data>
+  <data name="Ready to connect" xml:space="preserve">
+    <value>Bağlantıya hazır ol</value>
+  </data>
+  <data name="Received: {0} · Displayed: {1} · D3D11 NV12" xml:space="preserve">
+    <value>Gelen: {0} · Gösterilen: {1} · D3D11 NV12</value>
+  </data>
+  <data name="Receiver certificate SHA-256 fingerprint" xml:space="preserve">
+    <value>Alıcı sertifikasının SHA-256 parmak izi</value>
+  </data>
+  <data name="Receiver stopped" xml:space="preserve">
+    <value>Alıcı durduruldu</value>
+  </data>
+  <data name="Receive→acknowledge: {0:F2} ms last / {1:F2} ms max" xml:space="preserve">
+    <value>Alım→onay: {0:F2} ms son / {1:F2} ms maks</value>
+  </data>
+  <data name="Refresh network" xml:space="preserve">
+    <value>Ağı yenile</value>
+  </data>
+  <data name="Remove trust in the saved Mac?" xml:space="preserve">
+    <value>Kayıtlı Mac’e verilen güven kaldırılsın mı?</value>
+  </data>
+  <data name="Reopen the app and try again." xml:space="preserve">
+    <value>Uygulamayı yeniden açıp tekrar dene.</value>
+  </data>
+  <data name="Restart MacBridge to apply the language change." xml:space="preserve">
+    <value>Dil değişikliğini uygulamak için MacBridge’i yeniden aç.</value>
+  </data>
+  <data name="SHA-256 fingerprint shown on the Mac:" xml:space="preserve">
+    <value>Mac’te gösterilen SHA-256 parmak izi:</value>
+  </data>
+  <data name="Same code, pair" xml:space="preserve">
+    <value>Kod aynı, eşleştir</value>
+  </data>
+  <data name="Session completed" xml:space="preserve">
+    <value>Oturum tamamlandı</value>
+  </data>
+  <data name="Start TLS test" xml:space="preserve">
+    <value>TLS deneyi başlat</value>
+  </data>
+  <data name="Stop" xml:space="preserve">
+    <value>Durdur</value>
+  </data>
+  <data name="TLS acknowledgement write: {0:F2} ms avg / {1:F2} ms max&#10;" xml:space="preserve">
+    <value>TLS onay yazımı: {0:F2} ms ort / {1:F2} ms maks
+</value>
+  </data>
+  <data name="TLS connection failed: {0}" xml:space="preserve">
+    <value>TLS bağlantısı başarısız: {0}</value>
+  </data>
+  <data name="TLS test" xml:space="preserve">
+    <value>TLS deneyi</value>
+  </data>
+  <data name="TLS test ready" xml:space="preserve">
+    <value>TLS deneyi hazır</value>
+  </data>
+  <data name="The Mac certificate failed system validation." xml:space="preserve">
+    <value>Mac sertifikası sistem doğrulamasını geçemedi.</value>
+  </data>
+  <data name="The Mac did not complete pairing." xml:space="preserve">
+    <value>Mac eşleştirmeyi tamamlamadı.</value>
+  </data>
+  <data name="The Mac identity is missing." xml:space="preserve">
+    <value>Mac kimliği eksik.</value>
+  </data>
+  <data name="The TLS test was stopped or timed out." xml:space="preserve">
+    <value>TLS deneyi durduruldu veya süresi doldu.</value>
+  </data>
+  <data name="The connection attempt limit was reached; the TLS test stopped." xml:space="preserve">
+    <value>Bağlantı denemesi sınırına ulaşıldı; TLS deneyi durdu.</value>
+  </data>
+  <data name="The connection could not be verified within 5 seconds; waiting for a new connection." xml:space="preserve">
+    <value>Bağlantı 5 saniyede doğrulanamadı; yeni bağlantı bekleniyor.</value>
+  </data>
+  <data name="The decode queue exceeded the 250 ms limit." xml:space="preserve">
+    <value>Çözme kuyruğu 250 ms sınırını aştı.</value>
+  </data>
+  <data name="The fingerprint is too long." xml:space="preserve">
+    <value>Parmak izi çok uzun.</value>
+  </data>
+  <data name="The fingerprint must contain 64 hexadecimal characters." xml:space="preserve">
+    <value>Parmak izi 64 hexadecimal karakter olmalı.</value>
+  </data>
+  <data name="The pairing belongs to a different Windows identity; approve the device again." xml:space="preserve">
+    <value>Eşleştirme farklı bir Windows kimliğine ait; yeniden onay gerekli.</value>
+  </data>
+  <data name="The pairing record is empty." xml:space="preserve">
+    <value>Eşleştirme kaydı boş.</value>
+  </data>
+  <data name="The pairing record is too large." xml:space="preserve">
+    <value>Eşleştirme kaydı çok büyük.</value>
+  </data>
+  <data name="The saved Windows identity is unusable; it was not replaced silently." xml:space="preserve">
+    <value>Kayıtlı Windows kimliği kullanılamıyor; kimlik sessizce değiştirilmedi.</value>
+  </data>
+  <data name="The stream must start with SPS/PPS and an IDR keyframe." xml:space="preserve">
+    <value>Akış SPS/PPS ve IDR anahtar karesiyle başlamalı.</value>
+  </data>
+  <data name="The video area is not ready" xml:space="preserve">
+    <value>Görüntü alanı hazır değil</value>
+  </data>
+  <data name="The video receiver was stopped." xml:space="preserve">
+    <value>Görüntü alıcısı durduruldu.</value>
+  </data>
+  <data name="The video size, sequence or timestamp limit was exceeded." xml:space="preserve">
+    <value>Video boyut/sıra/zaman sınırı aşıldı.</value>
+  </data>
+  <data name="The video window is not ready." xml:space="preserve">
+    <value>Video penceresi hazır değil.</value>
+  </data>
+  <data name="Toggle full screen" xml:space="preserve">
+    <value>Tam ekranı aç veya kapat</value>
+  </data>
+  <data name="Unsupported H.264 NAL type." xml:space="preserve">
+    <value>Desteklenmeyen H.264 NAL tipi.</value>
+  </data>
+  <data name="Unsupported video profile; MBV1 requires 1080p/30 or 1080p/60 H.264." xml:space="preserve">
+    <value>Desteklenmeyen video profili; MBV1 1080p/30 veya 1080p/60 H.264 gerekli.</value>
+  </data>
+  <data name="Use this computer as a second display for your Mac. Join the same network, then add your display in MacBridge." xml:space="preserve">
+    <value>Bu bilgisayarı Mac’inin ikinci ekranı olarak kullan. Aynı ağa bağlan, MacBridge’den ekranını ekle.</value>
+  </data>
+  <data name="Verify that the Mac shows the same fingerprint:&#10;&#10;{0}&#10;&#10;Trust this Mac?" xml:space="preserve">
+    <value>Mac ekranında aynı parmak izinin gösterildiğini doğrulayın:
+
+{0}
+
+Bu Mac’e güvenilsin mi?</value>
+  </data>
+  <data name="Video completed · Received: {0} · Displayed: {1}&#10;" xml:space="preserve">
+    <value>Video tamamlandı · Gelen: {0} · Gösterilen: {1}
+</value>
+  </data>
+  <data name="Video diagnostics · Received: {0} · Displayed: {1}&#10;{2}" xml:space="preserve">
+    <value>Video tanılama · Gelen: {0} · Gösterilen: {1}
+{2}</value>
+  </data>
+  <data name="Video receiver" xml:space="preserve">
+    <value>Görüntü alıcısı</value>
+  </data>
+  <data name="Video receiver ready · 1080p/{0} · D3D11 NV12" xml:space="preserve">
+    <value>Video alıcısı hazır · 1080p/{0} · D3D11 NV12</value>
+  </data>
+  <data name="Video requires a saved Mac identity." xml:space="preserve">
+    <value>Video için kayıtlı Mac kimliği gerekli.</value>
+  </data>
+  <data name="Waiting for a connection from your Mac" xml:space="preserve">
+    <value>Mac’ten bağlantı bekleniyor</value>
+  </data>
+  <data name="Waiting for your Mac" xml:space="preserve">
+    <value>Mac’ini bekliyor</value>
+  </data>
+  <data name="You can connect again from your Mac." xml:space="preserve">
+    <value>Mac’ten yeniden bağlanabilirsin.</value>
+  </data>
+  <data name="You do not need to copy an IP address or fingerprint for a normal connection." xml:space="preserve">
+    <value>Normal bağlantıda IP veya parmak izi kopyalaman gerekmez.</value>
+  </data>
+  <data name="Your Mac's second display is connected" xml:space="preserve">
+    <value>Mac’in ikinci ekranı bağlı</value>
+  </data>
+  <data name="Your saved Mac is ready" xml:space="preserve">
+    <value>Kayıtlı Mac’in hazır</value>
+  </data>
+  <data name="Your saved Mac is ready. Choose Ready to connect, then connect from your Mac." xml:space="preserve">
+    <value>Kayıtlı Mac hazır. Bağlantıya hazır ol’u seçip Mac’ten bu cihaza bağlan.</value>
+  </data>
+  <data name="Your second display is ready" xml:space="preserve">
+    <value>İkinci ekranın hazır</value>
+  </data>
+  <data name="none" xml:space="preserve">
+    <value>yok</value>
+  </data>
+  <data name="preparing" xml:space="preserve">
+    <value>hazırlık</value>
+  </data>
+  <data name="queue" xml:space="preserve">
+    <value>kuyruk</value>
+  </data>
+  <data name="up to {0:0} minutes" xml:space="preserve">
+    <value>en fazla {0:0} dakika</value>
+  </data>
+  <data name="waiting for next frame" xml:space="preserve">
+    <value>sonraki kare bekleniyor</value>
+  </data>
+  <data name="writing TLS acknowledgement" xml:space="preserve">
+    <value>TLS onay yazımı</value>
+  </data>
+  <data name="{0} ready · {1}:{2} · {3}" xml:space="preserve">
+    <value>{0} hazır · {1}:{2} · {3}</value>
+  </data>
+  <data name="{0} test completed · {1} · no video was sent" xml:space="preserve">
+    <value>{0} deneyi tamamlandı · {1} · görüntü gönderilmedi</value>
+  </data>
+</root>

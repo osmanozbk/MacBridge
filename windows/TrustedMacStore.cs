@@ -14,10 +14,10 @@ internal sealed class TrustedMacStore
     internal string? Load(string receiver)
     {
         if (!File.Exists(path)) return null;
-        if (new FileInfo(path).Length > 4096) throw new FormatException("Eşleştirme kaydı çok büyük.");
-        var record = JsonSerializer.Deserialize<Record>(File.ReadAllBytes(path)) ?? throw new FormatException("Eşleştirme kaydı boş.");
+        if (new FileInfo(path).Length > 4096) throw new FormatException(L10n.S("The pairing record is too large."));
+        var record = JsonSerializer.Deserialize<Record>(File.ReadAllBytes(path)) ?? throw new FormatException(L10n.S("The pairing record is empty."));
         if (record.Version != 1 || record.Receiver != CertificatePin.Normalize(receiver))
-            throw new FormatException("Eşleştirme farklı bir Windows kimliğine ait; yeniden onay gerekli.");
+            throw new FormatException(L10n.S("The pairing belongs to a different Windows identity; approve the device again."));
         return CertificatePin.Normalize(record.Mac);
     }
 

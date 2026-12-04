@@ -36,16 +36,16 @@ enum VideoValidationRun {
                 session.start()
                 let deadline = ContinuousClock.now.advanced(by: .seconds(15))
                 while session.isBusy {
-                    guard ContinuousClock.now < deadline else { throw ProbeFailure("Ekran hazırlığı zaman aşımına uğradı.") }
+                    guard ContinuousClock.now < deadline else { throw ProbeFailure(L10n.s("Display preparation timed out.")) }
                     try await Task.sleep(for: .milliseconds(100))
                 }
                 guard session.hasDisplay, session.errorMessage == nil else {
-                    throw ProbeFailure(session.errorMessage ?? "Sanal ekran açılamadı.")
+                    throw ProbeFailure(session.errorMessage ?? L10n.s("Could not open the virtual display."))
                 }
                 print("{\"type\":\"desktop-ready\",\"preparationSeconds\":\(options.preparationSeconds),\"pid\":\(ProcessInfo.processInfo.processIdentifier)}")
                 fflush(stdout)
                 try await Task.sleep(for: .seconds(options.preparationSeconds))
-                guard session.hasDisplay else { throw ProbeFailure("Hazırlık sırasında ekran kapandı.") }
+                guard session.hasDisplay else { throw ProbeFailure(L10n.s("The display closed during preparation.")) }
             }
             session.startStreaming(host: options.host, port: options.port, durationSeconds: options.continuousTest ? nil : options.seconds, frameRate: frameRate, collectTimings: true, diagnosticFingerprint: options.fingerprint) { id in
                 guard !desktopContent else { return }
@@ -76,12 +76,12 @@ enum VideoValidationRun {
                     print("{\"type\":\"video-active\",\"pid\":\(ProcessInfo.processInfo.processIdentifier)}")
                     fflush(stdout)
                 }
-                guard ContinuousClock.now < deadline else { throw ProbeFailure("Video deneyi zaman aşımına uğradı.") }
+                guard ContinuousClock.now < deadline else { throw ProbeFailure(L10n.s("The video test timed out.")) }
                 try await Task.sleep(for: .milliseconds(100))
             }
             if let error = session.streamError ?? session.experiment.errorMessage { throw ProbeFailure(error) }
             guard session.streamedFrames > 0, (options.continuousTest ? manualStopRequested : session.experiment.elapsedSeconds == options.seconds) else {
-                throw ProbeFailure("Video deneyi tamamlanmadı veya onaylanmış kare yok.")
+                throw ProbeFailure(L10n.s("The video test did not complete or no frames were acknowledged."))
             }
         } catch { failure = error.localizedDescription }
         scheduledStop?.cancel()

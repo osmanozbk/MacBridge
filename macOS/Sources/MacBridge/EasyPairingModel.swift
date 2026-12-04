@@ -17,25 +17,25 @@ final class EasyPairingModel {
         cancel()
         let generation = self.generation
         isBusy = true
-        status = "\(receiver.name) ile bağlantı kuruluyor…"
+        status = L10n.s("Connecting to \(receiver.name)…")
         operation = Task { [self] in
             let timeout = Task { [weak self] in
                 do { try await Task.sleep(for: .seconds(90)) } catch { return }
                 guard let self, self.generation == generation else { return }
                 self.cancel()
-                self.status = "Eşleştirme süresi doldu. Yeniden deneyebilirsin."
+                self.status = L10n.s("Pairing timed out. Try again.")
             }
             let channel = PairingChannel(host: receiver.host)
             defer { timeout.cancel() }
             do {
                 let identity = try await PairingStore.prepareIdentity()
                 var certificate: SecCertificate?
-                guard SecIdentityCopyCertificate(identity, &certificate) == errSecSuccess, let certificate else { throw ProbeFailure("Mac kimliği okunamadı.") }
+                guard SecIdentityCopyCertificate(identity, &certificate) == errSecSuccess, let certificate else { throw ProbeFailure(L10n.s("Could not read the Mac identity.")) }
                 let verification = try await channel.begin()
                 try Task.checkCancellation()
                 code = verification
                 awaitingApproval = true
-                status = "İki ekrandaki kod aynı mı?"
+                status = L10n.s("Do both screens show the same code?")
                 let approved = await withTaskCancellationHandler {
                     await withCheckedContinuation { decision = $0 }
                 } onCancel: {
@@ -45,15 +45,15 @@ final class EasyPairingModel {
                     }
                 }
                 guard approved else { throw CancellationError() }
-                status = "Windows’un onayı bekleniyor…"
+                status = L10n.s("Waiting for approval on Windows…")
                 let fingerprint = try await channel.finish(localCertificate: SecCertificateCopyData(certificate) as Data)
                 try Task.checkCancellation()
                 // Only after local user approval and the authenticated peer's receipt.
                 try PairingStore.approve(receiver: fingerprint)
                 pairedHost = receiver.host
-                status = "Eşleştirme tamamlandı."
+                status = L10n.s("Pairing completed.")
             } catch {
-                if self.generation == generation { status = error is CancellationError ? "Eşleştirme iptal edildi." : error.localizedDescription }
+                if self.generation == generation { status = error is CancellationError ? L10n.s("Pairing cancelled.") : error.localizedDescription }
             }
             await channel.close()
             if self.generation == generation { code = nil; isBusy = false; operation = nil }

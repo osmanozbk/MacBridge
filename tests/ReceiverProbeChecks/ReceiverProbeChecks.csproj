@@ -7,6 +7,9 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../windows/L10n.cs" Link="L10n.cs" />
+    <EmbeddedResource Include="../../windows/Strings.resx" Link="Strings.resx" ManifestResourceName="MacBridge.Receiver.Strings" />
+    <EmbeddedResource Include="../../windows/Strings.tr.resx" Link="Strings.tr.resx" ManifestResourceName="MacBridge.Receiver.Strings.tr" />
     <Compile Include="../../windows/ReceiverProbeServer.cs" Link="ReceiverProbeServer.cs" />
     <Compile Include="../../windows/DeviceIdentity.cs" Link="DeviceIdentity.cs" />
     <Compile Include="../../windows/TrustedMacStore.cs" Link="TrustedMacStore.cs" />

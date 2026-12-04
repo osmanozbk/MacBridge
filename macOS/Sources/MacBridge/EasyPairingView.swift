@@ -11,21 +11,21 @@ struct EasyPairingView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            Label("Ekran ekle", systemImage: "display.badge.plus")
+            Label(L10n.s("Add display"), systemImage: "display.badge.plus")
                 .font(.title2.weight(.semibold))
-            Text("Aynı ağ. İki bilgisayar. Daha fazla çalışma alanı.")
+            Text(L10n.s("One network. Two computers. More room to work."))
                 .font(.callout).foregroundStyle(.secondary)
             if let code = pairing.code {
-                Text(pairing.awaitingApproval ? "Windows ekranındaki kodla karşılaştır." : pairing.status)
+                Text(pairing.awaitingApproval ? L10n.s("Compare this code with the Windows screen.") : pairing.status)
                 Text(code)
                     .font(.system(size: 38, weight: .medium, design: .monospaced))
-                    .accessibilityLabel("Eşleştirme kodu " + code.map(String.init).joined(separator: " "))
-                Text("Kayıtlı bir cihaz varsa bu eşleştirme onun yerini alır.")
+                    .accessibilityLabel(L10n.s("Pairing code ") + code.map(String.init).joined(separator: " "))
+                Text(L10n.s("This pairing replaces any previously saved device."))
                     .font(.callout).foregroundStyle(.secondary)
                 HStack {
-                    Button("İptal") { pairing.cancel() }.keyboardShortcut(.cancelAction)
+                    Button(L10n.s("Cancel")) { pairing.cancel() }.keyboardShortcut(.cancelAction)
                     Spacer()
-                    Button("Kod aynı, eşleştir") { pairing.answer(true) }
+                    Button(L10n.s("Same code, pair")) { pairing.answer(true) }
                         .nativeActionStyle(prominent: true)
                         .disabled(!pairing.awaitingApproval)
                 }
@@ -41,8 +41,8 @@ struct EasyPairingView: View {
                             VStack(spacing: 12) {
                                 Image(systemName: "desktopcomputer").font(.system(size: 32, weight: .light)).foregroundStyle(.secondary)
                                     .accessibilityHidden(true)
-                                Text("Windows bilgisayarını bulalım").font(.headline)
-                                Text("Windows’ta MacBridge’i aç. İki cihazın aynı ağa bağlı olduğundan emin ol.")
+                                Text(L10n.s("Find your Windows computer")).font(.headline)
+                                Text(L10n.s("Open MacBridge on Windows. Make sure both devices are on the same network."))
                                     .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
                             }.padding(24).frame(maxWidth: .infinity)
                         }
@@ -54,7 +54,7 @@ struct EasyPairingView: View {
                                 } else if let pin = receiver.fingerprint, pin == (try? PairingStore.receiver()) {
                                     connectOnce(receiver)
                                 } else {
-                                    message = "Windows’ta Mac ile eşleştir’i aç, sonra bilgisayarını burada seç."
+                                    message = L10n.s("Choose Pair with Mac on Windows, then select your computer here.")
                                 }
                             } label: {
                                 HStack {
@@ -64,9 +64,9 @@ struct EasyPairingView: View {
                                         Text(receiver.name).font(.headline)
                                         Text(
                                             receiver.isPairing
-                                                ? "İlk bağlantı · kısa kodla onayla"
+                                                ? L10n.s("First connection · confirm a short code")
                                                 : (receiver.fingerprint != nil && receiver.fingerprint == trustedFingerprint
-                                                    ? "Kayıtlı bilgisayar" : "Windows’ta eşleştirmeyi aç")
+                                                    ? L10n.s("Saved computer") : L10n.s("Start pairing on Windows"))
                                         )
                                         .font(.caption).foregroundStyle(.secondary)
                                     }
@@ -79,9 +79,9 @@ struct EasyPairingView: View {
                     }
                 }.frame(minHeight: 100, maxHeight: 240)
                 HStack {
-                    Button("Kapat") { dismiss() }.keyboardShortcut(.cancelAction)
+                    Button(L10n.s("Close")) { dismiss() }.keyboardShortcut(.cancelAction)
                     Spacer()
-                    Button("Yeniden ara") { discovery.start() }.disabled(pairing.isBusy)
+                    Button(L10n.s("Search again")) { discovery.start() }.disabled(pairing.isBusy)
                 }
             }
         }

@@ -12,35 +12,35 @@ struct ReceiverProbeOptions: Sendable {
         let prefixes = ["--host=", "--fingerprint=", "--port="]
         guard !arguments.contains(where: {
             $0.hasPrefix("--") && $0 != "--probe-receiver" && $0 != "--mutual" && !prefixes.contains(where: $0.hasPrefix)
-        }) else { throw ProbeFailure("Bilinmeyen bağlantı deneyi seçeneği.") }
+        }) else { throw ProbeFailure(L10n.s("Unknown connection test option.")) }
         func value(_ prefix: String) throws -> String? {
             let matches = arguments.filter { $0.hasPrefix(prefix) }
-            guard matches.count <= 1 else { throw ProbeFailure("Yinelenen bağlantı seçeneği.") }
+            guard matches.count <= 1 else { throw ProbeFailure(L10n.s("Duplicate connection option.")) }
             return matches.first.map { String($0.dropFirst(prefix.count)) }
         }
         guard let host = try value("--host="), let address = IPv4Address(host) else {
-            throw ProbeFailure("Alıcının yerel IPv4 adresini belirtin.")
+            throw ProbeFailure(L10n.s("Specify the receiver's local IPv4 address."))
         }
         let bytes = Array(address.rawValue)
         guard bytes[0] == 10 || bytes[0] == 127 ||
                 (bytes[0] == 172 && (16...31).contains(bytes[1])) ||
                 (bytes[0] == 192 && bytes[1] == 168) else {
-            throw ProbeFailure("Deney yalnızca özel yerel IPv4 veya loopback adresine bağlanır.")
+            throw ProbeFailure(L10n.s("The test only connects to private local IPv4 or loopback addresses."))
         }
         guard let port = UInt16(try value("--port=") ?? "54433"), port > 0 else {
-            throw ProbeFailure("Geçersiz TCP portu.")
+            throw ProbeFailure(L10n.s("Invalid TCP port."))
         }
         guard let raw = try value("--fingerprint="), raw.utf8.count <= 256 else {
-            throw ProbeFailure("Windows’ta gösterilen SHA-256 parmak izi gerekli.")
+            throw ProbeFailure(L10n.s("The SHA-256 fingerprint shown on Windows is required."))
         }
         let compact = raw.filter { !$0.isWhitespace && $0 != ":" }
-        guard compact.utf8.count == 64, compact.utf8.allSatisfy({ (48...57).contains($0) || (65...70).contains($0) || (97...102).contains($0) }) else { throw ProbeFailure("Parmak izi 64 hexadecimal karakter olmalı.") }
+        guard compact.utf8.count == 64, compact.utf8.allSatisfy({ (48...57).contains($0) || (65...70).contains($0) || (97...102).contains($0) }) else { throw ProbeFailure(L10n.s("The fingerprint must contain 64 hexadecimal characters.")) }
         var decoded = Data()
         var index = compact.startIndex
         while index < compact.endIndex {
             let end = compact.index(index, offsetBy: 2)
             guard let byte = UInt8(compact[index..<end], radix: 16) else {
-                throw ProbeFailure("Parmak izi geçersiz karakter içeriyor.")
+                throw ProbeFailure(L10n.s("The fingerprint contains an invalid character."))
             }
             decoded.append(byte)
             index = end
@@ -78,7 +78,7 @@ final class ReceiverProbe: @unchecked Sendable {
         let expected = options.fingerprint
         let expectedHost = clientIdentity == nil ? options.host : "macbridge.receiver.local"
         if let clientIdentity {
-            guard let identity = sec_identity_create(clientIdentity) else { throw ProbeFailure("Mac TLS kimliği kullanılamadı.") }
+            guard let identity = sec_identity_create(clientIdentity) else { throw ProbeFailure(L10n.s("The Mac TLS identity could not be used.")) }
             sec_protocol_options_set_local_identity(tls.securityProtocolOptions, identity)
         }
         sec_protocol_options_set_verify_block(tls.securityProtocolOptions, { [weak self] _, trust, done in
@@ -109,7 +109,7 @@ final class ReceiverProbe: @unchecked Sendable {
                         receiveReply()
                     case .failed(let error): finish(.failure(error))
                     case .waiting(let error): waitingError = error
-                    case .cancelled: finish(.failure(ProbeFailure("Bağlantı iptal edildi.")))
+                    case .cancelled: finish(.failure(ProbeFailure(L10n.s("Connection cancelled."))))
                     default: break
                     }
                 }
@@ -117,7 +117,7 @@ final class ReceiverProbe: @unchecked Sendable {
                 queue.asyncAfter(deadline: .now() + 10) { [weak self] in
                     guard let self else { return }
                     if let waitingError { finish(.failure(waitingError)) }
-                    else { finish(.failure(ProbeFailure("TLS deneyi zaman aşımına uğradı."))) }
+                    else { finish(.failure(ProbeFailure(L10n.s("The TLS test timed out.")))) }
                 }
             }
         }
@@ -131,8 +131,8 @@ final class ReceiverProbe: @unchecked Sendable {
             if let data { received.append(data) }
             if let error { finish(.failure(error)) }
             else if received.count == reply.count {
-                finish(received == reply ? .success(()) : .failure(ProbeFailure("Beklenmeyen TLS deney yanıtı.")))
-            } else if ended { finish(.failure(ProbeFailure("TLS deneyi eksik yanıtla kapandı."))) }
+                finish(received == reply ? .success(()) : .failure(ProbeFailure(L10n.s("Unexpected TLS test response."))))
+            } else if ended { finish(.failure(ProbeFailure(L10n.s("The TLS test closed with an incomplete response.")))) }
             else { receiveReply() }
         }
     }
@@ -145,7 +145,7 @@ final class ReceiverProbe: @unchecked Sendable {
         if let verificationFailure {
             completion.resume(throwing: verificationFailure)
         } else if case .success = result, !identityVerified {
-            completion.resume(throwing: ProbeFailure("Alıcı kimliği doğrulanmadan başarı kabul edilmedi."))
+            completion.resume(throwing: ProbeFailure(L10n.s("The connection cannot succeed before receiver identity verification.")))
         } else {
             completion.resume(with: result)
         }
@@ -159,7 +159,7 @@ enum ReceiverProbeRun {
         do {
             let options = try ReceiverProbeOptions(arguments: arguments)
             if arguments.contains("--mutual") {
-                guard let identity = try PairingStore.identity() else { throw ProbeFailure("Mac kimliği henüz hazırlanmadı.") }
+                guard let identity = try PairingStore.identity() else { throw ProbeFailure(L10n.s("The Mac identity is not ready yet.")) }
                 try await ReceiverProbe(options: options, clientIdentity: identity).run()
             } else { try await ReceiverProbe(options: options).run() }
         } catch { failure = error.localizedDescription }

@@ -14,7 +14,7 @@ enum VideoPacket {
     static func encode(_ sample: CMSampleBuffer, sequence: UInt64, origin: CMTime) throws -> Data {
         guard sample.isValid, let format = sample.formatDescription, let block = sample.dataBuffer,
               CMBlockBufferGetDataLength(block) > 0, CMBlockBufferGetDataLength(block) <= maximumPayload else {
-            throw ProbeFailure("Kodlanmış kare boyutu geçersiz.")
+            throw ProbeFailure(L10n.s("Invalid encoded frame size."))
         }
         let attachments = CMSampleBufferGetSampleAttachmentsArray(sample, createIfNecessary: false) as? [[CFString: Any]]
         let key = (attachments?.first?[kCMSampleAttachmentKey_NotSync] as? Bool) != true
@@ -26,7 +26,7 @@ enum VideoPacket {
             parameterSetPointerOut: &parameter, parameterSetSizeOut: &parameterSize,
             parameterSetCountOut: &parameterCount, nalUnitHeaderLengthOut: &headerLength) == noErr,
               headerLength == 4, (2...8).contains(parameterCount) else {
-            throw ProbeFailure("H.264 parametre seti okunamadı.")
+            throw ProbeFailure(L10n.s("Could not read the H.264 parameter set."))
         }
         var result = Data(repeating: 0, count: 32)
         result.reserveCapacity(min(maximumPayload + 32, CMBlockBufferGetDataLength(block) + 1024))
@@ -38,7 +38,7 @@ enum VideoPacket {
                     parameterSetCountOut: nil, nalUnitHeaderLengthOut: nil) == noErr,
                       let parameter, parameterSize > 0, parameterSize <= 65536,
                       result.count + 4 + parameterSize <= maximumPayload + 32 else {
-                    throw ProbeFailure("H.264 parametre sınırı aşıldı.")
+                    throw ProbeFailure(L10n.s("The H.264 parameter limit was exceeded."))
                 }
                 result.append(start)
                 result.append(parameter, count: parameterSize)
@@ -49,16 +49,16 @@ enum VideoPacket {
         let copied = source.withUnsafeMutableBytes { buffer in
             CMBlockBufferCopyDataBytes(block, atOffset: 0, dataLength: sourceCount, destination: buffer.baseAddress!)
         }
-        guard copied == noErr else { throw ProbeFailure("Kodlanmış kare okunamadı.") }
+        guard copied == noErr else { throw ProbeFailure(L10n.s("Could not read the encoded frame.")) }
         var offset = 0
         var nalCount = 0
         while offset < source.count {
-            guard source.count - offset >= 4 else { throw ProbeFailure("Eksik H.264 NAL başlığı.") }
+            guard source.count - offset >= 4 else { throw ProbeFailure(L10n.s("Incomplete H.264 NAL header.")) }
             let length = (0..<4).reduce(0) { ($0 << 8) | Int(source[offset + $1]) }
             offset += 4
             nalCount += 1
             guard length > 0, length <= source.count - offset, nalCount <= 1016,
-                  result.count + 4 + length <= maximumPayload + 32 else { throw ProbeFailure("H.264 NAL sınırı aşıldı.") }
+                  result.count + 4 + length <= maximumPayload + 32 else { throw ProbeFailure(L10n.s("The H.264 NAL limit was exceeded.")) }
             result.append(start)
             source.withUnsafeBytes { buffer in
                 result.append(buffer.bindMemory(to: UInt8.self).baseAddress!.advanced(by: offset), count: length)
@@ -77,7 +77,7 @@ enum VideoPacket {
     static func timestampMicroseconds(_ presentationTime: CMTime, origin: CMTime) throws -> UInt64 {
         let time = CMTimeConvertScale(CMTimeSubtract(presentationTime, origin), timescale: 1_000_000, method: .roundTowardZero)
         guard time.isNumeric, time.value >= 0, time.value <= maximumTimestampMicroseconds else {
-            throw ProbeFailure("Kare zamanı geçersiz.")
+            throw ProbeFailure(L10n.s("Invalid frame timestamp."))
         }
         return UInt64(time.value)
     }

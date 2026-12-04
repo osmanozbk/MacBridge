@@ -22,7 +22,7 @@ struct StatusMenu: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("MacBridge").font(.headline)
                         Label(
-                            session.isBusy ? "İşlem sürüyor" : session.isStreaming ? "İkinci ekran etkin" : "Bağlantıya hazır",
+                            session.isBusy ? L10n.s("Working") : session.isStreaming ? L10n.s("Second display active") : L10n.s("Ready to connect"),
                             systemImage: session.isStreaming ? "checkmark.circle.fill" : "circle"
                         )
                         .font(.caption).foregroundStyle(.secondary)
@@ -34,12 +34,12 @@ struct StatusMenu: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if session.isStreaming || session.isBusy {
-                    Button(session.isBusy ? "Vazgeç" : "Aktarımı durdur", systemImage: "stop.fill") {
+                    Button(session.isBusy ? L10n.s("Cancel") : L10n.s("Stop streaming"), systemImage: "stop.fill") {
                         Task { await session.stop() }
                     }
                     .nativeActionStyle().controlSize(.large).frame(maxWidth: .infinity)
                 }
-                Button("MacBridge’i aç…", systemImage: "macwindow") {
+                Button(L10n.s("Open MacBridge…"), systemImage: "macwindow") {
                     openWindow(id: "control")
                     NSApplication.shared.activate()
                 }
@@ -49,7 +49,7 @@ struct StatusMenu: View {
                 HStack {
                     Text(AppInfo.versionLabel).font(.caption).foregroundStyle(.secondary)
                     Spacer()
-                    Button("Çıkış") { NSApplication.shared.terminate(nil) }
+                    Button(L10n.s("Quit")) { NSApplication.shared.terminate(nil) }
                         .buttonStyle(.borderless).keyboardShortcut("q")
                 }
             }
