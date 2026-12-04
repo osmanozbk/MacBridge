@@ -1,48 +1,32 @@
-# MacBridge — kişisel kullanım
+# MacBridge’i kullanma
 
-Mevcut sürüm günlük kişisel kullanım için sabitlendi. Mac gönderici, Windows ikinci ekran alıcısıdır. Kurulum/genel dağıtım işi bu aşamada yapılmadı.
+Mac gönderici, Windows ikinci ekran alıcısıdır. Klavye ve trackpad Mac’te kullanılır; Windows’tan uzaktan giriş gönderilmez.
 
 ## Aç ve bağlan
 
-**Mac:** mevcut derlenmiş uygulamayı aç. Depo klasöründeki Terminal'den:
+Mac’te Applications klasöründeki MacBridge’i, Windows’ta kurulu MacBridge alıcısını aç. Hazır paketler için SDK veya terminal gerekmez. Kaynaktan çalıştırma adımları [geliştirme rehberinde](development.md) ve [Windows rehberinde](../windows/README.md).
 
-```sh
-open build/MacBridge.app
-```
+1. İlk kullanımda Windows’ta **Mac ile eşleştir…** seç.
+2. Mac’te **Ekran ekle…** ile bilgisayarını bul. İki ekrandaki kısa kodu karşılaştırıp ikisinde de onayla.
+3. Sonraki kullanımlarda Windows’ta **Bağlantıya hazır ol**, Mac’te **Ekran ekle…** seç. IP/parmak izi taşımana gerek yoktur.
+4. Mac pencerelerini ikinci masaüstüne taşı. Windows’ta **F11** tam ekranı açar, **Esc** geri döndürür.
+5. Mac’te **Bağlantıyı kes** veya Windows’ta **Durdur** ile oturumu kapat. Mac sanal ekranı da kaldırır.
 
-**Windows:** repo klasöründe mevcut komutu çalıştır:
+Mevcut sürüm tek kayıtlı Windows kimliği tutar; farklı cihaz eşleştirmek öncekinin yerini alır.
 
-```powershell
-dotnet run --project .\windows\MacBridge.Receiver.csproj -c Release
-```
+## İzinler ve pencere davranışı
 
-Kod güncellemesi gönderildiğinde önce eski uygulamayı kapat, `git pull --ff-only` yap, ardından çalıştır. Günlük açılışta pull veya yeniden eşleştirme gerekmez. Kaynaktan Windows çalıştırma mevcut .NET/C++ geliştirme araçlarını kullanır; araç gerektirmeyen dağıtım paketi bu aşamanın dışındadır.
+Mac’te ekran kaydı ve gerekirse yerel ağ iznini macOS üzerinden ver. İzin değişiminden sonra sistem isterse yalnız MacBridge’i kapatıp aç. Karşı cihazda sertifika veya güven kökü kurmak gerekmez.
 
-1. Aynı yerel ağdaki Windows'ta **Bağlantıya hazır ol**'a bas.
-2. Mac'te **Ekran ekle…** ile kayıtlı bilgisayarını seç.
-3. Mac'teki pencerelerini ikinci masaüstüne taşı. Klavye ve trackpad Mac'te kullanılır.
-4. Windows'ta **F11** tam ekran, **Esc** geri dönüştür. Mac'te **Bağlantıyı kes** (menüde **Aktarımı durdur**) sanal ekranı da kaldırır.
+Mac kontrol penceresini kapatmak uygulamayı kapatmaz. Menü çubuğundan yeniden açabilir veya **Çıkış** seçebilirsin. Kilit, uyku veya bağlantı kopması sonrası aktarım kendiliğinden başlamaz; açıkça yeniden bağlan.
 
-İlk kez veya farklı Windows bilgisayarla bağlanırken önce Windows'ta **Mac ile eşleştir…** seç; Mac'te cihazı bulup iki taraftaki kısa kodu karşılaştır ve onayla. Aynı kayıtlı cihazda tekrar kod/IP/parmak izi taşıman gerekmez. Mevcut sürüm tek kayıtlı Windows kimliği tutar; farklı cihaz eşleştirmek öncekinin yerini alır.
-
-Ekran kaydı veya yerel ağ izni istenirse macOS üzerinden ver. Mac kontrol penceresini kapatmak uygulamayı kapatmaz; menü çubuğundan yeniden açabilir veya **Çıkış** seçebilirsin. Kilit/uyku/kopma sonrası paylaşım kendiliğinden başlamaz; yeniden bağlan.
-
-## Tercihler
-
-Günlük bağlantı 60 FPS üst sınırıyla çalışır; FPS seçimi veya bilgisi arayüzde gösterilmez. Gerçek kadans içerik ve ağa göre değişir; sabit 60 garantisi verilmez. Görünüm tercihi yardım penceresinde Sistem/Açık/Koyu olarak korunur.
-
-Geliştirici araçları normal arayüzde gizlidir. Kodu silinmedi; gerektiğinde uygulama kapalıyken Terminal'den açıkça etkinleştirilebilir:
-
-```sh
-MACBRIDGE_DEVELOPER_TOOLS=1 ./build/MacBridge.app/Contents/MacOS/MacBridge
-```
-
-Bu yalnız o başlatmaya aittir; normal açılışta araçlar yine gizlidir. Menü çubuğundaki küçük panel durum, uygulamayı açma, aktarımı durdurma ve çıkış eylemlerini içerir. Süreli deneyler normal günlük bağlantıdan ayrıdır.
+Görünüm tercihi yardım penceresinde Sistem/Açık/Koyu olarak saklanır. Günlük arayüzde FPS ayarı ve tanılama yoktur. Geliştirici araçları için [geliştirme rehberine](development.md) bak.
 
 ## Sorun olursa
 
-- Bulunamıyorsa Windows alıcısının hazır ve iki cihazın aynı ağda olduğunu kontrol et. IP değiştiyse Windows'ta **Durdur → Ağı yenile → Bağlantıya hazır ol** sırasıyla alıcıyı yeniden hazırla.
-- Donma/kopmada Mac'ten durdurup Windows alıcısını yeniden hazırla ve tekrar bağlan. Kimliği unutmak veya izinleri sıfırlamak ilk çözüm adımı değildir.
-- Not almak yeterli: **ne yapıyordun, Wi-Fi/Ethernet ve iki taraftaki durum/hata metni**. Parola/özel anahtar paylaşma; görüntü kaydı almana gerek yok.
+- Cihaz bulunamıyorsa alıcının hazır ve iki bilgisayarın aynı yerel ağda olduğunu kontrol et. macOS yerel ağ iznini ve Windows ağ iznini kontrol et.
+- Ağ/IP değiştiyse Windows’ta **Durdur → Ağı yenile → Bağlantıya hazır ol** sırasıyla yeniden başlat.
+- Donma veya kopmada alıcıyı yeniden hazırla ve Mac’ten tekrar bağlan. Kimliği unutmak veya izinleri sıfırlamak ilk çözüm adımı değildir.
+- Sorunu bildirirken yaptığın işi, Wi-Fi/Ethernet bilgisini ve iki taraftaki hata metnini ekle. Parola, özel anahtar veya kişisel ekran görüntüsü paylaşma.
 
-Kalan uzun kontroller kişisel kullanıma bırakıldı; yapılmış sayılmıyor. [Kısa plan ve ertelenen işler](work-plan.md), [son gerçek aktarım sonucu](wifi-long-validation-20261203.md).
+[Bilinen sınırlar](work-plan.md), [Mac kurulumu](macos-installation.md), [son uzun aktarım ölçümü](wifi-long-validation-20261203.md).

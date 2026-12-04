@@ -1,6 +1,6 @@
 # İlk eşleştirme bileşeni
 
-7 Kasım 2026. Kullanıcı, native ortak çözüm yoksa hazır bir eşleştirme bileşeninin yerelde denenmesini onayladı. Apple/Microsoft keşif ve TLS API'lerinde ortak bir sayısal karşılaştırma state machine'i bulunmadığından Google'ın UKEY2 C++ uygulaması ayrı, tembel yüklenen bir kütüphaneye alındı. Bulut veya Google Play Services kullanılmaz.
+İlk eşleştirme, Google’ın UKEY2 C++ uygulamasını yerel ve tembel yüklenen bir kütüphane olarak kullanır. Cihaz keşfi ve video TLS hattı platformun kendi API’leriyle çalışır; iki cihazda karşılaştırılan kısa kod UKEY2 tarafından üretilir. Bulut veya Google Play Services kullanılmaz.
 
 - UKEY2: `10fc737aa901e873a3367e7e26b88eb01cd55d69`
 - BoringSSL: `0131ae9d78e42fcc2c1811315e62410ad96d8230`

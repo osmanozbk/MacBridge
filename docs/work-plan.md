@@ -1,10 +1,10 @@
-> **4 Aralık 2026, 0.1.9:** İlk Mac kimliği uygulama içinde hazırlanır; derleme çıktısı `.noindex` klasöründedir. Windows self-contained installer/ZIP hazırlığı eklendi. Güncel akış ve doğrulama: [kurulum sürümü](installation-release.md). Aşağıdaki tarihli kayıtlar eski sürümlerin durumunu anlatır.
+> **4 Aralık 2026, 0.1.9:** İlk Mac kimliği uygulama içinde hazırlanır; derleme çıktısı `.noindex` klasöründedir. Windows self-contained installer/ZIP hazır; Mac Developer ID imzası ve Apple noter onayı tamamlandı. Windows paketleri imzasızdır. Güncel akış ve doğrulama: [kurulum sürümü](installation-release.md). Aşağıdaki tarihli kayıtlar eski sürümlerin durumunu anlatır.
 
 > **3 Aralık 2026 — kullanıcı kararı:** Tarayıcı/WebRTC denemesi iptal edildi. Kullanıcı bağlantı kararsızlığını ve Mac'te daha fazla ısınma hissettiğini bildirdi; kontrollü enerji karşılaştırması yapılmadı. Aktif ürün native Mac gönderici + Windows alıcısıdır. Tarayıcı kodu `codex/browser-receiver-experiment` dalında iptal edilmiş deney olarak arşivlendi. Native geri dönüş noktası `checkpoint/native-before-browser-20261203` (`d7caf5b`). Kullanıcı yeniden istemedikçe tarayıcı yolu geliştirilmez veya test edilmez.
 
 # Kişisel kullanım planı — 3 Aralık 2026
 
-Kullanıcı kararı: uzun test kampanyasını burada durdurup mevcut sürümü kişisel günlük kullanımda değerlendireceğiz. Kurulum ve genel dağıtım sonraya bırakıldı. Önceki kabul listesi artık bu kişisel sürümü kullanmaya başlamanın ön koşulu değildir; yapılmamış kontroller geçmiş sayılmaz.
+Kullanıcı kararı: uzun test kampanyasını burada durdurup mevcut sürümü kişisel günlük kullanımda değerlendireceğiz. Bu planın ardından 0.1.9 kurulum paketleri tamamlandı; güncel dağıtım durumu [paket kaydında](installation-release.md). Önceki kabul listesi artık bu kişisel sürümü kullanmaya başlamanın ön koşulu değildir; yapılmamış kontroller geçmiş sayılmaz.
 
 ## Şimdi
 
@@ -33,7 +33,7 @@ Mac/Windows günlük arayüzü sadeleştirildi; Mac GUI ve Windows CI geçti. Wi
 
 | İş | Durum ve kabul |
 | --- | --- |
-| Belgeleri güncel durumla eşitleme | Bu belge güncel sıralamadır. Eski altı adımlı plan ve roadmap tarihsel aşama kaydı olarak korunur. Sohbet artık MacBridge proje klasöründedir. |
+| Belgeleri güncel durumla eşitleme | Bu belge güncel sıralamadır. Eski altı adımlı plan ve roadmap tarihsel aşama kaydı olarak korunur. |
 | Mac Release derleme / normal testler | 27 Kasım yeniden geçti; donanım/ekran/interop opt-in testleri bu sonucun içinde geçti sayılmaz. |
 | Gerçek donanım H.264 sınır testleri | 5 test ayrıca geçti: 30/60 profil, hatalı girdi, pause, Annex B ve metadata. |
 | Sanal ekran / sentetik yaşam döngüsü | 10 test ayrıca geçti; bunların içindeki 20 oluşturma-kaldırma döngüsü ağ bağlantı döngüsü değildir. |

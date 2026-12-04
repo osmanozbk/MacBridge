@@ -1,6 +1,6 @@
 # Açık kaynak hazırlığı — 4 Aralık 2026
 
-Ana proje kullanıcının seçimiyle MIT lisansına alındı. Bu not kaynak incelemesi, yapılan düzeltmeler ve yayın kararını birbirinden ayırır. Kaynak lisansı, uygulamanın genel dağıtım/notarization veya bütün donanımlarda destek kabulünün tamamlandığı anlamına gelmez.
+Ana proje MIT lisanslıdır. Bu not kaynak incelemesini, düzeltmeleri ve yayın öncesi kontrolleri kaydeder. Kaynak lisansı, uygulamanın genel dağıtım/notarization veya bütün donanımlarda destek kabulünün tamamlandığı anlamına gelmez.
 
 ## İnceleme ve değişiklikler
 
@@ -11,7 +11,7 @@ Ana proje kullanıcının seçimiyle MIT lisansına alındı. Bu not kaynak ince
 - **Kod temizliği:** bariz kodu tekrarlayan veya gereksiz savunmacı açıklamalar kaldırıldı/kısaltıldı. Kilit sırası, private ABI, sertifika doğrulaması ve protokol gerekçeleri korundu. Windows eşleştirme işleyicisinin girintisi düzeltildi. Medya hattı, kuyruklar ve FPS politikası değiştirilmedi.
 - **Derleme kaynağı:** dört kaynak arşivine SHA-256 sabitlemesi eklendi. Özetler mevcut yerel önbellekteki arşivlerden kaydedilip karşılaştırıldı; yayıncı imza doğrulaması veya bağımlılıkların açığa sahip olmadığı iddiası değildir. Protoc sürümü ve mevcut yayıncı özeti değişmedi.
 - **Açık kaynak dosyaları:** MIT lisansı, katkı rehberi ve güvenlik bildirimi yönergesi eklendi. Mac/Windows paketlerine ana lisans da kopyalanır; mevcut üçüncü taraf bildirimleri korunur. Python önbelleği ve `.env.*` dosyaları ignore edilir (`.env.example` hariç).
-- **İlk Mac kurulumu:** yeni bir kaynak kopyasında TLS kimliği için gereken tek seferlik .NET yardımcısı README’ye eklendi. Mevcut kimliğe dokunulmadı; native otomatik ilk kurulum hâlâ tamamlanmış değildir.
+- **İlk Mac kurulumu:** ilk incelemedeki .NET yardımcı aracı gereksinimi 0.1.9’da kaldırıldı. Eksik kimlik artık mevcut yerel BoringSSL bileşeniyle uygulama içinde hazırlanır; mevcut kimlik korunur. [Kimlik ve paket doğrulaması](installation-release.md).
 - **Belgeler:** güvenlik belgesi güncel UKEY2/mTLS ve günlük oturum davranışına göre yenilendi. Performans belgesindeki eski 30 FPS seçimi ve gelecekte yapılacak kuyruk ifadeleri güncellendi. Tarihli test kayıtları geriye dönük değiştirilmedi.
 
 ## Doğrulama
@@ -42,8 +42,23 @@ Erişilebilir bütün yerel branch/tag geçmişindeki 630 dosya sürümü; PEM �
 
 Geçmişte commit yazar e-postası; belgelerde yerel kullanıcı dosya yolları, özel ağ IP'leri ve cihaz adları bulunur. Bunlar internet erişim anahtarı değildir, fakat public depo ile görünür olur. Son committe metin silmek eski commitleri temizlemez. Bu çalışma geçmişi yeniden yazmadı veya dalları silmedi.
 
-İptal edilen tarayıcı denemesi `codex/browser-receiver-experiment` dalındadır; `main` üzerinde etkin değildir. Mevcut depoyu public yapmak o dalı ve tag'leri de görünür kılar. Bu nedenle yayın seçimi mevcut geçmişi koruma veya yeni, temiz bir kaynak deposu açma olarak açıkça kararlaştırılmalıdır.
+İptal edilen tarayıcı denemesi `codex/browser-receiver-experiment` dalındadır; `main` üzerinde etkin değildir. Mevcut depoyu public yapmak o dalı ve tag'leri de görünür kılar. Bu yayında mevcut depo geçmişi korunur; iptal edilmiş dal desteklenen ürün değildir. Geçmişteki yazar e-postaları, yerel yollar ve özel ağ adresleri de görünür olacaktır. Geçmişi yeniden yazma veya branch silme yapılmadı.
 
 ## Kalan sınırlar
 
-Gerçek Windows/GPU kabulü, eski Ethernet masaüstü kopması, fiziksel uyku/izin geri çekme, uzun enerji/pil karşılaştırması ve genel imzalı dağıtım bu kaynak temizliğiyle tamamlanmış sayılmaz. Mevcut [iş planı](work-plan.md) korunur. Bu inceleme bir üçüncü taraf güvenlik sertifikası veya bütün bağımlılıklar için güncel advisory taraması değildir.
+Farklı Windows GPU/DPI koşulları, eski Ethernet masaüstü kopmasının kök nedeni, fiziksel uyku/izin geri çekme ve uzun enerji/pil karşılaştırması açık kalır. Mac Developer ID/noter onayı sonradan tamamlandı; Windows paketi hâlâ imzasızdır. Mevcut [iş planı](work-plan.md) korunur. Bu inceleme bir üçüncü taraf güvenlik sertifikası veya bütün bağımlılıklar için güncel advisory taraması değildir.
+
+## Yayın öncesi son kontrol
+
+- README, Mac/Windows kurulum ve günlük kullanım rehberleri 0.1.9’a göre sadeleştirildi. Eski kurulum adımları ayrı tarihçe dosyalarına taşındı; test kayıtlarının tarihleri ve ölçüm sınırları korundu. [Belge dizini](README.md).
+- MIT metni değişmedi. UKEY2, Protobuf, Abseil, BoringSSL ve utf8_range lisansları sabitlenmiş yerel kaynaklarla ve Mac paketindeki bildirimlerle karşılaştırıldı.
+- Erişilebilir tüm branch/tag geçmişindeki 711 blob ve çalışma ağacındaki kaynaklar PEM özel anahtar, GitHub/OpenAI/AWS/Slack erişim tokenı kalıplarıyla tekrar tarandı; eşleşme çıkmadı. Bu, bütün sır biçimleri için garanti değildir. Yeni sertifika/CSR/provisioning dosyaları ve `.p8`/`.pem` de ignore kapsamına alındı; gerçek anahtarlar tarama için Keychain’den çıkarılmadı.
+- Swift Release: 38 kayıtlı testten 23’ü geçti, 15 donanım/ekran/interop testi atlandı. Yeni kimliğin bellek içi import testi çalıştı; kullanıcı Keychain’ine yazmadı.
+- Python: varsayılan 7 testin 5’i geçti; opt-in olan iki gerçek geçici kurulum testi ayrıca etkinleştirilip geçti. Böylece yedi kontrolün tamamı doğrulandı; kurulu kullanıcı uygulaması değiştirilmedi.
+- Native UKEY2: 20 sentetik oturum, onay kapısı, şifreli kimlik aktarımı, replay ve girdi sınırları geçti. Beklenen replay reddi sırasında upstream hata satırları basılır; süreç başarılı biter.
+- .NET localhost testlerinde parçalı video okuma, tahsis öncesi boyut kontrolü, zaman/sıra/NAL sınırları, 20 yetkili oturum, 20 yetkisiz istemci sonrası dinleyici hazır kalması, iptal ve port temizliği geçti. Native Windows decoder bu localhost testlerinde çalıştırılmadı.
+- 219 yerel Markdown bağlantısı kontrol edildi; eksik hedef bulunmadı.
+- Windows CI artık `main` hedefleyen pull request’lerde de çalışır. Salt okunur repo izni korunur; imzalama hesabı veya özel anahtar CI’ya eklenmedi.
+- Swift/Windows medya, TLS ve kaynak ömrü yolları yeniden gözden geçirildi; bu son turda uygulamanın çalışma kodu değiştirilmedi. Gerekçeyi açıklayan eşzamanlılık/ABI yorumları korundu. Noter onaylı 0.1.9 paketi yeniden derlenmedi veya değiştirilmedi.
+
+Önceki güvenlik bulgusu ve sınırlar yukarıdadır. Bu son kontrol, upstream bağımlılıkların tamamının yeni ve bağımsız bir güvenlik denetimi değildir.

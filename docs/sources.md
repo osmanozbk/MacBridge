@@ -1,3 +1,5 @@
+> Bu belge ilk geliştirme ve kaynak okuma tarihçesidir. Güncel özellikler için [README](../README.md), imzalama için [0.1.9 paket kaydı](installation-release.md) esas alınır.
+
 # Teknik dayanaklar ve doğrulama — 6 Kasım 2026
 
 Kaynaklar API sözleşmesini, testler ise bu cihazdaki uygulama davranışını destekler. Birinin varlığı diğerini kanıtlamaz. Geçerli minimum derleme hedefi macOS 14; yerel doğrulama macOS 27.2/Xcode 27.2 üzerinde yapıldı. Daha eski sistemler için destek matrisi henüz yoktur.

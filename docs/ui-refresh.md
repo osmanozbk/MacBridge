@@ -32,7 +32,7 @@ Kullanıcının son seçimine göre Mac ana ekranındaki laptop/monitör ve Wi-F
 
 ## Karar ve uygulama
 
-Kullanıcının `ChatGPT Image Dec 3, 2026 at 04_24_53 PM.png` ve `MacBridge Wireless Display UI Variations.png` görselleri tasarım referansıdır. İkinci konseptin kompakt, tek eylemli yapısı; ilk konseptin laptop/monitör ve mavi vurgu dili uyarlanmıştır. İşlevsiz Genel Bakış/Cihazlar sekmeleri veya sahte kullanılabilir cihaz listesi eklenmedi. Cihazlar yalnız Ekran ekle açıldığında aranır.
+İki görsel konsept tasarım referansı olarak kullanıldı. İkinci konseptin kompakt, tek eylemli yapısı; ilk konseptin laptop/monitör ve mavi vurgu dili uyarlanmıştır. İşlevsiz Genel Bakış/Cihazlar sekmeleri veya sahte kullanılabilir cihaz listesi eklenmedi. Cihazlar yalnız Ekran ekle açıldığında aranır.
 
 - Ana pencere: statik SwiftUI ekran çizimi, sade açıklama, tek bağlantı eylemi; bağlı durumda gerçek seçilen cihaz adı ve Bağlantıyı kes eylemi.
 - İlk uyarlamada koyu mat/açık soğuk tonlu zemin vardı; Liquid Glass turunda semantik sistem pencere zeminine geçildi. Sistem/açık/koyu tercihi korunur. Başlangıç boyutu 440×600, minimum 380×520; içerik kaydırılabilir. Önceki pencere boyutunun sistemce hatırlanması mümkündür.
