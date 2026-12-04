@@ -38,7 +38,7 @@ final class PairingSocket: @unchecked Sendable {
         if let error { ready.resume(throwing: error) } else { ready.resume() }
     }
     func send(_ message: Data) async throws {
-        guard !message.isEmpty, message.count <= 16384 else { throw ProbeFailure("Eşleştirme mesajı boyutu geçersiz.") }
+        guard !message.isEmpty, message.count <= 16384 else { throw ProbeFailure(L10n.s("Invalid pairing message size.")) }
         var length = UInt32(message.count).bigEndian
         var framed = withUnsafeBytes(of: &length) { Data($0) }
         framed.append(message)
@@ -53,7 +53,7 @@ final class PairingSocket: @unchecked Sendable {
     func receive() async throws -> Data {
         let header = try await read(count: 4)
         let length = header.reduce(0) { ($0 << 8) | Int($1) }
-        guard (1...16384).contains(length) else { throw ProbeFailure("Eşleştirme mesajı boyutu geçersiz.") }
+        guard (1...16384).contains(length) else { throw ProbeFailure(L10n.s("Invalid pairing message size.")) }
         return try await read(count: length)
     }
     private func read(count: Int) async throws -> Data {
@@ -62,7 +62,7 @@ final class PairingSocket: @unchecked Sendable {
                 connection.receive(minimumIncompleteLength: count, maximumLength: count) { data, _, _, error in
                     if let error { continuation.resume(throwing: error) }
                     else if let data, data.count == count { continuation.resume(returning: data) }
-                    else { continuation.resume(throwing: ProbeFailure("Eşleştirme bağlantısı kapandı.")) }
+                    else { continuation.resume(throwing: ProbeFailure(L10n.s("The pairing connection closed."))) }
                 }
             }
         } onCancel: { self.close() }

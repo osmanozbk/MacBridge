@@ -18,6 +18,7 @@ public partial class MainWindow : Window
     private bool isClosing;
     private bool isFullScreen;
     private readonly bool developerToolsEnabled;
+    private bool initializingLanguage = true;
     private WindowState previousState;
     private Rect previousBounds;
 
@@ -27,6 +28,9 @@ public partial class MainWindow : Window
     {
         developerToolsEnabled = enableDeveloperTools ?? DeveloperTools.IsEnabled;
         InitializeComponent();
+        Language = System.Windows.Markup.XmlLanguage.GetLanguage(L10n.LanguageCode);
+        LanguageBox.SelectedValue = L10n.LanguageCode;
+        initializingLanguage = false;
         ReceiverTheme.Apply(this, SystemParameters.HighContrast);
         SystemParameters.StaticPropertyChanged += OnSystemSettingChanged;
         PairingExpander.Visibility = developerToolsEnabled ? Visibility.Visible : Visibility.Collapsed;
@@ -39,12 +43,26 @@ public partial class MainWindow : Window
             FingerprintBox.Text = deviceIdentity.GetCertHashString(HashAlgorithmName.SHA256);
             approvedMac = trustStore.Load(FingerprintBox.Text);
             MacFingerprintBox.Text = approvedMac ?? "";
-            StatusText.Text = approvedMac == null ? "Mac ile eşleştir’i seç, ardından Mac’te Ekran ekle’yi aç." : "Kayıtlı Mac hazır. Bağlantıya hazır ol’u seçip Mac’ten bu cihaza bağlan.";
+            StatusText.Text = approvedMac == null ? L10n.S("Choose Pair with Mac, then open Add display on your Mac.") : L10n.S("Your saved Mac is ready. Choose Ready to connect, then connect from your Mac.");
         }
-        catch (Exception error) { StatusText.Text = $"Kimlik veya eşleştirme yüklenemedi: {error.Message}"; }
+        catch (Exception error) { StatusText.Text = L10n.F($"Could not load the identity or pairing: {error.Message}"); }
         PairingExpander.IsExpanded = false;
         UpdatePairingControls();
         ShowIdleState();
+    }
+
+    private void OnLanguageChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (initializingLanguage || LanguageBox.SelectedValue is not string code) return;
+        try
+        {
+            L10n.SaveLanguage(code);
+            LanguageHint.Visibility = code == L10n.LanguageCode ? Visibility.Collapsed : Visibility.Visible;
+        }
+        catch (Exception error) when (error is System.IO.IOException or UnauthorizedAccessException)
+        {
+            MessageBox.Show(this, L10n.F($"Could not save the language preference: {error.Message}"), "MacBridge");
+        }
     }
 
     private void UpdatePairingControls()
@@ -71,15 +89,15 @@ public partial class MainWindow : Window
         try
         {
             var pin = CertificatePin.Normalize(MacFingerprintBox.Text);
-            if (MessageBox.Show(this, $"Mac ekranında aynı parmak izinin gösterildiğini doğrulayın:\n\n{pin}\n\nBu Mac’e güvenilsin mi?",
-                "Mac’i onayla", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            if (MessageBox.Show(this, L10n.F($"Verify that the Mac shows the same fingerprint:\n\n{pin}\n\nTrust this Mac?"),
+                L10n.S("Approve Mac"), MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
             trustStore.Save(FingerprintBox.Text, pin);
             approvedMac = pin;
             MacFingerprintBox.Text = pin;
             PairingExpander.IsExpanded = false;
-            StatusText.Text = "Mac kaydedildi. Mac’te de Windows kimliğini onaylayın.";
+            StatusText.Text = L10n.S("Mac saved. Approve the Windows identity on the Mac too.");
         }
-        catch (Exception error) { StatusText.Text = $"Eşleştirme kaydedilemedi: {error.Message}"; }
+        catch (Exception error) { StatusText.Text = L10n.F($"Could not save pairing: {error.Message}"); }
         UpdatePairingControls();
         ShowIdleState();
     }
@@ -87,10 +105,10 @@ public partial class MainWindow : Window
     private void OnForget(object sender, RoutedEventArgs e)
     {
         if (probeCancellation != null) return;
-        if (MessageBox.Show(this, "Kayıtlı Mac’e verilen güven kaldırılsın mı?", "Eşleştirmeyi unut",
+        if (MessageBox.Show(this, L10n.S("Remove trust in the saved Mac?"), L10n.S("Forget pairing"),
             MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
-        try { trustStore.Forget(); approvedMac = null; MacFingerprintBox.Clear(); StatusText.Text = "Eşleştirme unutuldu."; }
-        catch (Exception error) { StatusText.Text = $"Eşleştirme silinemedi: {error.Message}"; }
+        try { trustStore.Forget(); approvedMac = null; MacFingerprintBox.Clear(); StatusText.Text = L10n.S("Pairing forgotten."); }
+        catch (Exception error) { StatusText.Text = L10n.F($"Could not remove pairing: {error.Message}"); }
         UpdatePairingControls();
         ShowIdleState();
     }
@@ -103,10 +121,10 @@ public partial class MainWindow : Window
 
     private void ShowIdleState()
     {
-        if (deviceIdentity == null) ShowState("MacBridge hazır değil", "Uygulamayı yeniden açıp tekrar dene.");
-        else if (InterfaceBox.SelectedItem is not IPAddress) ShowState("Ağ bağlantısı bulunamadı", "Yerel ağa bağlan, ardından Ağı yenile’yi seç.");
-        else if (approvedMac == null) ShowState("Mac’ini eşleştir", "Mac ile eşleştir’i seç; ardından Mac’te Ekran ekle’yi aç.");
-        else ShowState("Kayıtlı Mac’in hazır", "Bağlantıya hazır ol’u seç; ardından Mac’te Ekran ekle’den bu bilgisayara bağlan.");
+        if (deviceIdentity == null) ShowState(L10n.S("MacBridge is not ready"), L10n.S("Reopen the app and try again."));
+        else if (InterfaceBox.SelectedItem is not IPAddress) ShowState(L10n.S("No network connection found"), L10n.S("Connect to your local network, then choose Refresh network."));
+        else if (approvedMac == null) ShowState(L10n.S("Pair your Mac"), L10n.S("Choose Pair with Mac, then open Add display on your Mac."));
+        else ShowState(L10n.S("Your saved Mac is ready"), L10n.S("Choose Ready to connect, then select this computer in Add display on your Mac."));
     }
 
     private void OnInterfaceChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
@@ -133,12 +151,12 @@ public partial class MainWindow : Window
             InterfaceBox.ItemsSource = addresses;
             if (previous != null && addresses.Contains(previous)) InterfaceBox.SelectedItem = previous;
             else InterfaceBox.SelectedIndex = addresses.Length > 0 ? 0 : -1;
-            StatusText.Text = addresses.Length > 0 ? "Ağ adresleri hazır." : "Özel yerel IPv4 bulunamadı; ağ bağlantısını kontrol edip adresleri yenileyin.";
+            StatusText.Text = addresses.Length > 0 ? L10n.S("Network addresses ready.") : L10n.S("No private local IPv4 address was found; check your connection and refresh the addresses.");
         }
         catch (NetworkInformationException)
         {
             InterfaceBox.ItemsSource = null;
-            StatusText.Text = "Yerel ağ adresleri okunamadı; adresleri yeniden yenileyin.";
+            StatusText.Text = L10n.S("Could not read local network addresses; refresh them and try again.");
         }
         UpdatePairingControls();
     }
@@ -152,9 +170,9 @@ public partial class MainWindow : Window
         InterfaceBox.IsEnabled = false;
         RefreshAddressesButton.IsEnabled = false;
         StopProbeButton.IsEnabled = true;
-        StatusText.Text = "Mac’te Ekran ekle’yi açıp bu bilgisayarı seç. Eşleştirme en fazla 15 dakika açık.";
+        StatusText.Text = L10n.S("Open Add display on your Mac and select this computer. Pairing stays open for up to 15 minutes.");
         UpdatePairingControls();
-        ShowState("Mac’ini bekliyor", "Mac’te Ekran ekle’yi aç. İki bilgisayardaki kısa kodu karşılaştırıp onayla.");
+        ShowState(L10n.S("Waiting for your Mac"), L10n.S("Open Add display on your Mac. Compare and approve the short code on both computers."));
         string? paired = null;
         var identity = deviceIdentity;
         var task = Task.Run(() => EasyPairingServer.RunAsync(address, identity, ConfirmCodeAsync, cancellation.Token));
@@ -167,10 +185,10 @@ public partial class MainWindow : Window
             approvedMac = paired;
             MacFingerprintBox.Text = paired;
             PairingExpander.IsExpanded = false;
-            StatusText.Text = "Mac eşleştirildi. Görüntü alıcısı açılıyor…";
+            StatusText.Text = L10n.S("Mac paired. Starting the video receiver…");
         }
-        catch (OperationCanceledException) { StatusText.Text = "Eşleştirme iptal edildi veya süresi doldu."; }
-        catch (Exception error) { StatusText.Text = $"Eşleştirme tamamlanamadı: {error.Message}"; }
+        catch (OperationCanceledException) { StatusText.Text = L10n.S("Pairing was cancelled or timed out."); }
+        catch (Exception error) { StatusText.Text = L10n.F($"Could not complete pairing: {error.Message}"); }
         finally
         {
             cancellation.Dispose();
@@ -185,7 +203,7 @@ public partial class MainWindow : Window
             }
         }
         if (paired != null && approvedMac == paired && !isClosing) await StartListenerAsync(true);
-        else if (!isClosing) ShowState("Eşleştirme tamamlanmadı", "Aynı ağda olduğunu kontrol et; iki ekrandaki kısa kodu onaylayarak yeniden dene.");
+        else if (!isClosing) ShowState(L10n.S("Pairing not completed"), L10n.S("Check that both devices are on the same network, then compare and approve the code on both screens."));
     }
 
     private async Task<bool> ConfirmCodeAsync(string code, CancellationToken token)
@@ -207,8 +225,8 @@ public partial class MainWindow : Window
         if (isClosing || probeCancellation != null || deviceIdentity == null || approvedMac == null || InterfaceBox.SelectedItem is not IPAddress address) return;
         var window = VideoHost.WindowHandle;
         if (video && window == IntPtr.Zero) {
-            StatusText.Text = "Video penceresi hazır değil.";
-            ShowState("Görüntü alanı hazır değil", "Uygulamayı yeniden açıp tekrar dene.");
+            StatusText.Text = L10n.S("The video window is not ready.");
+            ShowState(L10n.S("The video area is not ready"), L10n.S("Reopen the app and try again."));
             return;
         }
         var cancellation = new CancellationTokenSource();
@@ -219,7 +237,7 @@ public partial class MainWindow : Window
         RefreshAddressesButton.IsEnabled = false;
         StopProbeButton.IsEnabled = true;
         UpdatePairingControls();
-        ShowState(video ? "Alıcı hazırlanıyor" : "Bağlantı deneyi hazırlanıyor", "MacBridge bağlantıyı hazırlıyor. Durdur ile vazgeçebilirsin.");
+        ShowState(video ? L10n.S("Preparing receiver") : L10n.S("Preparing connection test"), L10n.S("MacBridge is preparing the connection. Choose Stop to cancel."));
         var progress = new Progress<ProbeUpdate>(update =>
         {
             if (isClosing || !ReferenceEquals(probeCancellation, cancellation)) return;
@@ -240,16 +258,16 @@ public partial class MainWindow : Window
         {
             if (!isClosing) {
                 SetVideoActive(false);
-                StatusText.Text = video ? "Görüntü alıcısı durduruldu." : "TLS deneyi durduruldu veya süresi doldu.";
-                ShowState("Alıcı durduruldu", "Tekrar kullanmak için Bağlantıya hazır ol’u seç.");
+                StatusText.Text = video ? L10n.S("The video receiver was stopped.") : L10n.S("The TLS test was stopped or timed out.");
+                ShowState(L10n.S("Receiver stopped"), L10n.S("Choose Ready to connect to use it again."));
             }
         }
         catch (Exception error)
         {
             if (!isClosing) {
                 SetVideoActive(false);
-                StatusText.Text = $"Alıcı başlatılamadı: {error.Message}";
-                ShowState("Alıcı başlatılamadı", "Aynı yerel ağa bağlı olduğunu kontrol et; Ağı yenile ile tekrar dene.");
+                StatusText.Text = L10n.F($"Could not start the receiver: {error.Message}");
+                ShowState(L10n.S("Could not start the receiver"), L10n.S("Check that you are on the same local network, then choose Refresh network and try again."));
                 PairingExpander.IsExpanded = developerToolsEnabled;
             }
         }
@@ -275,23 +293,23 @@ public partial class MainWindow : Window
         switch (update.Kind)
         {
             case ProbeUpdateKind.Listening:
-                ShowState(video ? "Mac’ten bağlantı bekleniyor" : "TLS deneyi hazır", video
-                    ? "Mac’te Ekran ekle’yi açıp bu bilgisayarı seç. Alıcı sen durdurana kadar açık kalır."
-                    : "Süreli bağlantı deneyi açık; ayrıntılar tanılama bölümünde.");
+                ShowState(video ? L10n.S("Waiting for a connection from your Mac") : L10n.S("TLS test ready"), video
+                    ? L10n.S("Open Add display on your Mac and select this computer. The receiver stays open until you stop it.")
+                    : L10n.S("A time-limited connection test is running; see diagnostics for details."));
                 break;
             case ProbeUpdateKind.Receiving:
                 SetVideoActive(true);
-                ShowState("Mac’in ikinci ekranı bağlı", "Tam ekran için F11 · Geri dönmek için Esc · Klavye ve trackpad Mac’te kullanılır.");
+                ShowState(L10n.S("Your Mac's second display is connected"), L10n.S("F11 for full screen · Esc to go back · Use the keyboard and trackpad on your Mac."));
                 break;
             case ProbeUpdateKind.Completed:
                 SetFullScreen(false);
                 SetVideoActive(false);
-                ShowState("Oturum tamamlandı", "Mac’ten yeniden bağlanabilirsin.");
+                ShowState(L10n.S("Session completed"), L10n.S("You can connect again from your Mac."));
                 break;
             case ProbeUpdateKind.Error:
                 SetFullScreen(false);
                 SetVideoActive(false);
-                ShowState("Bağlantı kesildi veya kurulamadı", "Aynı ağda olduğunu kontrol edip Mac’ten yeniden bağlan. Gerekirse alıcıyı durdurup yeniden hazırla.");
+                ShowState(L10n.S("Connection lost or could not be established"), L10n.S("Check that both devices are on the same network and reconnect from your Mac. Stop and restart the receiver if needed."));
                 PairingExpander.IsExpanded = developerToolsEnabled;
                 break;
         }
@@ -318,7 +336,7 @@ public partial class MainWindow : Window
         if (!developerToolsEnabled || FingerprintBox.Text.Length == 0) return;
         try { Clipboard.SetText(FingerprintBox.Text); }
         catch (System.Runtime.InteropServices.ExternalException)
-        { StatusText.Text = "Kopyalanamadı; parmak izini seçip elle kopyalayın."; }
+        { StatusText.Text = L10n.S("Could not copy; select the fingerprint and copy it manually."); }
     }
 
     protected override async void OnClosing(CancelEventArgs e)
@@ -391,6 +409,6 @@ public partial class MainWindow : Window
         System.Windows.Controls.Grid.SetRow(VideoBorder, enabled ? 0 : 2);
         System.Windows.Controls.Grid.SetRowSpan(VideoBorder, enabled ? 4 : 1);
         isFullScreen = enabled;
-        FullScreenButton.Content = enabled ? "Tam ekrandan çık (Esc)" : "Tam ekran (F11)";
+        FullScreenButton.Content = enabled ? L10n.S("Exit full screen (Esc)") : L10n.S("Full screen (F11)");
     }
 }

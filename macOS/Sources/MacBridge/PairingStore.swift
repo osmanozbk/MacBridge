@@ -11,7 +11,7 @@ enum PairingStore {
     static func fingerprint(_ identity: SecIdentity) throws -> String {
         var certificate: SecCertificate?
         try check(SecIdentityCopyCertificate(identity, &certificate))
-        guard let certificate else { throw ProbeFailure("Mac sertifikası bulunamadı.") }
+        guard let certificate else { throw ProbeFailure(L10n.s("No Mac certificate was found.")) }
         return SHA256.hash(data: SecCertificateCopyData(certificate) as Data).map { String(format: "%02X", $0) }.joined()
     }
 
@@ -20,7 +20,7 @@ enum PairingStore {
         var result: CFTypeRef?
         try check(SecItemCopyMatching([kSecClass: kSecClassIdentity, kSecMatchItemList: [reference],
                                      kSecReturnRef: true, kSecMatchLimit: kSecMatchLimitOne] as CFDictionary, &result))
-        guard let result, CFGetTypeID(result) == SecIdentityGetTypeID() else { throw ProbeFailure("Mac kimlik kaydı geçersiz.") }
+        guard let result, CFGetTypeID(result) == SecIdentityGetTypeID() else { throw ProbeFailure(L10n.s("Invalid saved Mac identity.")) }
         return (result as! SecIdentity)
     }
 
@@ -32,39 +32,39 @@ enum PairingStore {
         // Another pairing window may have completed while generation was off-actor.
         if let saved = try identity() { return saved }
         _ = try importIdentity(pfx: generated.pfx, password: generated.password)
-        guard let saved = try identity() else { throw ProbeFailure("Mac kimliği kaydedilemedi.") }
+        guard let saved = try identity() else { throw ProbeFailure(L10n.s("Could not save the Mac identity.")) }
         return saved
     }
 
     static func importIdentity(pfx: Data, password: String) throws -> String {
-        guard try identity() == nil else { throw ProbeFailure("Mac kimliği zaten var; otomatik olarak değiştirilmedi.") }
+        guard try identity() == nil else { throw ProbeFailure(L10n.s("A Mac identity already exists; it was not replaced automatically.")) }
         var imported: CFArray?
         try check(SecPKCS12Import(pfx as CFData,
             [kSecImportExportPassphrase: password] as CFDictionary, &imported))
         guard let items = imported as? [[String: Any]], items.count == 1,
               let value = items.first?[kSecImportItemIdentity as String], CFGetTypeID(value as CFTypeRef) == SecIdentityGetTypeID()
-        else { throw ProbeFailure("Tek bir Mac kimliği gerekli.") }
+        else { throw ProbeFailure(L10n.s("Exactly one Mac identity is required.")) }
         let importedIdentity = value as! SecIdentity
         var reference: CFTypeRef?
         try check(SecItemCopyMatching([kSecClass: kSecClassIdentity, kSecMatchItemList: [importedIdentity],
                                      kSecReturnPersistentRef: true] as CFDictionary, &reference))
-        guard let data = reference as? Data else { throw ProbeFailure("Kalıcı Mac kimlik referansı alınamadı.") }
+        guard let data = reference as? Data else { throw ProbeFailure(L10n.s("Could not obtain a persistent Mac identity reference.")) }
         try write(data, service: identityService)
         return try fingerprint(importedIdentity)
     }
 
     static func receiver() throws -> String? {
         guard let data = try read(peerService) else { return nil }
-        guard data.count <= 4096 else { throw ProbeFailure("Eşleştirme kaydı çok büyük.") }
+        guard data.count <= 4096 else { throw ProbeFailure(L10n.s("The pairing record is too large.")) }
         let peer = try JSONDecoder().decode(Peer.self, from: data)
         guard let local = try identity(), peer.version == 1, peer.sender == (try fingerprint(local)) else {
-            throw ProbeFailure("Eşleştirme başka bir Mac kimliğine ait; yeniden onay gerekli.")
+            throw ProbeFailure(L10n.s("The pairing belongs to a different Mac identity; approve the device again."))
         }
         return try normalize(peer.receiver)
     }
 
     static func approve(receiver: String) throws {
-        guard let local = try identity() else { throw ProbeFailure("Önce Mac kimliği hazırlanmalı.") }
+        guard let local = try identity() else { throw ProbeFailure(L10n.s("Prepare the Mac identity first.")) }
         try write(JSONEncoder().encode(Peer(version: 1, sender: fingerprint(local), receiver: normalize(receiver))), service: peerService)
     }
 
@@ -74,10 +74,10 @@ enum PairingStore {
     }
 
     nonisolated static func normalize(_ raw: String) throws -> String {
-        guard raw.utf8.count <= 256 else { throw ProbeFailure("Parmak izi çok uzun.") }
+        guard raw.utf8.count <= 256 else { throw ProbeFailure(L10n.s("The fingerprint is too long.")) }
         let compact = raw.filter { !$0.isWhitespace && $0 != ":" }
         guard compact.utf8.count == 64, compact.utf8.allSatisfy({ (48...57).contains($0) || (65...70).contains($0) || (97...102).contains($0) })
-        else { throw ProbeFailure("Parmak izi 64 hexadecimal karakter olmalı.") }
+        else { throw ProbeFailure(L10n.s("The fingerprint must contain 64 hexadecimal characters.")) }
         return compact.uppercased()
     }
 
@@ -92,7 +92,7 @@ enum PairingStore {
         let status = SecItemCopyMatching(request as CFDictionary, &result)
         if status == errSecItemNotFound { return nil }
         try check(status)
-        guard let data = result as? Data else { throw ProbeFailure("Keychain kaydı okunamadı.") }
+        guard let data = result as? Data else { throw ProbeFailure(L10n.s("Could not read the Keychain record.")) }
         return data
     }
     private static func write(_ data: Data, service: String) throws {
@@ -105,7 +105,7 @@ enum PairingStore {
     }
     private static func check(_ status: OSStatus) throws {
         guard status == errSecSuccess else {
-            throw ProbeFailure("Keychain: \(SecCopyErrorMessageString(status, nil) as String? ?? String(status))")
+            throw ProbeFailure(L10n.s("Keychain: \(SecCopyErrorMessageString(status, nil) as String? ?? String(status))"))
         }
     }
 }

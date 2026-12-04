@@ -14,20 +14,20 @@ parser.add_argument('--destination', type=Path, default=Path.home() / 'Applicati
 args = parser.parse_args()
 source, destination = args.source.resolve(), args.destination.expanduser().resolve()
 if source == destination or source in destination.parents or destination in source.parents:
-    parser.error('Kaynak ve hedef ayrı uygulama klasörleri olmalı.')
+    parser.error('Source and destination must be separate app folders.')
 info = plistlib.loads((source / 'Contents/Info.plist').read_bytes())
 if info.get('CFBundleIdentifier') != 'local.macbridge.sender':
-    parser.error('Kaynak MacBridge uygulaması değil.')
+    parser.error('The source is not a MacBridge app.')
 if subprocess.run(['pgrep', '-x', 'MacBridge'], capture_output=True).returncode == 0:
-    parser.exit(1, 'Önce MacBridge menüsünden Çıkış seçin; açık uygulama güncellenmedi.\n')
+    parser.exit(1, 'Quit MacBridge from its menu first; the running app was not updated.\n')
 subprocess.run(['codesign', '--verify', '--deep', '--strict', str(source)], check=True)
 raw_entitlements = subprocess.run(['codesign', '-d', '--entitlements', ':-', str(source)], check=True, capture_output=True).stdout
 if (plistlib.loads(raw_entitlements) if raw_entitlements.strip() else {}).get('com.apple.security.get-task-allow'):
-    parser.error('Profil uygulaması kurulamaz; normal Release derlemesini seçin.')
+    parser.error('The profiling app cannot be installed; choose the normal Release build.')
 if destination.exists():
     existing = plistlib.loads((destination / 'Contents/Info.plist').read_bytes())
     if existing.get('CFBundleIdentifier') != info['CFBundleIdentifier']:
-        parser.error('Hedefte başka bir uygulama var; üzerine yazılmadı.')
+        parser.error('The destination contains another application; it was not overwritten.')
 destination.parent.mkdir(parents=True, exist_ok=True)
 with tempfile.TemporaryDirectory(prefix='.MacBridge-install-', dir=destination.parent) as temporary:
     temporary = Path(temporary)
@@ -58,4 +58,4 @@ if destination == (Path.home() / 'Applications/MacBridge.app').resolve():
             shutil.rmtree(legacy)
     subprocess.run([register, '-u', str(source)], check=False, capture_output=True)
     subprocess.run([register, '-f', str(destination)], check=True, capture_output=True)
-print('Uygulamayı Finder’dan açabilirsiniz. İzinler ve eşleştirme kayıtları değiştirilmedi.')
+print('Open the app from Finder. Permissions and pairing records were not changed.')

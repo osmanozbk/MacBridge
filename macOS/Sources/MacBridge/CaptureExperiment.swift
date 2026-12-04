@@ -93,11 +93,11 @@ final class CaptureExperiment {
                         break
                     }
                     if let status = self.statistics.failureCode {
-                        self.errorMessage = MediaPipelineError.videoToolbox("kodlama", status).localizedDescription
+                        self.errorMessage = MediaPipelineError.videoToolbox(L10n.s("encoding"), status).localizedDescription
                         break
                     }
                     if self.statistics.invalidFrames > 0 {
-                        self.errorMessage = "Beklenmeyen görüntü biçimi alındı; deney durduruldu."
+                        self.errorMessage = L10n.s("Unexpected image format; the experiment was stopped.")
                         break
                     }
                     if let durationSeconds, self.elapsedSeconds >= durationSeconds { break }
@@ -127,7 +127,7 @@ final class CaptureExperiment {
         let operation = Task { [self] in
             if let pendingStream {
                 do { try await pendingStream.stopCapture() }
-                catch { if errorMessage == nil { errorMessage = "Ekran yakalama durdurulamadı: \(error.localizedDescription)" } }
+                catch { if errorMessage == nil { errorMessage = L10n.s("Could not stop screen capture: \(error.localizedDescription)") } }
             }
             if let pendingOutput {
                 statistics = await withCheckedContinuation { continuation in
@@ -144,7 +144,7 @@ final class CaptureExperiment {
         if pendingOutput != nil {
             hasFinished = true
             if statistics.encodedFrames == 0 && errorMessage == nil {
-                errorMessage = "Hiç kare kodlanmadı. İzni ve sanal ekranı kontrol edin."
+                errorMessage = L10n.s("No frames were encoded. Check the permission and virtual display.")
             }
         }
         isTransitioning = false

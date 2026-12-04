@@ -17,7 +17,7 @@ struct ControlView: View {
                 VStack(spacing: 6) {
                     Label("MacBridge", systemImage: "display.2")
                         .font(.title2.weight(.semibold))
-                    Text("Kablosuz ikinci ekran").font(.callout).foregroundStyle(.secondary)
+                    Text(L10n.s("Wireless second display")).font(.callout).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity)
 
@@ -30,7 +30,7 @@ struct ControlView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Label(message, systemImage: "exclamationmark.triangle")
                             .foregroundStyle(.red).textSelection(.enabled)
-                        Button("Bağlantı yardımı") { showingSetup = true }.buttonStyle(.borderless)
+                        Button(L10n.s("Connection help")) { showingSetup = true }.buttonStyle(.borderless)
                     }
                     .font(.callout).frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -39,9 +39,9 @@ struct ControlView: View {
                 Divider()
                 HStack(alignment: .top, spacing: 8) {
                     Image(systemName: permissionGranted ? "checkmark.shield" : "lock.shield").accessibilityHidden(true)
-                    Text(permissionGranted ? "Ekran izni hazır" : "Paylaşım senin kontrolünde")
+                    Text(permissionGranted ? L10n.s("Screen permission ready") : L10n.s("Sharing is in your control"))
                     Spacer()
-                    Text("Yalnızca ikinci ekran").foregroundStyle(.tertiary)
+                    Text(L10n.s("Second display only")).foregroundStyle(.tertiary)
                 }
                 .font(.caption).foregroundStyle(.secondary)
 
@@ -59,13 +59,13 @@ struct ControlView: View {
         .background { StudioBackdrop().ignoresSafeArea() }
         .toolbar {
             ToolbarItemGroup {
-                Button("Ekran ayarları", systemImage: "slider.horizontal.3") {
+                Button(L10n.s("Display settings"), systemImage: "slider.horizontal.3") {
                     if let url = URL(string: "x-apple.systempreferences:com.apple.Displays-Settings.extension") {
                         NSWorkspace.shared.open(url)
                     }
-                }.help("macOS ekran ayarlarını aç")
-                Button("Kurulum ve yardım", systemImage: "questionmark.circle") { showingSetup = true }
-                    .help("Kurulum ve yardım")
+                }.help(L10n.s("Open macOS display settings"))
+                Button(L10n.s("Setup and help"), systemImage: "questionmark.circle") { showingSetup = true }
+                    .help(L10n.s("Setup and help"))
             }
         }
         .frame(minWidth: 380, minHeight: 520)

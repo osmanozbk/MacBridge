@@ -17,7 +17,7 @@ if (args.Contains("--easy-pairing")) { await EasyPairingChecks.RunAsync(); retur
 
 if (args.Contains("--video-listener")) { await VideoListenerChecks.RunAsync(); return; }
 
-if (args.Contains("--video-protocol")) { VideoReceiveTimingChecks.Run(); await VideoProtocolChecks.RunAsync(); return; }
+if (args.Contains("--video-protocol")) { LocalizationChecks.Run(); VideoReceiveTimingChecks.Run(); await VideoProtocolChecks.RunAsync(); return; }
 
 foreach (var address in new[] { "10.0.0.1", "172.16.0.1", "172.31.255.254", "192.168.1.33" })
     Require(ReceiverProbeServer.IsPrivateIPv4(IPAddress.Parse(address)), address);

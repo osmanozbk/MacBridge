@@ -23,7 +23,7 @@ enum CaptureValidationRun {
             session.start()
             try await waitUntil { !session.isBusy }
             guard session.hasDisplay, session.errorMessage == nil else {
-                throw ValidationFailure(message: session.errorMessage ?? "Sanal ekran açılamadı.")
+                throw ValidationFailure(message: session.errorMessage ?? L10n.s("Could not open the virtual display."))
             }
             stage = "permission"
             guard CGPreflightScreenCaptureAccess() else { throw MediaPipelineError.permissionRequired }
@@ -44,7 +44,7 @@ enum CaptureValidationRun {
             session.startExperiment(frameRate: configuration.frameRate, durationSeconds: configuration.durationSeconds)
             try await waitUntil { !session.isBusy }
             guard session.experiment.isRunning else {
-                throw ValidationFailure(message: session.experiment.errorMessage ?? "Deney başlamadı.")
+                throw ValidationFailure(message: session.experiment.errorMessage ?? L10n.s("The experiment did not start."))
             }
             emit(Progress(elapsedSeconds: 0, statistics: session.experiment.statistics,
                           thermalState: thermalLabel(ProcessInfo.processInfo.thermalState)))
@@ -65,7 +65,7 @@ enum CaptureValidationRun {
             var lastProgress = 0
             while session.experiment.isRunning || session.experiment.isTransitioning {
                 guard ContinuousClock.now < deadline else {
-                    throw ValidationFailure(message: "Doğrulama zaman aşımına uğradı.")
+                    throw ValidationFailure(message: L10n.s("Validation timed out."))
                 }
                 maximumThermalState = max(maximumThermalState, ProcessInfo.processInfo.thermalState.rawValue)
                 let elapsed = session.experiment.elapsedSeconds
@@ -80,18 +80,18 @@ enum CaptureValidationRun {
             try await waitUntil { !session.isBusy }
             if let error = session.experiment.errorMessage { throw ValidationFailure(message: error) }
             guard session.experiment.statistics.encodedFrames > 0 else {
-                throw ValidationFailure(message: "Kodlanmış görüntü alınamadı.")
+                throw ValidationFailure(message: L10n.s("No encoded image was received."))
             }
             if configuration.interruptAfterSeconds != nil || configuration.expectSystemPause {
                 let observed = configuration.changeDisplayMode
                     ? session.displayChangeStopCount > initialDisplayChangeCount
                     : session.systemPauseCount > initialPauseCount
                 guard observed, !session.hasDisplay else {
-                    throw ValidationFailure(message: "Sistem olayı oturumu tamamen durdurmadı.")
+                    throw ValidationFailure(message: L10n.s("The system event did not fully stop the session."))
                 }
             } else {
                 guard session.experiment.elapsedSeconds == configuration.durationSeconds else {
-                    throw ValidationFailure(message: "Deney süre dolmadan durdu; uzun test tamamlanmadı.")
+                    throw ValidationFailure(message: L10n.s("The experiment stopped early; the long test did not complete."))
                 }
             }
             stage = "complete"
@@ -130,7 +130,7 @@ enum CaptureValidationRun {
         let deadline = ContinuousClock.now.advanced(by: timeout)
         while !condition() {
             guard ContinuousClock.now < deadline else {
-                throw ValidationFailure(message: "Doğrulama zaman aşımına uğradı.")
+                throw ValidationFailure(message: L10n.s("Validation timed out."))
             }
             try await Task.sleep(for: .milliseconds(100))
         }
@@ -147,10 +147,10 @@ enum CaptureValidationRun {
         guard id != 0, id != CGMainDisplayID(), CGDisplayIsInMirrorSet(id) == 0,
               let modes = CGDisplayCopyAllDisplayModes(id, nil) as? [CGDisplayMode],
               let mode = modes.first(where: { $0.width == 1280 && $0.height == 720 }) else {
-            throw ValidationFailure(message: "Test için sanal ekran modu bulunamadı.")
+            throw ValidationFailure(message: L10n.s("No virtual display mode was found for the test."))
         }
         guard CGDisplaySetDisplayMode(id, mode, nil) == .success else {
-            throw ValidationFailure(message: "Sanal ekran modu değiştirilemedi.")
+            throw ValidationFailure(message: L10n.s("Could not change the virtual display mode."))
         }
     }
 

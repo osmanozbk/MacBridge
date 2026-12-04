@@ -37,7 +37,7 @@ internal static class VideoReceiveTimingChecks
         timing.BeginFrame(2, Ticks(300));
         var queuedFailure = timing.GetSnapshot();
         Require(queuedFailure.CurrentSequence == 2 && queuedFailure.LastWrittenSequence == 1);
-        Require(queuedFailure.Stage == "kuyruk" && Near(queuedFailure.LastQueue, 300));
+        Require(queuedFailure.Stage == "queue" && Near(queuedFailure.LastQueue, 300));
         Require(queuedFailure.LastDecoder == 0 && queuedFailure.LastWrite == 0);
         Console.WriteLine("PASS: bounded video timings retain partial decode/write stages, sequence zero, last frame and independent maxima");
     }

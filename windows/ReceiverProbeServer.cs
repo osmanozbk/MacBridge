@@ -52,7 +52,7 @@ internal static class ReceiverProbeServer
                                            Func<SslStream, CancellationToken, Task>? receive = null)
     {
         if (!IsPrivateIPv4(address) && !IPAddress.IsLoopback(address))
-            throw new ArgumentException("Özel bir yerel IPv4 adresi seçin.");
+            throw new ArgumentException(L10n.S("Choose a private local IPv4 address."));
         cancellation.ThrowIfCancellationRequested();
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
         if (receive == null) deadline.CancelAfter(ListenDuration);
@@ -70,10 +70,10 @@ internal static class ReceiverProbeServer
                     advertisement = await ReceiverAdvertisement.StartAsync(address, (ushort)port,
                     certificate.GetCertHashString(HashAlgorithmName.SHA256), false, token).ConfigureAwait(false);
                 }
-                catch (System.ComponentModel.Win32Exception) { progress.Report(new("Cihaz keşfi açılamadı; elle IP ile bağlantı kullanılabilir.")); }
+                catch (System.ComponentModel.Win32Exception) { progress.Report(new(L10n.S("Could not start device discovery; you can connect manually using the IP address."))); }
             }
-            var lifetime = receive == null ? $"en fazla {ListenDuration.TotalMinutes:0} dakika" : "Durdur ile kapat";
-            progress.Report(new($"{(receive == null ? "TLS deneyi" : "Görüntü alıcısı")} hazır · {address}:{port} · {lifetime}",
+            var lifetime = receive == null ? L10n.F($"up to {ListenDuration.TotalMinutes:0} minutes") : L10n.S("Choose Stop to close");
+            progress.Report(new(L10n.F($"{(receive == null ? L10n.S("TLS test") : L10n.S("Video receiver"))} ready · {address}:{port} · {lifetime}"),
                 certificate.GetCertHashString(HashAlgorithmName.SHA256), ProbeUpdateKind.Listening));
             // Rejected clients must not exhaust the daily receiver's readiness.
             // The single handshake, backlog and delay still bound resource use.
@@ -106,30 +106,30 @@ internal static class ReceiverProbeServer
                         AllowRenegotiation = false
                     }, timeout.Token).ConfigureAwait(false);
                     if (approvedMac != null && (Volatile.Read(ref clientAccepted) != 1 || tls.RemoteCertificate == null))
-                        throw new AuthenticationException("Eşleştirilmiş Mac kimliği gerekli.");
+                        throw new AuthenticationException(L10n.S("A paired Mac identity is required."));
                     if (receive != null)
                     {
-                        if (approvedMac == null) throw new AuthenticationException("Video için kayıtlı Mac kimliği gerekli.");
+                        if (approvedMac == null) throw new AuthenticationException(L10n.S("Video requires a saved Mac identity."));
                         await receive(tls, token).ConfigureAwait(false);
                     }
                     else
                     {
                         await tls.WriteAsync(approvedMac == null ? Reply : "MBP2"u8.ToArray(), timeout.Token).ConfigureAwait(false);
                         await tls.FlushAsync(timeout.Token).ConfigureAwait(false);
-                        progress.Report(new($"{(approvedMac == null ? "TLS" : "Karşılıklı TLS")} deneyi tamamlandı · {tls.SslProtocol} · görüntü gönderilmedi"));
+                        progress.Report(new(L10n.F($"{(approvedMac == null ? "TLS" : L10n.S("Mutual TLS"))} test completed · {tls.SslProtocol} · no video was sent")));
                     }
                 }
                 catch (Exception error) when (error is AuthenticationException or IOException or OperationCanceledException or TimeoutException or System.Runtime.InteropServices.COMException or DllNotFoundException or EntryPointNotFoundException)
                 {
                     token.ThrowIfCancellationRequested();
                     progress.Report(new(error is OperationCanceledException
-                        ? "Bağlantı 5 saniyede doğrulanamadı; yeni bağlantı bekleniyor."
-                        : $"TLS bağlantısı başarısız: {error.GetBaseException().Message}" +
+                        ? L10n.S("The connection could not be verified within 5 seconds; waiting for a new connection.")
+                        : L10n.F($"TLS connection failed: {error.GetBaseException().Message}") +
                           (error.Data["VideoTiming"] is string timing ? "\n" + timing : ""), Kind: ProbeUpdateKind.Error));
                 }
                 await Task.Delay(250, token).ConfigureAwait(false);
             }
-            progress.Report(new("Bağlantı denemesi sınırına ulaşıldı; TLS deneyi durdu.", Kind: ProbeUpdateKind.Error));
+            progress.Report(new(L10n.S("The connection attempt limit was reached; the TLS test stopped."), Kind: ProbeUpdateKind.Error));
         }
         finally { listener.Stop(); if (advertisement != null) await advertisement.DisposeAsync(); }
     }

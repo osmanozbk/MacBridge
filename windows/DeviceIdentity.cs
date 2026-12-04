@@ -36,12 +36,12 @@ internal static class DeviceIdentity
         using var store = new X509Store(StoreName.My, StoreLocation.CurrentUser);
         store.Open(OpenFlags.ReadWrite);
         var matches = store.Certificates.Where(c => c.FriendlyName == StoreLabel).ToArray();
-        if (matches.Length > 1) throw new CryptographicException("Birden fazla MacBridge kimliği bulundu; otomatik seçim yapılmadı.");
+        if (matches.Length > 1) throw new CryptographicException(L10n.S("Multiple MacBridge identities were found; no identity was selected automatically."));
         if (matches.Length == 1)
         {
             var saved = matches[0];
             if (!saved.HasPrivateKey || saved.NotAfter.ToUniversalTime() <= DateTime.UtcNow)
-            { saved.Dispose(); throw new CryptographicException("Kayıtlı Windows kimliği kullanılamıyor; kimlik sessizce değiştirilmedi."); }
+            { saved.Dispose(); throw new CryptographicException(L10n.S("The saved Windows identity is unusable; it was not replaced silently.")); }
             return saved;
         }
         using var generated = CreateServer();
@@ -68,10 +68,10 @@ internal static class CertificatePin
 {
     internal static string Normalize(string value)
     {
-        if (value.Length > 256) throw new FormatException("Parmak izi çok uzun.");
+        if (value.Length > 256) throw new FormatException(L10n.S("The fingerprint is too long."));
         var compact = string.Concat(value.Where(c => !char.IsWhiteSpace(c) && c != ':'));
         if (compact.Length != 64 || !compact.All(char.IsAsciiHexDigit))
-            throw new FormatException("Parmak izi 64 hexadecimal karakter olmalı.");
+            throw new FormatException(L10n.S("The fingerprint must contain 64 hexadecimal characters."));
         return compact.ToUpperInvariant();
     }
 
