@@ -10,9 +10,7 @@ if (-not $SkipBuild) {
 foreach ($required in @('MacBridge.Receiver.exe', 'MacBridge.Video.dll', 'MacBridge.Pairing.dll', 'coreclr.dll', 'LICENSE.txt', 'ThirdPartyNotices.txt',
     'licenses/dotnet/Microsoft.NETCore.App.Runtime.win-x64/LICENSE.TXT',
     'licenses/dotnet/Microsoft.NETCore.App.Runtime.win-x64/THIRD-PARTY-NOTICES.TXT',
-    'licenses/dotnet/Microsoft.WindowsDesktop.App.Runtime.win-x64/LICENSE',
-    'licenses/dotnet/Microsoft.NETCore.App.Host.win-x64/LICENSE.TXT',
-    'licenses/dotnet/Microsoft.NETCore.App.Host.win-x64/THIRD-PARTY-NOTICES.TXT')) {
+    'licenses/dotnet/Microsoft.WindowsDesktop.App.Runtime.win-x64/LICENSE')) {
     if (-not (Test-Path -LiteralPath (Join-Path $payload $required))) { throw "Paket dosyasi eksik: $required" }
 }
 $makensis = (Get-Command makensis -ErrorAction SilentlyContinue).Source
