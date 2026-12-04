@@ -16,3 +16,6 @@ MBPAIR int MBPairCode(void* handle, uint32_t* code);
 MBPAIR int MBPairConfirm(void* handle);
 MBPAIR int MBPairEncrypt(void* handle, const uint8_t* input, int length, uint8_t* output, int capacity);
 MBPAIR int MBPairDecrypt(void* handle, const uint8_t* input, int length, uint8_t* output, int capacity);
+#ifdef __APPLE__
+MBPAIR int MBIdentityCreate(const char* password, uint8_t* output, int capacity);
+#endif

@@ -24,6 +24,18 @@ enum PairingStore {
         return (result as! SecIdentity)
     }
 
+    static func prepareIdentity() async throws -> SecIdentity {
+        if let saved = try identity() { return saved }
+        var generated = try await Task.detached(priority: .userInitiated) { try SenderIdentity.generate() }.value
+        defer { generated.pfx.resetBytes(in: 0..<generated.pfx.count) }
+        try Task.checkCancellation()
+        // Another pairing window may have completed while generation was off-actor.
+        if let saved = try identity() { return saved }
+        _ = try importIdentity(pfx: generated.pfx, password: generated.password)
+        guard let saved = try identity() else { throw ProbeFailure("Mac kimliği kaydedilemedi.") }
+        return saved
+    }
+
     static func importIdentity(pfx: Data, password: String) throws -> String {
         guard try identity() == nil else { throw ProbeFailure("Mac kimliği zaten var; otomatik olarak değiştirilmedi.") }
         var imported: CFArray?

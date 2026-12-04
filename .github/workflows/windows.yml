@@ -39,7 +39,7 @@ jobs:
           '@ | Set-Content build/pairing-native/CMakeCache.txt
           Set-Content build/pairing-native/stale-cache-marker.txt 'must be removed with incompatible generated files'
       - name: Build native decoder and WPF receiver
-        run: dotnet publish windows/MacBridge.Receiver.csproj -c Release -r win-x64 --self-contained false -o build/windows-x64
+        run: dotnet publish windows/MacBridge.Receiver.csproj -c Release -r win-x64 --self-contained true -o build/windows-x64
       - name: Check stale cache cleanup and matching cache preservation
         if: inputs.verify_cache_migration
         shell: pwsh
@@ -86,6 +86,26 @@ jobs:
               $result = [VideoBoundary]::MBVideoCreateWithFrameRate([IntPtr]::Zero, $fps, [ref]$decoder)
               if ($result -ge 0 -or $decoder -ne [IntPtr]::Zero) { throw 'Invalid window/FPS was accepted' }
           }
+      - name: Package standalone installer and portable ZIP
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) {
+              choco install nsis --version=3.11 -y --no-progress
+              if ($LASTEXITCODE -ne 0) { throw 'NSIS kurulumu basarisiz.' }
+          }
+          & .\windows\package.ps1 -SkipBuild
+          if ($LASTEXITCODE -ne 0) { throw 'Windows paketleme basarisiz.' }
+      - name: Check clean install, reinstall and uninstall
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem build/distribution/*-Setup.exe | Select-Object -First 1
+          & .\windows\test-installation.ps1 -Setup $setup.FullName
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: MacBridge-Windows-installers
+          path: build/distribution/
+          retention-days: 7
+          if-no-files-found: error
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: MacBridge-Receiver-win-x64
