@@ -65,8 +65,11 @@ internal static class ReceiverProbeServer
         {
             if (receive != null && OperatingSystem.IsWindows() && !IPAddress.IsLoopback(address))
             {
-                try { advertisement = await ReceiverAdvertisement.StartAsync(address, (ushort)port,
-                    certificate.GetCertHashString(HashAlgorithmName.SHA256), false, token).ConfigureAwait(false); }
+                try
+                {
+                    advertisement = await ReceiverAdvertisement.StartAsync(address, (ushort)port,
+                    certificate.GetCertHashString(HashAlgorithmName.SHA256), false, token).ConfigureAwait(false);
+                }
                 catch (System.ComponentModel.Win32Exception) { progress.Report(new("Cihaz keşfi açılamadı; elle IP ile bağlantı kullanılabilir.")); }
             }
             var lifetime = receive == null ? $"en fazla {ListenDuration.TotalMinutes:0} dakika" : "Durdur ile kapat";
