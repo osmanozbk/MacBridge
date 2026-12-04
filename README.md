@@ -1,96 +1,80 @@
 # MacBridge
 
-Mac masaüstünü aynı yerel ağdaki Windows bilgisayarın monitörüne genişleten native bir geliştirme/önizleme uygulaması. Ana hedef, Mac üzerinde düşük pil, CPU ve bellek maliyetidir.
+Windows bilgisayarını Mac’inin ikinci ekranı olarak kullan. MacBridge, Mac’te oluşturduğu genişletilmiş masaüstünü aynı yerel ağdaki Windows alıcısına aktarır. Uygulamalar, klavye ve trackpad Mac’te kalır.
 
-Mac ana bilgisayardır; ikinci ekrandaki uygulamalar da Mac'te çalışır. Windows yalnızca görüntüyü alıp gösterir. Mac'in klavyesi ve trackpad'i kullanılır. Ethernet ve Wi-Fi ile gerçek cihaz aktarımı denendi.
+Mac tarafında düşük pil, CPU ve bellek tüketimi önceliklidir. Görüntü dosyaya kaydedilmez; bulut hesabı, telemetri veya aracı sunucu yoktur.
 
-## Kişisel kullanım sürümü
+## Nasıl çalışır?
 
-Mevcut işlevler kişisel günlük kullanım için sabitlendi. Kullanıcı kararıyla yeni uzun test kampanyası açılmayacak; somut sorunlar kullanım sırasında ele alınacak. 0.1.9 ile ilk kurulum ve bağımsız paket hazırlığı eklendi. Mac DMG/ZIP paketleri Developer ID ile imzalandı ve Apple noter onayından geçti; Windows paketi imzasız önizlemedir. [Aç ve bağlan — kısa rehber](docs/personal-use.md).
+- Mac’te 1920 × 1080 sanal ekran oluşturulur. ScreenCaptureKit görüntüyü yakalar, VideoToolbox donanım H.264 kodlamasını yapar.
+- Windows alıcısı görüntüyü Media Foundation ve Direct3D 11 ile gösterir. **F11** tam ekranı açar, **Esc** geri döndürür.
+- Cihazlar yerel ağda bulunur. İlk bağlantıda iki ekrandaki kısa kod karşılaştırılıp onaylanır; sonraki bağlantılarda IP veya parmak izi taşımak gerekmez.
+- Görüntü, kayıtlı cihaz kimlikleriyle karşılıklı TLS üzerinden aktarılır. Bağlantı kesildiğinde, Mac kilitlendiğinde veya uykuya geçtiğinde oturum durur; kendiliğinden yeniden başlamaz.
 
-## Mevcut durum
+## Durum ve gereksinimler
 
-- Mac'te 1920 × 1080 sanal genişletilmiş ekran, ScreenCaptureKit yakalama ve donanım VideoToolbox H.264 kodlama uygulanmıştır.
-- Windows'ta .NET 10/WPF arayüzü, Media Foundation/Direct3D 11 video ve F11/Esc tam ekran vardır. Gerçek görüntü ve Wi-Fi laptopta 30 dakikalık tek oturum doğrulandı; ortalama 47.5 FPS. GPU/netlik/gecikme ve bağlantı döngüsü kabulü açık.
-- Yerel cihaz keşfi ve iki tarafta aynı kısa kodun onayıyla ilk eşleştirme çalışır. Kayıtlı cihaza normal bağlantıda IP veya parmak izi taşınmaz. Video hattı pin doğrulamalı karşılıklı TLS kullanır.
-- Günlük aktarımda 30 dakika veya başka bir toplam süre kotası yoktur. Kullanıcı durdurması, bağlantı hatası veya kilit/uyku gibi olaylarda kapanır; kendiliğinden yeniden başlamaz. Gerçek kilit ve Ethernet kopması sınandı; gerçek uyku/uyanma ve izin geri çekme kabulü açık.
-- Mac 0.1.9'de sade kontrol penceresi, menü çubuğu, ilk kullanım rehberi, yardım ve kalıcı görünüm tercihi vardır. Yerel kişisel installer ve Developer ID imzalı, Apple noter onaylı DMG/ZIP hazırdır; başka temiz Mac üzerinde kurulum kabulü henüz yapılmadı.
+**0.1.9 kişisel kullanım/önizleme sürümüdür.** Wi-Fi ve Ethernet üzerinden gerçek aktarım denendi. Wi-Fi laptopta 30 dakikalık koşu 85.514 alınan ve gösterilen kareyle tamamlandı; ortalama 47,5 FPS. Gerçek akıcılık ağ, içerik ve donanıma bağlıdır. [Ölçüm kaydı](docs/wifi-long-validation-20261203.md).
 
-Ana hedef Mac üzerinde düşük pil, CPU ve bellek maliyetidir. Bu aşamada 50–60 FPS yeterlidir; sabit 60 için ek kuyruk/yük oluşturulmaz. Kısa testlerde hedefe ulaşan ve altında kalan koşular vardır. Uzun enerji/pil ölçümü ve sayısal ürün bütçeleri henüz tamamlanmadı. Güvenlik performans uğruna kapatılmaz.
+| Platform | Gereksinim ve sınır |
+| --- | --- |
+| Mac gönderici | Paket Apple Silicon içindir. Derleme hedefi macOS 14+; sanal ekran için private `CGVirtualDisplay` kullanılır. Bütün macOS sürümlerinde uyumluluk doğrulanmadı. |
+| Windows alıcı | x64; gerçek cihaz denemeleri Windows 11 üzerinde yapıldı. Media Foundation/Direct3D 11 ve uygun ekran sürücüsü gerekir. |
+| Ağ | Aynı yerel ağ; Wi-Fi veya Ethernet. İnternet üzerinden bağlantı desteklenmez. |
 
-Güncel durum: **[kişisel kullanım planı ve ertelenen kontroller](docs/work-plan.md)**. Son aktarım sonucu: [3 Aralık Wi-Fi laptop, 30 dakika](docs/wifi-long-validation-20261203.md). [Kurulum öncesi ürün çalışması](docs/product-beta.md).
+Mac DMG/ZIP, Developer ID ile imzalanmış ve Apple noter onayından geçmiştir. Windows Setup/ZIP, .NET runtime ve native DLL’leri içerir; paketler henüz imzasızdır. Herkese açık binary Release yayını henüz yoktur. [Paketleme ve doğrulama](docs/installation-release.md).
 
-## Mac'i derleme ve kurma
+Ses, uzaktan klavye/fare, çoklu alıcı, HDR/4K ve tarayıcı alıcısı kapsam dışındadır. Farklı GPU/DPI koşulları, gerçek uyku/izin geri çekme ve uzun pil karşılaştırmaları tamamlanmadı. [Bilinen sınırlar ve kalan işler](docs/work-plan.md).
 
-Komutlar depo kökünde çalışır. Mevcut proje Swift tools 6.2+, Xcode ve CMake 3.25+ ister. Derleme hedefi macOS 14'tür; private sanal ekran API'si nedeniyle bu alt sınır bütün macOS sürümlerinde ürün desteği garantisi değildir. Gerçek test ortamları ilgili doğrulama belgelerinde kayıtlıdır.
+## Bağlanma
+
+1. Windows alıcısında ilk kullanım için **Mac ile eşleştir…** seç.
+2. Mac’te MacBridge’i aç. Gerekirse **Ekran izni ver…** üzerinden macOS ekran kaydı iznini ver; yerel ağ izni istenirse onayla.
+3. **Ekran ekle…** ile Windows bilgisayarını bul. İki cihazdaki kodu karşılaştırıp ikisinde de onayla.
+4. Sonraki kullanımlarda Windows’ta **Bağlantıya hazır ol**, Mac’te **Ekran ekle…** seç.
+5. Mac pencerelerini ikinci masaüstüne taşı. Bitirince **Bağlantıyı kes** seç; sanal ekran da kaldırılır.
+
+Mac penceresini kapatmak uygulamayı kapatmaz; menü çubuğundan yeniden açabilir veya **Çıkış** seçebilirsin. Aynı anda tek Windows bilgisayarı kaydedilir. [Kullanım ve bağlantı yardımı](docs/personal-use.md).
+
+## Kaynaktan derleme
+
+### Mac
+
+Xcode, Swift tools 6.2+ ve CMake 3.25+ gerekir. İlk derleme eşleştirme bileşenlerinin sabitlenmiş kaynaklarını indirir.
 
 ```sh
+git clone https://github.com/osmanozbk/MacBridge.git
+cd MacBridge
 sh scripts/build-macos.sh
-```
-
-Mac, ilk eşleştirmede eksik cihaz kimliğini uygulama içinde oluşturup Keychain'e kaydeder. Mevcut kimlik değiştirilmez. Mac'te .NET, terminal komutu veya sertifika dosyası kurulumu gerekmez.
-
-```sh
 open build/macos.noindex/MacBridge.app
 ```
 
-CMake yoksa yalnız geliştirme aracı olarak `python3 -m pip install --target build/pairing-tools cmake==4.1.2` kullanılabilir. Çalışan uygulama Python veya CMake gerektirmez. İlk native eşleştirme derlemesi mevcut açık kaynak bileşenlerini indirebilir; kaynak/lisans kaydı [pairing/README.md](pairing/README.md) içindedir.
+Yerel Apple Development kimliği yoksa derleme ad-hoc imzalanır; bu, resmî dağıtım imzasının yerine geçmez. İlk eşleştirmede cihaz kimliği uygulama içinde hazırlanıp Keychain’e kaydedilir; son kullanıcı için .NET veya sertifika dosyası kurulumu gerekmez. [Mac geliştirme](docs/development.md), [kurulum](docs/macos-installation.md).
 
-Kişisel kurulum ve paketleme:
+### Windows
 
-```sh
-# Önce açık MacBridge'den Çıkış seç.
-python3 scripts/install-macos.py
-python3 scripts/package-macos.py
+.NET 10 **x64 SDK**, Visual Studio veya Build Tools içindeki **Desktop development with C++**, Windows SDK ve CMake araçları gerekir. Bunlar hazır paketi çalıştırmak için gerekli değildir.
+
+```powershell
+git clone https://github.com/osmanozbk/MacBridge.git
+cd MacBridge
+dotnet run --project .\windows\MacBridge.Receiver.csproj -c Release
 ```
 
-Installer `~/Applications/MacBridge.app` altına kurar; DMG/ZIP `build/distribution` altında oluşur. İmza, izin kimliği, paket doğrulaması ve Developer ID/notarization sınırları: [Mac kurulum rehberi](docs/macos-installation.md). Gatekeeper veya sistem güvenlik izinleri script'lerle devre dışı bırakılmaz.
+Native DLL’ler ilk derlemede hazırlanır. [Windows kurulum ve geliştirme rehberi](windows/README.md).
 
-## İki cihazı bağlama
-
-1. Windows alıcısını [Windows rehberine](windows/README.md) göre aç; iki cihaz aynı yerel ağda olsun.
-2. MacBridge'de gerekiyorsa **Ekran izni ver…** ile macOS ekran kaydı iznini hazırla. Yerel ağ izni istenirse macOS üzerinden ver. Yeniden açılması gerekiyorsa uygulamayı kapat/aç.
-3. İlk kullanımda Windows'ta **Mac ile eşleştir…**, Mac'te **Ekran ekle…** seç. Bilgisayarını bulup iki ekrandaki kısa kodu karşılaştır ve iki tarafta onayla.
-4. Sonraki bağlantılarda Windows’ta **Bağlantıya hazır ol**'a basıp Mac'te kayıtlı bilgisayarını seç. Aynı kimlik korunuyorsa tekrar kod gerekmez.
-5. Mac uygulamalarını ikinci masaüstüne taşı. Mac'te **Bağlantıyı kes** (menüde **Aktarımı durdur**) sanal ekranı da kaldırır. Kilit/uyku/kopma sonrası devam etmek için açıkça yeniden bağlan.
-
-Mac kontrol penceresi kapansa da uygulama menü çubuğunda kalır; tamamen kapatmak için **Çıkış** kullanılır. Ekran ekleme dışında boşta sürekli cihaz taraması yapılmaz. Yeni Windows bilgisayar farklı kimliktir ve yeniden eşleştirme gerektirir.
-
-## Tanılama ve testler
-
-Mac ve Windows günlük arayüzleri geliştirme kontrollerini varsayılan gizler. Normal arayüz FPS seçimi/bilgisi sunmaz; günlük bağlantı 60 FPS üst sınırını kullanır, eski kayıtlı 30 tercihi okunmaz. **Araçlar ve tanılama** günlük pencerede ve menü çubuğunda gizlidir; kodu korunur ve yalnız `MACBRIDGE_DEVELOPER_TOOLS=1` ile açıkça etkinleştirilir. Bu modda manuel IP/parmak izi, sanal ekran ve 30/60 FPS yerel deneyleri bulunur. Yerel deney 30 saniyede durur, görüntüyü dosyaya yazmaz veya ağa göndermez. Günlük Windows aktarımından ayrıdır. Geliştirici doğrulama seçenekleriyle daha uzun süreli kontrollere izin verilir. [Günlük kullanım ve test limitleri denetimi](docs/continuous-session.md#3-aralık--günlük-kullanım-limitlerinin-denetimi).
+## Geliştirme
 
 ```sh
 swift test --package-path macOS --configuration release
+python3 -m unittest discover -s tests -p 'test_*.py'
 ```
 
-Donanım, ekran ve birlikte çalışabilirlik testleri açık ortam değişkenleri gerektirir; varsayılan pakette atlanmaları bu özelliklerin doğrulandığı anlamına gelmez. Gerçek ekranı etkileyen testler ve komutlar: [geliştirme rehberi](docs/development.md). Mac üzerindeki .NET/localhost veya çapraz derleme, gerçek Windows arayüzü/GPU testi değildir.
+Donanım, ekran ve birlikte çalışabilirlik testleri ayrıca etkinleştirilir. Geliştirici araçları günlük arayüzde gizlidir; `MACBRIDGE_DEVELOPER_TOOLS=1` ile açılır. Günlük aktarımda toplam süre kotası yoktur; süreli deneyler ayrı geliştirici modlarıdır.
 
-## Sade proje yapısı
+Kaynaklar `macOS/`, `windows/` ve yalnız ilk kimlik/eşleştirme için kullanılan `pairing/` altında bulunur. [Mimari](docs/architecture.md), [performans yöntemi](docs/performance.md), [belge dizini](docs/README.md).
 
-```text
-macOS/       SwiftUI gönderici, medya hattı, ayrı Objective-C sanal ekran köprüsü
-windows/     WPF alıcı ve native Media Foundation/Direct3D decoder
-pairing/     Yalnız ilk eşleştirme için yerel UKEY2 köprüsü
-tests/       Protokol, eşleştirme, kurulum ve ölçüm kontrolleri
-scripts/     Derleme, paketleme ve yerel doğrulama araçları
-docs/        Kararlar, güncel plan ve gerçek ölçüm kayıtları
-```
+## Katkı ve lisans
 
-Ek sunucu projesi, bulut, telemetri ve otomatik güncelleme yoktur. Derleme çıktıları, anahtarlar ve ham deney kayıtları repoya eklenmez.
+Katkılar için [CONTRIBUTING.md](CONTRIBUTING.md), güvenlik açıkları için [SECURITY.md](SECURITY.md) yönergelerini kullan.
 
-## Belgeler
-
-- [Güncel iş planı](docs/work-plan.md), [mimari](docs/architecture.md), [güvenlik](docs/security.md).
-- [Performans yöntemi](docs/performance.md), [Mac kaynak ölçümleri](docs/mac-resource-validation.md), [enerji sınırları](docs/energy-validation.md).
-- [Kolay eşleştirme](docs/easy-pairing.md), [kalıcı kimlik/mTLS](docs/pairing.md), [video protokolü](docs/video-stream.md).
-- [Sürekli oturum](docs/continuous-session.md), [kopma](docs/disconnection-validation.md), [kilit/oturum olayları](docs/session-lifecycle.md).
-- [Önceki altı adım](docs/next-steps.md) ve [aşamalar](docs/roadmap.md) tarihsel kayıtlardır; eski kutular güncel eksik listesi yerine kullanılmaz.
-
-GitHub deposu: [osmanozbk/MacBridge](https://github.com/osmanozbk/MacBridge).
-
-## Lisans ve katkı
-
-Ana proje [MIT lisanslıdır](LICENSE). İlk eşleştirme bileşenlerinin ayrı lisansları [pairing/README.md](pairing/README.md) içinde kayıtlıdır ve `ThirdPartyNotices.txt` olarak paketlenir. Katkı için [CONTRIBUTING.md](CONTRIBUTING.md), güvenlik bildirimi için [SECURITY.md](SECURITY.md), yayın öncesi inceleme için [açık kaynak notu](docs/open-source.md).
-
-Kurulabilir 0.1.9 paketlerinin akışı ve doğrulama sınırları: [kurulum sürümü](docs/installation-release.md).
+Ana proje [MIT lisanslıdır](LICENSE). UKEY2, BoringSSL, Protobuf ve Abseil kendi lisanslarını korur; paketlere üçüncü taraf lisans metinleri eklenir. Kaynak, sürüm ve lisans bilgileri [pairing/README.md](pairing/README.md) içindedir.
