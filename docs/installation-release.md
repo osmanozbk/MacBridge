@@ -20,7 +20,7 @@ DMG ve ZIP `build/distribution` içindedir. Mac'te .NET yardımcısı artık nor
 
 ### Genel dağıtım imzası
 
-Developer ID Application adı `MACBRIDGE_SIGNING_IDENTITY` ile açıkça verildiğinde build script hardened runtime ve secure timestamp kullanır. Apple Development/ad-hoc yerel önizlemesi bu dağıtım imzası yerine geçmez. Mevcut Mac'te uygun Developer ID ve notary Keychain profili olmadan Apple'a dosya gönderilmez.
+Developer ID Application adı veya SHA-1 kimliği `MACBRIDGE_SIGNING_IDENTITY` ile açıkça verildiğinde build script hardened runtime ve secure timestamp kullanır. Kimlik önce Keychain listesinden çözülür; codesign'e SHA-1 verilir, böylece sertifika adındaki Türkçe karakterler komutun kimliği bulmasını engellemez. Apple Development/ad-hoc yerel önizlemesi bu dağıtım imzası yerine geçmez. Uygun Developer ID ve notary Keychain profili olmadan Apple'a dosya gönderilmez.
 
 ```sh
 MACBRIDGE_SIGNING_IDENTITY='Developer ID Application: ...' sh scripts/build-macos.sh
@@ -28,6 +28,14 @@ sh scripts/notarize-macos.sh NOTARY_KEYCHAIN_PROFILE
 ```
 
 İkinci komut Developer ID imzasını doğrular, uygulamayı Apple'a ZIP olarak gönderir, bileti uygulamaya ekler; paketleri yeniden oluşturur, DMG'yi de notarize/staple eder ve son SHA-256 manifestini günceller. Parola/API anahtarı komut satırına konmaz; notarytool Keychain profili önceden geliştirici tarafından hazırlanmalıdır. Apple hesabı/üyelik satın alma bu script'in işi değildir. Notarization hizmeti veya private CGVirtualDisplay uyumluluğu gerçek koşu olmadan geçmiş sayılmaz.
+
+İlk noter hesabı kurulumu geliştiricinin kendi Terminal'inde yapılır:
+
+```sh
+xcrun notarytool store-credentials MacBridge-Notary --apple-id APPLE_ACCOUNT_EMAIL --team-id DEVELOPER_TEAM_ID
+```
+
+Yer tutucular kendi hesap bilgileriyle değiştirilir. `--password` verilmez: araç parolayı gizli istemde sorar. Apple hesabının ana parolası yerine [uygulamaya özel parola](https://support.apple.com/en-us/102654) kullanılır; parola sohbete, repoya veya komut geçmişine yazılmaz. Varsayılan doğrulama başarılı olduğunda profil Keychain'e kaydedilir. Sonraki notarization komutu bu profil adını kullanır. Kaynak: [Apple komut satırı noter akışı](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow), 4 Aralık 2026; ZIP/app ve DMG bileti ayrı doğrulanır. SDK veya minimum macOS hedefi değiştirilmedi.
 
 ## Windows
 
@@ -58,3 +66,5 @@ Spotlight `mdfind` ve Launch Services sorguları güncelleme sonrası yalnız `~
 Mac DMG/ZIP oluşturuldu; ZIP içindeki sürüm, lisans bildirimleri ve iki paketin manifest boyut/SHA-256 değerleri doğrulandı. Mevcut Developer ID Application kimliği sayısı 0; notarization yapılmadı ve Apple'a dosya yüklenmedi. Paket kişisel önizleme geliştirme imzasını taşır. Windows [CI 47375865096](https://github.com/osmanozbk/MacBridge/actions/runs/47375865096), `a531bd2`, bütünüyle geçti: self-contained native/WPF publish, NSIS Setup ve portable ZIP, temiz CI kullanıcısında boşluklu yola kurulum, aynı yola yeniden kurulum, kaldırma ve ilgisiz dosyanın korunması. Schannel, kısa kod, DNS-SD ve mevcut WPF/native sınır kontrolleri de geçti. Kullanıcı cihazında installer görsel akışı ve gerçek GPU aktarımı yeniden denenmedi.
 
 Kullanıcı aktif Apple Developer üyeliğini bildirdi. Xcode → Apple Accounts → takım → Manage Certificates açıldı; mevcut Apple Development/Apple Distribution kimlikleri görüldü fakat Developer ID Application üretme seçeneği araçta pasif geldi. Kullanıcıdan bu adımı yerel Xcode'da kontrol etmesi istendi. Yeni sertifika veya notary kimliği henüz oluşturulmadı; parola/özel anahtar talep edilmedi. Apple Distribution, Developer ID Application yerine kullanılmaz.
+
+Sonraki hesap kurulumu: kullanıcı web portalında Account Holder olarak doğrulandı; Xcode'daki Admin etiketi yetkisizlik kanıtı değildir. Kullanıcı bu Mac'te CSR oluşturup Developer ID Application sertifikasını login Keychain'e ekledi. Salt okunur `security find-identity -v -p codesigning` kontrolü geçerli Developer ID kimliğini buldu. Yukarıdaki kimlik sayısı 0 kaydı ilk paket hazırlığına aittir. `MacBridge-Notary` profili henüz bulunmadı; Apple'a notarization dosyası gönderilmedi. Developer ID derlemesi tamamlandı; imzalama anahtar erişimi beklerken notarization veya yeni dağıtım paketi başarılı sayılmadı.
