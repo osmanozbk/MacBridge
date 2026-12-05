@@ -4,6 +4,7 @@ from pathlib import Path
 import argparse
 import hashlib
 import json
+import os
 import plistlib
 import shutil
 import subprocess
@@ -13,7 +14,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--notarized-app', action='store_true', help='Require a valid stapled app ticket before packaging.')
 options = parser.parse_args()
 root = Path(__file__).resolve().parent.parent
-app = root / 'build/macos.noindex/MacBridge.app'
+app = Path(os.environ.get('MACBRIDGE_APP_PATH', root / 'build/macos.noindex/MacBridge.app'))
 info = plistlib.loads((app / 'Contents/Info.plist').read_bytes())
 if info.get('CFBundleIdentifier') != 'local.macbridge.sender':
     raise SystemExit('The source is not a MacBridge app.')
@@ -23,6 +24,10 @@ if options.notarized_app:
 entitlements = subprocess.run(['codesign', '-d', '--entitlements', ':-', str(app)], check=True, capture_output=True).stdout
 if (plistlib.loads(entitlements) if entitlements.strip() else {}).get('com.apple.security.get-task-allow'):
     raise SystemExit('The profiling copy cannot be packaged.')
+for language in ('en', 'tr'):
+    for table in ('Localizable.strings', 'InfoPlist.strings'):
+        if not (app / 'Contents/Resources' / (language + '.lproj') / table).is_file():
+            raise SystemExit(f'Missing language resource: {language}/{table}')
 architectures = subprocess.check_output(['lipo', '-archs', str(app / 'Contents/MacOS/MacBridge')], text=True).strip().replace(' ', '-')
 version = info['CFBundleShortVersionString']
 output = root / 'build/distribution'

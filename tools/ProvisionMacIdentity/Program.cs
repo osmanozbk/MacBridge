@@ -13,7 +13,7 @@ try
     var start = new ProcessStartInfo(Path.GetFullPath(args[0]))
     { UseShellExecute = false, RedirectStandardInput = true, RedirectStandardOutput = true };
     start.ArgumentList.Add("--install-tls-identity");
-    using var process = Process.Start(start) ?? throw new InvalidOperationException("MacBridge açılamadı.");
+    using var process = Process.Start(start) ?? throw new InvalidOperationException("Could not open MacBridge.");
     await process.StandardInput.WriteAsync(JsonSerializer.Serialize(new { pfx, password }));
     process.StandardInput.Close();
     // The app returns public metadata only. Never print or save the import payload.
