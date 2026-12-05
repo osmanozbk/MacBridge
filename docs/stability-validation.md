@@ -1,83 +1,59 @@
-# Yaşam döngüsü ve uzun çalışma doğrulaması — 6 Kasım 2026
+# Lifecycle and long-run validation — November 6, 2026
 
-Bu kayıt Mac tarafındaki yerel yakalama/kodlama aşamasını değerlendirir. Windows, ağ aktarımı, gerçek alıcı görüntüsü ve uçtan uca gecikme kapsamda değildir. Önceki kısa deneyler [medya kaydındadır](capture-validation.md).
+Local Mac capture / encoding only, no Windows / network / presentation / optical latency. [Earlier capture](capture-validation.md).
 
-## Yapılan değişiklik
+Changes: concurrent stops await the same cleanup task and block restart until released; sleep / display-sleep / session-inactive closes frame admission synchronously before async SCK / VT / display cleanup; own display disappearance / mirroring / non 1080p stops event-driven without scanning; media work-item autorelease pools drain. No per-frame Task / pixel copy / UI update. Developer duration 1–1800 s, normal experiment 30 s; invalid duration / early finish does not pass.
 
-- Eşzamanlı oturum durdurma çağrıları aynı temizleme görevini bekler; kaynaklar bırakılmadan yeni başlatma kabul edilmez.
-- Uyku/ekran uyuması/oturum pasifleşmesi bildirimlerinde yeni kare kabulü senkron kapanır. Sonraki asenkron temizleme ScreenCaptureKit, VideoToolbox ve sanal ekranı bırakır.
-- Kendi sanal ekranımızın kaybolması, yansıtılması veya 1080p boyutundan çıkması olay güdümlü algılanır; oturum durur. Sürekli ekran taraması eklenmedi.
-- Media kuyruğunun autorelease havuzu her iş sonunda boşaltılır. Kare başına ek Task, piksel kopyası veya UI güncellemesi eklenmedi.
-- Geliştirici test süresi açık seçenekle 1–1800 saniyedir; normal arayüz deneyi 30 saniye olarak kalır. Yanlış süre ve erken biten uzun deney başarılı sayılmaz.
+M4 Air / 16 GiB / macOS 27.2(26B123), Xcode 27.2(27B52) / Swift 6.4.2, Apple Development signed Release, permission ready, target 14. Own Canvas 1080p / 1× / SDR Rec. 709 NV12, hardware-required H.264, cap 30, provisional 12 Mbit / s, SCK queue 3 / encoder 2. Bitstream counted / discarded; drawing included in CPU / RSS.
 
-## Ortam ve yöntem
+Power changed AC 55% discharging→Battery 51% discharging; AC Low Power Mode off. Brightness / temperature / apps uncontrolled; percentage change is not app energy. Test-only `caffeinate -i -w PID -t 1860` prevented idle system sleep, not lock / display sleep, without persistent settings. External ps sampled app / shared WindowServer at~1 Hz. 100% is one core, RSS not footprint / unified memory, shared RSS not summable, no GPU / helpers / watts. One run, not three-repeat acceptance.
 
-MacBook Air M4, 16 GiB RAM, macOS 27.2 (26B123), Xcode 27.2 (27B52), Swift 6.4.2. Release .app aynı yerel Apple Development kimliğiyle imzalandı; ekran kaydı izni hazırdı. Minimum derleme hedefi macOS 14, gerçek doğrulama yalnızca bu cihazdadır.
+## Lifecycle checks
 
-Kaynak uygulamanın kendi sanal ekranındaki hareketli Canvas'tır: 1920 × 1080, 1×, SDR/Rec.709 NV12, H.264 donanımı zorunlu oturum, 30 FPS üst sınırı, geçici 12 Mbit/s hedefi. SCK queueDepth 3, işlemde en fazla 2 encoder karesi. Kodlanmış bitstream yalnızca sayılıp bırakıldı; görüntü kaydedilmedi veya gönderilmedi. Kaynak Canvas çizim maliyeti uygulama CPU/RSS değerine dahildir.
-
-Başlangıç güç çıktısı `AC Power` ve %55 `discharging` olarak raporlandı; bu değerler uygulamaya özgü enerji hesabına dönüştürülmedi. Bitişte sistem `Battery Power`, %51 `discharging` raporladı; güç kaynağı koşu boyunca sabit değildi. AC profilinde Low Power Mode kapalıydı. Pil yüzdesi farkı MacBridge tüketimi olarak alınmadı. Ekran parlaklığı, ortam sıcaklığı ve diğer uygulamaların iş yükü deney için sabitlenmedi; kontrollü pil karşılaştırması değildir. Bu ayrıntılar nedeniyle ölçülen CPU maliyetinden ürün pil bütçesi çıkarılmaz.
-
-Uzun çalışma boyunca ayrı ve süreli `caffeinate -i -w PID -t 1860` yalnızca boşta sistem uykusunu engelledi. Kalıcı güç ayarı, ekran uykusu veya kilit ayarı değiştirilmedi. Bu geliştirme aracıdır, uygulamanın çalışma zamanı özelliği değildir.
-
-`measure-process.py` ps üzerinden yaklaşık saniyede bir CPU zamanı/RSS örnekledi. MacBridge ile paylaşılan WindowServer ayrı PID'lerle izlendi. CPU %100 bir çekirdeğe karşılık gelir; bütün M4'ün kullanım yüzdesi değildir. RSS physical footprint veya toplam unified memory değildir; paylaşılan bellek nedeniyle süreç RSS'leri doğrudan toplanmaz. GPU/medya motoru, yardımcı süreçler ve watt ölçülmedi. Tek koşudur; üç tekrarlı ürün kabul ölçümünün yerine geçmez.
-
-## Yaşam döngüsü sonuçları
-
-| Deney | Gözlenen sonuç | Sınır |
-| --- | --- | --- |
-| Swift Testing | 13 test geçti; 20 ekran döngüsü dahil | Donanım/ekran testleri açıkça etkinleştirildi |
-| Eşzamanlı durdurma | İki çağrı da ekran kaldırma ve bekleyen işi temizleme sonrasına döndü | Bu cihazdaki uygulama oturumu |
-| Oluşturma sırasında sistem olayı | Bekleyen oluşturma iptal edildi, ekran kalmadı | Programatik test |
-| Senkron kare kapısı | Kapatıldıktan sonraki 100 örnek işlenmedi | Sentetik CMSampleBuffer, gerçek encoder |
-| Süreç içi uyku bildirimi | 5. saniyede bildirim; 145 kare kodlandı, 0 atlandı, son işlemde 0, ekranlar geri döndü | Mac gerçekten uyutulmadı; tam uyanma akışı sınanmadı |
-| Sanal ekran modu değişikliği | 5. saniyede yalnızca kendi ekranımız 1280 × 720 yapıldı; olay algılandı, 148 kodlanan, 0 atlanan, 0 işlemde, ekranlar geri döndü | Fiziksel ekran, kullanıcı penceresi veya başka uygulama değiştirilmedi |
-| Ani süreç sonlandırma | Gerçek yakalama başladıktan sonra yalnızca tanılama MacBridge PID'sine SIGKILL; sanal ekran gitti | Başlangıç/son fiziksel ekran ID, boyut, konum ve yansıtma bilgileri aynı; bütün çökme türlerinin ispatı değil |
-
-Bildirim ve mod değişikliği testlerinde uygulamaya ait test penceresi ekran kaldırıldıktan sonra kalan görünür ekranla kesişti. Başka uygulamaların pencereleri denenmedi; tüm pencerelerin geri döneceği garanti edilmez. Ani sonlandırmada süreçle birlikte kendi pencere de kapanır; bu testte pencere geri dönüşü sonucu çıkarılmaz.
-
-## Kilit sırasında gözlenen sınır
-
-Uzun koşunun yaklaşık 10. dakikasında kodlanan kare sayısı artmayı bıraktı. Daha sonra CUA arayüz gözlemi Mac'in kilitli olduğunu bildirdi; kilidi açma işlemi yapılmadı. Buna rağmen süreç içindeki sayaçlı deney süresi ilerlemeye devam etti. NSWorkspace uyku/oturum bildirimlerini işlemek, bu gerçek kilit durumunda oturumun tamamen kapanmasını sağlamadı. ScreenCaptureKit'in yeni complete kare vermemesi ile uygulamanın kaynaklarını tamamen bırakması aynı şey değildir. Sonraki örneklerde kodlama yeniden ilerlediği için kalan bölüm bütünüyle statik olarak sınıflandırılmaz.
-
-Bu koşu **30 dakika kesintisiz hareketli içerik testi değildir**. Karışık aktif/kilitli kaynak davranışı ve bellek kararlılığı olarak değerlendirilir. Kilitte anında tam durdurma ve kilit sonrası kontrollü yeniden başlatma açık kabul koşuludur. Korunan ekranda ne gösterildiği yalnızca sayaçlardan çıkarılmadı; görüntü kaydedilmedi. Gerçek kilidi otomatik açma veya güvenlik ayarı değiştirme yapılmadı.
-
-## Uzun çalışma sonucu
-
-İstenen ve tamamlanan süre: **1800 saniye**. Son rapor `passed=true`, ekran kümesi geri döndü; test penceresi kalan görünür ekranla kesişti. Bu sonuç test sözleşmesinin geçtiğini gösterir; kaynak kilit sırasında değiştiği için sürekli hareketli 30 FPS kabulü değildir.
-
-| Ölçü | Sonuç |
+| Check | Result / limit |
 | --- | --- |
-| Gelen / kodlanan / atlanan | 46579 / 45544 / 0 |
-| Hatalı / complete olmayan | 0 / 1035 |
-| İşlemde son / en yüksek | 0 / 2 |
-| Toplam kodlanan bayt | 41071701 (dosyaya yazılmadı) |
-| Submit → callback ortalama / en yüksek | 7.79 / 59.94 ms |
-| En yüksek termal durum | 0 (0 = nominal) |
+| Swift Testing | 13 passed including 20 display cycles, explicitly enabled hardware / display tests. |
+| Concurrent stop | Both returned after display / pending-work cleanup on this device. |
+| System event during creation | Canceled pending create, no remaining display; programmatic. |
+| Synchronous admission | 100 samples after closure were ignored; synthetic buffers / real encoder. |
+| Synthetic sleep at 5 s | 145 encoded, 0 skipped / final in flight, restored; Mac never physically slept. |
+| Own mode change at 5 s | 1280 × 720 detected; 148 encoded, 0 skipped / final in flight, restored; no physical / user-app change. |
+| SIGKILL during capture | Only diagnostic PID killed; original physical IDs / dimensions / positions / mirroring restored, not every crash type. |
 
-Submit → callback encoder'a verme ile callback arasındaki süredir; yakalama, ağ, decode ve sunum dahil uçtan uca gecikme değildir. Kodlanan kareyi 1800'e bölmek bu karışık koşunun ortalamasıdır; hareketli içerikte sürdürülebilir FPS olarak yorumlanmaz.
+Own fixture window intersected a remaining visible display after notification / mode cleanup. Other apps were not tested. SIGKILL closes the process / window, so it does not verify window recovery.
 
-Kilit etkisinden önceki 120–540 saniyelik bölümde uygulamanın saniyelik CPU örnekleri ortalaması %15.11, paylaşılan WindowServer için %37.11 idi. İlk 544 saniyelik uygulama ilerleme raporunda 15632 kare kodlandı, 0 atlandı (yaklaşık 28,7 kare/sn). Bu bölüm de üç tekrarlı ürün bütçesi değildir.
+## Real-lock limitation found
 
-İlk 120 saniye ısınma kabul edildi. RSS karşılaştırması 120–420 saniye ile son 300 saniyenin ortancalarıdır. CPU p95 saniyelik örnekler üzerinden ısınma sonrası hesaplandı; tam koşu ortalaması zaman farkıyla ağırlıklıdır.
+At~minute 10 frame counts stopped; later CUA reported a locked Mac. It was not unlocked automatically and security settings stayed intact. The timed process kept running: NSWorkspace events did not fully release resources for this real lock. No complete frames is different from complete cleanup. Encoding later resumed, so the remainder was not entirely static. This is a mixed active / locked 30-minute record, **not uninterrupted motion**. Immediate lock cleanup / controlled restart remained open at that date. Screen content was not inferred from counts or recorded.
 
-| Süreç | Süre / örnek | Tam koşu ortalama CPU | RSS başlangıç / tepe / son | İlk → son 5 dk RSS ortancası (ısınma sonrası) | Isınma sonrası CPU p95 |
+## Long result
+
+Requested / completed 1800 s, passed=true, displays restored / own window visible. Test contract passed, not sustained 30 FPS.
+
+| Measure | Result |
+| --- | --- |
+| Received / encoded / skipped | 46579 / 45544 / 0 |
+| Invalid / non-complete | 0 / 1035 |
+| Final / peak in flight | 0 / 2 |
+| Encoded bytes (not saved) | 41071701 |
+| Submit→callback mean / max | 7.79 / 59.94 ms |
+| Highest thermal state | 0(nominal) |
+
+Encoder callback duration excludes capture / network / decode / presentation. Encoded / 1800 is a mixed average, not sustainable motion FPS. Before lock, 120–540 s CPU mean app 15.11% / WindowServer 37.11%; first 544 s encoded 15632 / skip 0 (~28.7 FPS), still not repeated product budget.
+
+First 120 s excluded for warm-up. RSS medians compare 120–420 s with final 300 s; CPU p95 from post-warm-up one-second samples, full mean time-weighted.
+
+| Process | Span / samples | Full mean CPU | RSS initial / peak / final MiB | First→last 5-minute median RSS | Post-warm-up CPU p95 |
 | --- | --- | --- | --- | --- | --- |
-| MacBridge (test Canvas dahil) | 1781.2 sn / 1760 | %14.72 | 104.34 / 111.19 / 104.31 MiB | 104.50 → 102.36 MiB | %16.86 |
-| WindowServer (paylaşılan) | 1800.0 sn / 1779 | %30.93 | 365.59 / 449.97 / 236.52 MiB | 365.55 → 248.38 MiB | %42.31 |
+| App including Canvas | 1781.2 s / 1760 | 14.72% | 104.34 / 111.19 / 104.31 | 104.50→102.36 MiB | 16.86% |
+| Shared WindowServer | 1800.0 s / 1779 | 30.93% | 365.59 / 449.97 / 236.52 | 365.55→248.38 MiB | 42.31% |
 
-MacBridge RSS ilk bölümde yaklaşık 104,5 MiB düzeyindeydi; daha sonra yaklaşık 111,2 MiB tepeye yükseldi ve 25. dakikada yaklaşık 104,1 MiB’ye geri indi. Bu dalgalanma başlangıç/tepe/son ve pencere ortancalarında korunmuştur. Tahsis kaynağı Allocations/Leaks ile ayrıştırılmadı; bu koşu sızıntısızlık veya sabit bellek garantisi değildir. WindowServer'daki değişimler bütün grafik oturumunu ve kilit ekranını içerir; MacBridge'in tek başına maliyeti olarak alınmaz. Kilit sonrası düşük CPU bölümü hareketli içerik tüketiminden ayrı tutulmalıdır.
+App RSS rose~104.5→111.2 then returned~104.1 by minute 25. Allocations / Leaks did not isolate it; no fixed-memory / leak guarantee. WindowServer includes the whole session / lock screen. Low CPU after lock is not motion cost. App sampler attached after launch and ended process_unavailable on normal exit, excluding parts of startup / shutdown; WindowServer sampler completed. Intervals were not exactly equal. Raw JSON / display lists stayed local.
 
-App örnekleyicisi uygulama başladıktan sonra bağlandı; başlangıç/kapanış bölümlerinin tamamını kapsamaz. App örnekleyicisinin kapanış durumu `process_unavailable`; uygulama test sonunda normal çıktığından son örnek rapor süresinden önce kalabilir. WindowServer örnekleyicisi `completed`. Saniyelik aralıklar mutlak eşit değildir. Ham JSON/ekran listeleri yerel çalışma klasöründe tutuldu, Git'e eklenmedi.
+Small changes remained in existing classes, without services / packages / layers. Physical lock / sleep / wake, permission withdrawal, other windows, repeated energy and Allocations / Leaks remained separate. No network / 20 connection cycles / fixed 60 / battery acceptance.
 
+Final public display list matched original IDs / dimensions / positions / mirroring; caffeinate / assertion ended; strict signature passed. Normal app reopened permission-ready / display-off.
 
-## Karar ve açık kalanlar
+## November 27 repeat
 
-Yaşam döngüsü düzeltmeleri küçük mevcut sınıflarda tutuldu; ek servis, paket veya soyutlama katmanı kurulmadı. Bellek/CPU sayıları bu yerel test kaynağının maliyetidir. Gerçek kilit/uyku/uyanma, izin geri çekme, diğer uygulama pencereleri, tekrarlı enerji karşılaştırması ve Instruments Allocations/Leaks ayrı kalır. Ağ/alıcı yokken aktarım ve 20 bağlantı döngüsü tamamlanmış sayılmaz. Sabit 60 FPS veya pil optimizasyonunun tamamlandığı iddia edilmez.
-
-Uzun koşu sonrası public ekran listesi başlangıçtaki fiziksel ekran ID/boyut/konum/yansıtma bilgileriyle eşleşti. Süreli caffeinate işlemi bitti ve ona ait güç assertion’ı kalmadı. `codesign --verify --strict` geçti. Normal uygulama yeniden açıldı; kontrol penceresinde “İzin hazır”, sanal ekran “Kapalı” görsel olarak doğrulandı.
-
-
-## 27 Kasım — kesintisiz yerel hareketli tekrar
-
-`c25cc22` üretim koduyla 1080p/60 üst sınırında 1800 sn yerel koşu tamamlandı: 80560 kodlanan, 6 atlanan, kapanışta 0 işlemde, başlangıç ekranları geri döndü. CPU/RSS ve üç physical footprint örneği alındı. Bu sefer eski karışık kilitli koşu değil kesintisiz yerel yakalamadır; Windows/ağ ve kontrollü enerji kabulü değildir. UI etkileşimi ve ölçüm sınırları dahil ayrıntılar [27 Kasım Mac kaydındadır](mac-only-validation.md).
+Runtime `c25cc22` completed uninterrupted 1800-second cap 60 local capture: 80560 encoded / 6 skipped / final inFlight 0 / restored displays, CPU / RSS / three footprints. This supersedes neither Windows / network nor energy acceptance. [Mac-only record](mac-only-validation.md) includes UI interaction and measurement limits.

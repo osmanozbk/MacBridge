@@ -1,32 +1,34 @@
-# MacBridge’i kullanma
+# Using MacBridge
 
-Mac gönderici, Windows ikinci ekran alıcısıdır. Klavye ve trackpad Mac’te kullanılır; Windows’tan uzaktan giriş gönderilmez.
+The Mac sends video; Windows receives the second display. Use the keyboard and trackpad on the Mac. Windows does not send remote input.
 
-## Aç ve bağlan
+## Open and connect
 
-Mac’te Applications klasöründeki MacBridge’i, Windows’ta kurulu MacBridge alıcısını aç. Hazır paketler için SDK veya terminal gerekmez. Kaynaktan çalıştırma adımları [geliştirme rehberinde](development.md) ve [Windows rehberinde](../windows/README.md).
+Open MacBridge from Applications on the Mac and the installed receiver on Windows. Packaged builds do not require an SDK or terminal. Source-build instructions are in the [development guide](development.md) and [Windows guide](../windows/README.md).
 
-1. İlk kullanımda Windows’ta **Mac ile eşleştir…** seç.
-2. Mac’te **Ekran ekle…** ile bilgisayarını bul. İki ekrandaki kısa kodu karşılaştırıp ikisinde de onayla.
-3. Sonraki kullanımlarda Windows’ta **Bağlantıya hazır ol**, Mac’te **Ekran ekle…** seç. IP/parmak izi taşımana gerek yoktur.
-4. Mac pencerelerini ikinci masaüstüne taşı. Windows’ta **F11** tam ekranı açar, **Esc** geri döndürür.
-5. Mac’te **Bağlantıyı kes** veya Windows’ta **Durdur** ile oturumu kapat. Mac sanal ekranı da kaldırır.
+1. On first use, choose **Pair with Mac…** on Windows.
+2. Choose **Add display…** on the Mac and select the computer. Compare and approve the short code on both screens.
+3. On later sessions, choose **Ready to connect** on Windows and **Add display…** on the Mac. No IP address or fingerprint needs to be copied.
+4. Move Mac windows to the second desktop. **F11** enters full screen on Windows; **Esc** returns to the window.
+5. Choose **Disconnect** on the Mac or **Stop** on Windows. The Mac removes the virtual display too.
 
-Mevcut sürüm tek kayıtlı Windows kimliği tutar; farklı cihaz eşleştirmek öncekinin yerini alır.
+One Windows identity is saved at a time. Pairing a different computer replaces the previous record.
 
-## İzinler ve pencere davranışı
+## Permissions and window behavior
 
-Mac’te ekran kaydı ve gerekirse yerel ağ iznini macOS üzerinden ver. İzin değişiminden sonra sistem isterse yalnız MacBridge’i kapatıp aç. Karşı cihazda sertifika veya güven kökü kurmak gerekmez.
+Grant screen recording and, when requested, local network access through macOS. Reopen MacBridge if the system asks after a permission change. No certificate file or trusted root needs to be installed on the other computer.
 
-Mac kontrol penceresini kapatmak uygulamayı kapatmaz. Menü çubuğundan yeniden açabilir veya **Çıkış** seçebilirsin. Kilit, uyku veya bağlantı kopması sonrası aktarım kendiliğinden başlamaz; açıkça yeniden bağlan.
+Closing the Mac control window does not quit the app. Reopen it from the menu bar or choose **Quit**. After a lock, sleep or disconnection, streaming does not resume automatically; connect again explicitly.
 
-Görünüm tercihi yardım penceresinde Sistem/Açık/Koyu olarak saklanır. Günlük arayüzde FPS ayarı ve tanılama yoktur. Geliştirici araçları için [geliştirme rehberine](development.md) bak.
+Appearance is saved as System / Light / Dark in the help sheet. Both apps default to English. Choose **Türkçe** in the Mac help sheet or Windows header, then restart the app to apply it. The choice does not interrupt a stream. [Language support](localization.md).
 
-## Sorun olursa
+FPS selection and diagnostics are hidden in normal use. See the [development guide](development.md) for developer tools.
 
-- Cihaz bulunamıyorsa alıcının hazır ve iki bilgisayarın aynı yerel ağda olduğunu kontrol et. macOS yerel ağ iznini ve Windows ağ iznini kontrol et.
-- Ağ/IP değiştiyse Windows’ta **Durdur → Ağı yenile → Bağlantıya hazır ol** sırasıyla yeniden başlat.
-- Donma veya kopmada alıcıyı yeniden hazırla ve Mac’ten tekrar bağlan. Kimliği unutmak veya izinleri sıfırlamak ilk çözüm adımı değildir.
-- Sorunu bildirirken yaptığın işi, Wi-Fi/Ethernet bilgisini ve iki taraftaki hata metnini ekle. Parola, özel anahtar veya kişisel ekran görüntüsü paylaşma.
+## Troubleshooting
 
-[Bilinen sınırlar](work-plan.md), [Mac kurulumu](macos-installation.md), [son uzun aktarım ölçümü](wifi-long-validation-20261203.md).
+- If no device appears, check that the receiver is ready and both computers are on the same LAN. Check macOS local network permission and Windows network access.
+- After changing network / IP, use **Stop → Refresh network → Ready to connect** on Windows.
+- If video freezes or disconnects, prepare the receiver again and reconnect from the Mac. Forgetting identities or resetting permissions is not the first recovery step.
+- When reporting a problem, include what you were doing, Wi-Fi / Ethernet and the error text from both devices. Do not share passwords, private keys or personal screenshots.
+
+[Known limits](work-plan.md), [Mac installation](macos-installation.md), [last long streaming measurement](wifi-long-validation-20261203.md).

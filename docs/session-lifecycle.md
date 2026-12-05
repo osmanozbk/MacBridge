@@ -1,80 +1,61 @@
-# Kilit ve oturum yaşam döngüsü — 6 Kasım 2026
+# Lock and session lifecycle — November 6, 2026
 
-Durum: ilk uygulama, 17 otomatik test ve bu Mac üzerinde kullanıcı tarafından oluşturulan gerçek kilitte kapanış kontrolü geçti. Uyku/uyanma, gerçek izin geri çekme ve genel kilit güvenlik sınırı henüz tamamlanmadı. [Altı adımlı planın](next-steps.md) 1. adımıdır. Önceki uzun koşuda görülen eksik [kararlılık kaydındadır](stability-validation.md).
+Initial implementation, 17 automated tests and user-generated real-lock cleanup passed on this Mac. Physical sleep / wake, permission withdrawal and the general lock-security boundary remained incomplete. This is [step 1](next-steps.md); the earlier defect is in [stability validation](stability-validation.md).
 
-## Uygulanan davranış
+## Behavior and limits
 
-- Sistem gözlemcileri `applicationWillFinishLaunching` sırasında kurulur. Apple, pasif oturumda açılış bildirimini `didFinishLaunching` öncesinde gönderebildiğini belirtir; eski kayıt zamanı bunu kaçırabiliyordu.
-- Workspace uyku/uyanma, ekran uyuma/uyanma, oturum pasif/aktif bildirimleri alınır.
-- Kilit için `com.apple.screenIsLocked`, açılma için `com.apple.screenIsUnlocked` dağıtılmış bildirimleri ayrıca gözlenir. Bu iki ad tek bir dosyada tutulur; ek framework, paket, servis veya boşta polling yoktur.
-- Kilit, sistem uykusu, ekran uykusu ve pasif oturum ayrı engellerdir. Bir engelin kalkması diğerini kaldırmaz. Engel varken programatik başlatma da reddedilir.
-- Durdurma olayında yeni kare kapısı senkron kapanır ve bekleyen başlatma hemen iptal edilir. Ortak asenkron temizlik stream, encoder ve sanal ekranı bırakır.
-- Uyanma/kilit açılması yalnızca ilgili engeli kaldırır. Yeni ekran veya yakalama oluşturmaz; kullanıcı yeniden başlatır ve izin yeniden kontrol edilir.
-- Aktif deneyin mevcut saniyelik kontrolünde ekran kaydı izni de sorgulanır. İzin yoksa kare kapısı kapanır; çalışma sırasındaki izin/medya hatası tüm ekran oturumunun temizliğini tetikler. Boşta izin zamanlayıcısı çalışmaz. OS izin değişiminde uygulamayı sonlandırabilir; gerçek TCC davranışı ayrıca doğrulanmalıdır.
+Observers register during applicationWillFinishLaunching because Apple can deliver an inactive-session launch notification before didFinishLaunching. Workspace system / display sleep-wake and session active-inactive notifications are observed. Distributed com.apple.screenIsLocked / com.apple.screenIsUnlocked names are isolated in one file, without another framework, service, package or idle polling.
 
-## Kaynaklar ve karar sınırı
+Lock, system sleep, display sleep and inactive session are independent blockers. Clearing one cannot clear the others; programmatic starts also reject blockers. Stop synchronously closes frame admission and cancels pending startup, then shared asynchronous cleanup releases stream / encoder / display. Wake / unlock only clears its blocker; no automatic capture / display creation. A user restarts and permission is rechecked.
 
-6 Kasım 2026'da güncel Apple Markdown/DocC metinleri okunmuştur. Yerel ortam Xcode 27.2 (27B52), Swift 6.4.2, macOS 27.2; paket alt sınırı macOS 14 olarak kalır. SDK/alt sınır yükseltilmedi; stable/beta yayın kanalı ayrıca doğrulanmadı.
+The existing active one-second monitor also checks recording permission. Loss closes admission and triggers full cleanup; there is no idle permission timer. macOS may terminate the process when permission changes; physical TCC behavior still requires validation.
 
-| Kaynak | Dayanak ve karar | Sınır |
-| --- | --- | --- |
-| [Workspace sessionDidResignActive](https://developer.apple.com/documentation/appkit/nsworkspace/sessiondidresignactivenotification) | Kullanıcı oturumu değişimini bildirir; workspace notificationCenter gerekir, pasif açılış bildirimi erken gelebilir | Her ekran kilidinde geleceği söylenmez |
-| [DistributedNotificationCenter](https://developer.apple.com/documentation/foundation/distributednotificationcenter) | Ana thread/run loop üzerinden olay gözlemi | Gecikme sınırsız olabilir, bildirim düşebilir; güvenli/authenticated iletişim değildir |
-| [Apple DTS açıklaması](https://developer.apple.com/forums/thread/850327) | Ekran kilit/açılma bildirimleri implementation detail olarak niteleniyor | Bu adlar destek garantili Apple API'si olarak sunulamaz |
-| [Chromium kaynak örneği](https://chromium.googlesource.com/chromium/src/+/377fb3e653c9493d2/ui/base/idle/idle_mac.mm) | Aynı kilit/açılma adlarının bağımsız birincil uygulama örneği | Projeye kod/kütüphane alınmadı; sözleşme veya sürüm garantisi değil |
-| [CGPreflightScreenCaptureAccess](https://developer.apple.com/documentation/coregraphics/cgpreflightscreencaptureaccess()) | Başlatmadan önce ve aktif kontrol sırasında izin sorgusu | Gerçek izin geri çekme/OS süreç sonlandırması henüz denenmedi |
+Official sources read November 6, 2026, Xcode 27.2 (27B52), Swift 6.4.2, macOS 27.2, target 14 unchanged; release channel not independently verified:
 
-Dağıtılmış bildirimin payload'ı kullanılmaz. Sahte kilit olayı en fazla oturumu durdurabilir; sahte açılma olayı yakalama başlatmaz veya TCC'yi değiştirmez. Bununla birlikte bu bildirimler güvenlik sınırı değildir. Kaçırılmış olay veya zaten kilitli oturumda uygulama açılışı için mevcut `isScreenLocked=false` başlangıç değeri kilit açık olduğunun kanıtı değildir. Bu aşama güvenli sürekli aktarım kabulünü kapatmaz. Ağ/alıcı eklenmeden önce bu sınır ayrıca çözülmeli/doğrulanmalıdır.
+| Source | Decision and limitation |
+| --- | --- |
+| [sessionDidResignActive](https://developer.apple.com/documentation/appkit/nsworkspace/sessiondidresignactivenotification) | Workspace center; early launch delivery possible. Not promised for every screen lock. |
+| [DistributedNotificationCenter](https://developer.apple.com/documentation/foundation/distributednotificationcenter) | Main run loop observation. Delivery can be delayed / dropped; not authenticated communication. |
+| [Apple DTS](https://developer.apple.com/forums/thread/850327) | Lock / unlock names are implementation details, not supported API contracts. |
+| [Chromium implementation](https://chromium.googlesource.com/chromium/src/+/377fb3e653c9493d2/ui/base/idle/idle_mac.mm) | Independent use of the same names, without importing code or establishing a support guarantee. |
+| [Capture preflight](https://developer.apple.com/documentation/coregraphics/cgpreflightscreencaptureaccess()) | Before start and during active monitoring; real withdrawal / OS termination not yet tested. |
 
-## Doğrulama
+Notification payloads are ignored. Spoofed lock can stop a session; spoofed unlock cannot start capture / change TCC. Notifications are nevertheless **not a security boundary**. Initial isScreenLocked=false is not proof of an unlocked session after a missed event or launch while locked. This limitation was not closed by local continuous-stream tests.
 
-- Bağımsız dört engel, yinelenen kilit/açılma, bildirim eşleştirme ve otomatik başlamama testleri eklendi.
-- Gerçek sanal ekranı oluşturup kilit işleyicisine olay vererek ekranın kaldırılmasını ve açılma olayında yeniden oluşmamasını sınayan opt-in test eklendi. Bu sentetik olaydır; bilgisayarı kilitlemez.
-- Mevcut 20 ekran döngüsü, eşzamanlı kapatma, gerçek donanım encoder ve sayaç testleri korunur.
-- Gerçek sistem kilidinde kapanış aşağıdaki koşuda geçti. Uyku/uyanma ve TCC izni geri çekme henüz geçti sayılmaz.
+## Validation
 
-## Gerçek cihaz kabulü
+Tests cover independent blockers, duplicate lock / unlock, notification mapping and no automatic restart. An opt-in real-display test injects the lock handler, verifies removal and no recreation on unlock; it does not lock the computer. Existing 20 display cycles, concurrent stop, hardware encoder and counters remain.
 
-1. Aynı imzalı Release uygulamada izin hazırken sanal ekran ve 30 FPS deneyi başlatılır.
-2. Kullanıcı Control–Command–Q ile Mac'i kilitler. Yerel ekran listesiyle sanal ekranın kaldırıldığı kontrol edilir; kilidi kullanıcı açar.
-3. Kilit açılınca ekran/yakalama kapalı kalmalı; kullanıcı eylemiyle yeniden oluşturma ve izinli deney çalışmalı.
-4. Uyku/uyanma ve izin geri çekme ayrı denenir. Güvenlik ayarları veya TCC veritabanı kodla değiştirilmez; doğrulama gerekiyorsa kullanıcı macOS penceresinde tamamlar.
+Physical procedure: start a permitted signed local experiment; user presses Control–Command–Q, then unlocks through macOS; inspect display removal, no automatic restart and explicit permitted restart. Sleep / wake and permission withdrawal are separate. Never modify TCC / security settings programmatically or collect passwords.
 
-Bu kontroller tamamlanana kadar plandaki gerçek cihaz maddeleri açık bırakılır.
+## First real lock
 
+With the user's approval, signed Release ran --validate-capture --fps=30 --duration=120 --expect-system-pause. After confirmed capture, the user locked and was asked to unlock after about five seconds. No synthetic notification was sent.
 
-## Gerçek kilit koşusu
+Result: passed=true, stage=complete, systemPauseObserved=true, simulatedSleepNotification=false, elapsed 13 s; 400 encoded, 1 skipped, 0 invalid, peak 2 / final 0 in flight, thermal nominal. Original display set restored; independent public CoreGraphics query showed only the original physical ID / dimensions / position / mirroring. The fixture intersected a visible display.
 
-Kullanıcı “Hazırım, gerçek kilit testini yapalım” dedi. Aynı imzalı Release uygulama `--validate-capture --fps=30 --duration=120 --expect-system-pause` ile başlatıldı; capture başlangıcı doğrulandıktan sonra kullanıcıya Control–Command–Q ve yaklaşık 5 saniye sonra kilidi açma adımı verildi. Uygulama veya test aracı sistem kilidini taklit eden bildirim göndermedi.
+120 s is a deadline here; early system-event cleanup is success. Combining --expect-system-pause with synthetic interruption / mode changes is rejected, and no event fails. Parser checks passed. The report aggregates stopping events and does not identify first notification or lock-to-stop milliseconds. The process exits after reporting, so this did not verify same-process unlock. Blocker clearing / no automatic start had separate unit tests.
 
-Sonuç: `passed=true`, `stage=complete`, `systemPauseObserved=true`, `simulatedSleepNotification=false`, geçen süre 13 saniye. 400 kare kodlandı, 1 kare atlandı, 0 hatalı kare, en fazla 2 işlemde, kapanışta 0 işlemde. En yüksek termal durum nominal. Başlangıç ekran kümesi geri döndü; ayrı public CoreGraphics ekran kontrolünde yalnızca başlangıçtaki fiziksel ekran kaldı (ID/boyut/konum/yansıtma aynı). Test penceresi görünür ekran sınırlarıyla kesişti.
+Normal app relaunch showed permission ready / display off. Explicit UI start completed a static 30-second check: 893 notifications, 14 encoded, 0 skipped, no error; display removed afterward. Not an FPS benchmark or same-process unlock acceptance.
 
-120 saniye bu modda son süredir; sistem olayı erken geldiğinde durup temizlenmesi başarı koşuludur. `--expect-system-pause` sentetik `--interrupt-after`/mod değişikliğiyle birleştirilemez; olay gelmezse test başarısız olur. Seçenek parser testleri de yeniden geçti.
+## November 11: same-process unlock with Windows
 
-Bu tek koşu gerçek kilit sırasında kapanışı doğrular. Rapor tüm durdurucu sistem olaylarını ortak sayar; hangi tek bildirimin önce geldiğini veya kilitten kaç milisaniye sonra kapandığını ölçmez. Kilidi açıldıktan sonra yeni kullanıcı eylemi olmadan yakalama başlamaması otomatik testlerle doğrulandı; bu koşunun uygulaması rapor sonrası normal olarak çıkar. Gerçek uyku/uyanma ve TCC geri çekme ayrıca açık kalır.
+Runtime fdc8fdf, documentation HEAD 0af9523, M4 Air → Ethernet MacBridge-DESKTOP-V6L85SV, 1080p / cap 60. Normal GUI PID 88214 (local start 11: 39: 56) stayed the same before / after lock. The user confirmed physical lock / unlock; no synthetic event / password collection. Mostly static desktop, not clarity / cadence testing.
 
-Kilit sonrası normal uygulama yeniden açıldı; CUA ile “İzin hazır” ve “Kapalı” görüldü. Açık UI eylemiyle ekran oluşturulup deney başlatıldı: 30 saniye, 893 gelen, 14 kodlanan, 0 atlanan kare; hata gösterilmedi. Bu statik masaüstü kontrolüdür, FPS performans testi değildir. Sonrasında ekran kaldırıldı ve kontrol penceresinde “Kapalı” doğrulandı. Doğrulama modu kilitte rapordan sonra çıktığı için bu kontrol aynı süreçte kilit açılma testinin yerine geçmez; engellerin kalkması/otomatik başlamama ayrı unit testlerle sınanmıştır.
+- Display IDs were [1] initially, [1, 84] during transport. A temporary 1 Hz observer saw [1] again at 09: 00: 10.921 UTC until explicit Connect. Only IDs were recorded, no pixels. Lock / unlock were not independently timestamped, so exact detection / physical-screen timing is unknown.
+- Unlock showed system-event stop: session counter 42 s, 183 encoded / 183 Windows ACKs, display / capture off, create available. The 42 s is not detection latency; first notification was not isolated.
+- No automatic restart without relaunch / user action. Same-process idle 10.009 s: CPU counter unchanged, 0.0% at one-core resolution, RSS 112.08 MiB. No battery / footprint / helper measurement.
+- Explicit Add display → saved desktop → Connect reused trust without code / fingerprint in the same PID. New display ID 85; explicit GUI stop after 65 s: 80 encoded / 80 ACKs, display off. Counts come from Mac ACKs, without separate Windows text or continuous human observation.
+- The temporary observer ended after 180 intervals; its final log may contain [1, 85] because reconnection happened within it. Later GUI stop independently verified removal.
 
-## 11 Kasım — gerçek Windows aktarımında aynı süreçte kilit açma
+Ignored evidence: build/paired-lock-baseline-displays.jsonl, paired-lock-displays.jsonl, paired-lock-after-unlock-process.json. Observer was a temporary / tmp tool, not an app idle timer.
 
-Gönderici `fdc8fdf` medya kodu / test başlangıcı belge HEAD'i `0af9523`, MacBook Air M4 ve Ethernet bağlı `MacBridge-DESKTOP-V6L85SV` alıcısı, 1080p/60 üst sınırı. Normal Mac GUI süreci PID 88214 (başlangıç 11:39:56 yerel) hem kilit öncesinde hem kilit açıldıktan sonra aynı kaldı. Kullanıcı Control–Command–Q ile gerçek kilit yapıp açtığını doğruladı; sentetik bildirim gönderilmedi, parola alınmadı. Test içeriği çoğunlukla boş/sabit sanal masaüstüdür; FPS/netlik testi değildir.
+## Stale status message fixed
 
-- Başlangıç public ekran kümesi `[1]`, aktarım başlayınca `[1,84]` idi. 1 Hz süreli geliştirici gözleminde 09:00:10.921 UTC'de tekrar `[1]` görüldü; yeni açık Bağlan eylemine kadar böyle kaldı. Bu gözlem görüntü almadan yalnızca ekran kimliklerini kaydeder. Kilitleme/açma anları bağımsız zaman damgasıyla ölçülmedi; kayıt tek başına hangi kilit aralığı milisaniyesinde kapanıldığını veya fiziksel monitörde hangi karelerin gösterildiğini kanıtlamaz.
-- Kilit açılınca GUI `Sistem olayı nedeniyle oturum durduruldu` sonucunu gösterdi; 42 sn oturum sayacı, 183 kodlanan / 183 Windows onayı. Sanal ekran Kapalı, yakalama kapalı, yeni ekran oluşturma kullanılabilirdi. 42 sn, kilit algılama gecikmesi değildir. Ortak olay işleyicisinin mesajıdır; hangi kilit/oturum bildiriminin önce geldiği ayrıştırılmadı.
-- Uygulama yeniden açılmadan ve kullanıcıdan yeni bağlantı istemi gelmeden ekran/aktarım kendiliğinden başlamadı. Kilit açıldıktan sonraki 10.009 sn aynı süreç örneğinde CPU zaman sayacı artmadı (%0.0, bir çekirdek=100, ölçüm çözünürlüğünde), RSS 112.08 MiB kaldı. Pil, physical footprint veya bütün yardımcı süreçler ölçülmedi.
-- Aynı PID'de Ekran ekle → kayıtlı masaüstü → Bağlan, yeni kısa kod/parmak izi istemeden çalıştı. Yeni sanal ekran ID 85 oldu. Sonrasında 65 sn'de GUI düğmesiyle durduruldu: 80 kodlanan / 80 Windows onayı, sanal ekran Kapalı. Windows son durum metni ayrı kullanıcı kopyasıyla alınmadı; burada sayılar Mac'in alıcı ACK sayacıdır. Görünür karelerin kesintisiz insan gözlemi iddia edilmez.
-- Süreli public ekran gözlemi 180 örnek aralığı sonunda bitti; kilit sonrası yeniden bağlantı o pencerenin içinde gerçekleştiği için logun sonu `[1,85]` içerebilir. Yeniden bağlantı sonrası normal düğmeyle kapanış ayrıca GUI'de doğrulandı.
+The reconnected stream still displayed the previous system-event error because startStreaming did not clear errorMessage. An accepted new user attempt now clears it; new failure still appears. Wording now says select Add display rather than implying app relaunch. Task.checkCancellation runs before permission / identity / network work for canceled startup. Media / ACK / queues unchanged.
 
-Ham yerel kanıtlar git dışında: `build/paired-lock-baseline-displays.jsonl`, `build/paired-lock-displays.jsonl`, `build/paired-lock-after-unlock-process.json`. Ekran gözlemcisi yalnızca geçici `/tmp` test aracıdır; uygulamaya boşta zamanlayıcı eklenmedi.
+Regression verifies lock / unlock → new attempt clears stale error, immediate cancellation starts no capture / display / transport and creates no fake failure. Physical lock occurred before this small fix; afterward unit tests/current-build connection checks were used, not a claimed repeated physical lock.
 
-### Gerçek testte bulunan eski durum mesajı
+Read November 11 UTC: [CGGetOnlineDisplayList](https://developer.apple.com/documentation/coregraphics/cggetonlinedisplaylist(_:_:_:)) includes active / mirrored / sleeping online displays (macOS 10.2+), so a list alone cannot prove drawable / pixel safety; installed C signature checked. [Task.checkCancellation](https://developer.apple.com/documentation/swift/task/checkcancellation()) throws on cancellation (macOS 10.15+), compatible with target 14. SDK / notification contract unchanged; private names remain outside a verified security boundary.
 
-Yeniden bağlantı çalışırken önceki sistem olayı mesajının hâlâ göründüğü gözlendi. `startStreaming` yeni, kabul edilen kullanıcı girişiminde eski `errorMessage` değerini temizlemiyordu. Başlangıçta temizlenir; mevcut girişim başarısız olursa güncel hata yine gösterilir. Sistem olayı metni de uygulamayı yeniden açmayı çağrıştıran “yeniden başlatın” yerine “Ekran ekle’yi seçin” olarak netleştirildi. İptal edilmiş başlangıç görevinde izin/kimlik/ağ işine geçmeden `Task.checkCancellation()` uygulanır; zaten kullanılan iptal davranışı erkene alınır. Kare hattı, ACK süreleri ve kuyruklar değişmez.
-
-Regresyon testi: kilit/açılma olayından sonra yeni girişim eski mesajı temizler; hemen iptal edildiğinde ekran/yakalama/aktarım başlamaz ve yeni sahte hata oluşmaz. Fiziksel kilit denemesi bu küçük mesaj düzeltmesinden önce yapıldı; düzeltme sonrasında tam fiziksel kilit tekrarının yerine unit test ve güncel derlemenin bağlantı kontrolü raporlanır.
-
-API karar kaydı (11 Kasım UTC): [CGGetOnlineDisplayList](https://developer.apple.com/documentation/coregraphics/cggetonlinedisplaylist(_:_:_:)) aktif, yansıtılan veya uyuyan çevrimiçi ekranları döndürür (macOS 10.2+); bu yüzden yalnızca listeye bakarak drawable/piksel güvenliği garantisi verilmez. Tam belge ve kurulu SDK C imzası okundu. [Task.checkCancellation](https://developer.apple.com/documentation/swift/task/checkcancellation()) iptal halinde CancellationError atar (macOS 10.15+); mevcut macOS 14 minimum hedefte kullanılabilir. Kaynaklar güncel resmi belgeden okunmuştur. SDK/hedef sürüm veya kilit bildirimlerinin destek sözleşmesi değiştirilmedi; özel kilit bildirimleri hâlâ doğrulanmış bir güvenlik sınırı sayılmaz.
-
-Gerçek uyku/uyanma ve izin geri çekme açık kalır; bu tek kilit testi tüm sistem olaylarının kabulü değildir.
-
-Düzeltme sonrası doğrulama: imzalı Mac Release derlemesi, yeni başlangıç/iptal regresyonu dahil normal Swift test paketi ve sekiz gerçek yerel medya/hata senaryosu geçti (`build/video-check-umqon99g`). Opt-in fiziksel/hardware testler normal unit paketin parçası sayılmadı; medya senaryoları ayrı gerçek donanım encoder yolunu kullandı. Güncel GUI gerçek Windows'a yeniden bağlandı; aktif durumda hata metni yoktu, 17 sn / 49 kodlanan kareyle açık düğme durdurması sonrası bağlantıya hazır duruma döndü. Bu son kısa GUI koşusunda Windows ACK sayacı ayrı okunmadı. Son public ekran kümesi yeniden `[1]` olarak kontrol edildi (`build/paired-lock-updated-final-displays.jsonl`). Windows kaynakları değişmedi; yeni Windows CI veya Windows güncellemesi gerekmedi.
+Signed Release / default tests including startup / cancel regression and eight local real-media scenarios passed (build/video-check-umqon99g). Opt-in hardware / display checks are separate; media scenarios used real encoder. Updated GUI reconnected to Windows without stale error, explicitly stopped after 17 s / 49 encoded and returned ready; ACK counter not separately read. Final public set [1] (build/paired-lock-updated-final-displays.jsonl). No Windows source change / CI rerun needed. Physical sleep / wake / permission withdrawal remains open.

@@ -1,14 +1,14 @@
-# Kurulum paketleri — 0.1.9
+# Installation packages
 
-4 Aralık 2026. Paket hedefleri Apple Silicon Mac ve Windows x64’tür. Hazır uygulamaları kullanmak için Git, SDK veya terminal gerekmez. Herkese açık binary Release henüz yayımlanmadı.
+Updated December 5, 2026. Package targets are Apple Silicon Mac and Windows x64. Packaged apps require no Git, SDK or terminal. There is no public binary Release yet. Version 0.1.9 established packaging/signing; 0.1.10 adds English/Turkish localization and has its own Apple approval.
 
 ## Mac
 
-DMG’de uygulama, Applications kısayolu ve kurulum notu bulunur. ZIP kişisel `~/Applications` kurulumu için de kullanılabilir. Güncellemeden önce açık uygulamadan çıkılır. [Kurulum rehberi](macos-installation.md).
+The DMG contains the app, an Applications shortcut and installation notes. The ZIP also supports a per-user `~/Applications` installation. Quit the app before updating. [Installation guide](macos-installation.md).
 
-Derleme çıktısı `build/macos.noindex/MacBridge.app`, yerel installer hedefi `~/Applications/MacBridge.app` olur. Installer yalnız kendi doğrulanmış eski build kopyasını kaldırır; Keychain kimliğine, eşleştirmeye ve macOS izinlerine dokunmaz.
+The default build output is `build/macos.noindex/MacBridge.app`, and the local installer targets `~/Applications/MacBridge.app`. The installer removes only its own validated old build copy. It does not change Keychain identities, pairing or macOS permissions.
 
-İlk eşleştirmede eksik Mac kimliği uygulama içinde hazırlanır. Mevcut BoringSSL bileşeni P-256/SHA-256, clientAuth ve bir yıl geçerli self-signed kimlik üretir. PKCS#12 yalnız bellekte, rastgele 256 bit parolayla Apple Security’ye aktarılır. Apple import uyumluluğu için zarf 3DES/PBES1 kullanır; bu, video aktarımının şifreleme algoritması değildir. Üretim UI aktörünün dışında yapılır; iptalde import edilmez ve eşzamanlı ilk kurulumda mevcut kimlik tekrar kontrol edilir. Yönetilen bellek kopyalarının anında bütünüyle sıfırlandığı garanti edilmez. Süresi dolmuş kimliği yenileme/kurtarma ayrı bakım işidir.
+Initial pairing prepares a missing Mac identity inside the app. The existing BoringSSL component generates a P-256 / SHA-256, clientAuth, one-year self-signed identity. PKCS#12 passes to Apple Security only in memory, protected by a random 256-bit password. The envelope uses 3DES / PBES1 for Apple import compatibility; this is not the video's encryption algorithm. Generation runs off the UI actor. Cancellation prevents import, and concurrent first setup rechecks for an existing identity. Immediate erasure of every managed-memory copy is not guaranteed. Expired-identity renewal / recovery remains a separate maintenance task.
 
 ```sh
 sh scripts/build-macos.sh
@@ -16,39 +16,49 @@ python3 scripts/install-macos.py
 python3 scripts/package-macos.py
 ```
 
-Son komut mevcut derlemeyi paketler; tek başına Apple’a yükleme veya noter onayı yapmaz. Yerel geliştirme imzası genel dağıtım imzasının yerine geçmez.
+The last command packages an existing build; it does not upload or notarize it. A local development signature is not a distribution signature. `MACBRIDGE_APP_PATH` optionally selects a fresh build/package/notary source, useful if macOS protects an already signed artifact from replacement. Pass the same path explicitly to the installer's `--source` option.
 
-### Developer ID ve noter onayı
+### Developer ID and notarization
 
 ```sh
 MACBRIDGE_SIGNING_IDENTITY='Developer ID Application: NAME (TEAM_ID)' sh scripts/build-macos.sh
 sh scripts/notarize-macos.sh MacBridge-Notary
 ```
 
-İmzalama script’i kimlik adı veya SHA-1 kabul eder, gerçek kimliği Keychain’den çözer. Developer ID için hardened runtime ve Apple zaman damgası kullanır. Özel anahtar Keychain’de kalır.
+The signing script accepts an identity name or SHA-1 and resolves it through Keychain. Developer ID builds use hardened runtime and an Apple timestamp. Private keys stay in Keychain.
 
-Noter hesabını bir kez kendi Terminal’inde hazırla:
+Prepare a notary account once in your own Terminal:
 
 ```sh
 xcrun notarytool store-credentials MacBridge-Notary --apple-id APPLE_ACCOUNT_EMAIL --team-id TEAM_ID
 ```
 
-Yer tutucuları kendi hesap bilgilerinle değiştir. `--password` ekleme: araç gizli istemde [uygulamaya özel parolayı](https://support.apple.com/en-us/102654) sorar. Ana hesap parolanı kullanma; parolayı komut geçmişine, repoya veya sohbete koyma.
+Replace placeholders with your account details. Omit `--password`: the tool prompts securely for an [app-specific password](https://support.apple.com/en-us/102654). Do not use the main account password or put credentials in shell history, the repository or chat.
 
-Noter script’i uygulamayı ZIP olarak gönderir, onay biletini uygulamaya ekler ve doğrular. Paketleri yeniden oluşturup DMG’yi de gönderir; DMG bileti doğrulanınca manifesti günceller. Paketleyicinin `--notarized-app` seçeneği geçerli uygulama bileti olmadan onaylı kurulum metni üretmez. Sonraki farklı bir ikili derlemesi için yeniden noter onayı gerekir.
+The notary script submits a ZIP of the app, staples its ticket and validates it. It rebuilds the packages, submits the DMG, then updates the manifest after validating the DMG ticket. `--notarized-app` refuses to produce approved installation notes without a valid app ticket. Both language tables are required for 0.1.10 packages. A later different binary needs new notarization.
 
-Kaynak: [Apple komut satırı noter akışı](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow), 4 Aralık 2026. Mevcut SDK ve macOS 14 hedefi değiştirilmedi.
+Source: [Apple command-line notarization workflow](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow), read December 4, 2026. The SDK and macOS 14 deployment target were not changed.
 
-### Doğrulanan paket
+### Verified 0.1.10 package
 
-- Uygulama başvurusu `c603c446-1531-4a82-bbf1-f4b0d7a1e9c2`: **Accepted**.
-- DMG başvurusu `b2b360de-1718-48a7-9a0a-26c28ee46603`: **Accepted**.
-- İki Apple raporunda da `issues: null`. Yerel raporlar `build/notary-app-result.json` ve `build/notary-dmg-result.json` içindedir.
-- Uygulama/DMG staple ve validate geçti. ZIP geçici klasöre açılıp içindeki uygulamanın strict/deep imzası ve bileti doğrulandı.
-- Son DMG/ZIP SHA-256 ve boyutları manifestle eşleşti; `notarized: true`.
-- Bu Mac’te Gatekeeper yürütme kontrolü `accepted`, kaynak `Notarized Developer ID` döndürdü. Güvenlik ayarı değiştirilmedi.
+- App submission `3b788d79-8bc0-472f-ae90-43755ae54b9b`: **Accepted**, `issues: null`.
+- DMG submission `0b383247-4369-4756-96f4-5da5b0f9927a`: **Accepted**, `issues: null`.
+- Both tickets were stapled and validated. Extracted ZIP version, English/Turkish tables, deep/strict signature and ticket passed. Final hashes/sizes matched the `notarized: true` manifest.
+- Gatekeeper returned `accepted`, source `Notarized Developer ID`, on this Mac. Two temporary installation/reinstallation/foreign-target checks passed without replacing the installed user app or changing security settings.
+- ZIP: 2,003,922 bytes; DMG: 2,016,955 bytes. Outputs: `build/distribution/MacBridge-0.1.10-macOS-arm64.dmg`, matching `.zip` and `.json`.
 
-Çıktılar `build/distribution/MacBridge-0.1.9-macOS-arm64.dmg`, aynı adlı `.zip` ve `.json` dosyalarıdır. Başka temiz fiziksel Mac’te indirilmiş dosyayla ilk kurulum/izin kabulü yapılmış sayılmaz. Günlük kurulu kopya noter kontrolü sırasında değiştirilmedi.
+Local reports: `build/localization-notary-app.json` and `build/localization-notary-dmg.json`. First downloaded installation/permission flow on another clean physical Mac remains separate. This build used `MACBRIDGE_APP_PATH` to preserve an existing protected 0.1.9 artifact.
+
+### Earlier verified 0.1.9 package
+
+- App submission `c603c446-1531-4a82-bbf1-f4b0d7a1e9c2`: **Accepted**.
+- DMG submission `b2b360de-1718-48a7-9a0a-26c28ee46603`: **Accepted**.
+- Both Apple reports had `issues: null`, saved locally as `build/notary-app-result.json` and `build/notary-dmg-result.json`.
+- App / DMG staple and validate passed. The ZIP was extracted to a temporary folder; the contained app's strict / deep signature and ticket passed validation.
+- Final DMG / ZIP hashes and sizes matched the manifest, with `notarized: true`.
+- Gatekeeper's execution assessment returned `accepted`, source `Notarized Developer ID`, on this Mac. Security settings were not changed.
+
+Outputs are `build/distribution/MacBridge-0.1.9-macOS-arm64.dmg`, matching `.zip` and `.json`. A downloaded package's first installation / permission flow on another clean physical Mac was not tested. The daily installed app was not changed during notarization verification.
 
 ## Windows
 
@@ -56,18 +66,22 @@ Kaynak: [Apple komut satırı noter akışı](https://developer.apple.com/docume
 powershell -NoProfile -File .\windows\package.ps1
 ```
 
-Script x64 self-contained publish üretir, NSIS 3.11+ ile Setup ve portable ZIP oluşturur. .NET runtime, native DLL’ler, MIT ve üçüncü taraf lisans metinleri pakete dahildir. Gömülü .NET/WPF ve apphost lisans/bildirimleri kullanılan runtime paketlerinden `licenses/dotnet` altına kopyalanır; lisans eksikse paketleme reddedilir. WPF için trimming veya Native AOT kullanılmaz. Bundled .NET güvenlik yamaları yeni paket yayımlanarak taşınır; sistem .NET güncellemesi bu paketi güncellemez.
+The script publishes self-contained x64 and uses NSIS 3.11+ for Setup and a portable ZIP. The .NET runtime, native DLLs, MIT and upstream notices are included. Embedded .NET / WPF notices are copied from the actual resolved runtime packages into `licenses/dotnet`; packaging rejects missing required licenses. At the resolved 10.0.9 version, apphost license / notice texts are byte-identical to runtime copies, so they are not duplicated. No WPF trimming or Native AOT is used. Bundled .NET security updates require a new app package; updating the system .NET installation does not update the bundled runtime.
 
-Setup `$LOCALAPPDATA/Programs/MacBridge` altına kurar; Başlat menüsü kısayolu ve HKCU kaldırma kaydı ekler. Yönetici, sistem servisi veya otomatik firewall kuralı istemez. Güncelleme aynı yola tekrar kurulumla yapılır; atomik rollback sunmaz. Kaldırıcı yalnız paket dosyalarını siler, bilinmeyen dosyaları ve eşleştirmeyi korur.
+Setup installs to `$LOCALAPPDATA/Programs/MacBridge`, with a Start menu shortcut and HKCU uninstall entry. It requires no administrator access or system service and adds no firewall rule. Updating means reinstalling to the same path; there is no atomic rollback. The uninstaller deletes only shipped files, preserving unknown files and pairing.
 
-Çıktılar `MacBridge-0.1.9-win-x64-Setup.exe`, portable ZIP ve SHA-256/boyut manifestidir. Setup/EXE henüz imzasızdır; SmartScreen/Smart App Control kabulü garanti edilmez.
+The 0.1.9 outputs are `MacBridge-0.1.9-win-x64-Setup.exe`, portable ZIP and SHA-256 / size manifest. The equivalent 0.1.10 names carry the language update. Setup / EXE remain unsigned; SmartScreen / Smart App Control acceptance is not guaranteed. The installer offers English and Turkish, and the app's Turkish satellite assembly is a required payload file.
 
-[CI 47375865096](https://github.com/osmanozbk/MacBridge/actions/runs/47375865096), `a531bd2`: native/WPF self-contained publish, NSIS paketleme, geçici boşluklu yola temiz kurulum, tekrar kurulum ve kaldırma geçti. Bilinmeyen dosya korundu. Schannel, eşleştirme, DNS-SD ve WPF geometri/klavye kontrolleri de geçti. Kullanıcı cihazında installer görsel akışı ve gerçek GPU aktarımı bu paket çalışmasında yeniden denenmedi.
+[CI 47375865096](https://github.com/osmanozbk/MacBridge/actions/runs/47375865096), `a531bd2`: native / WPF self-contained publish, NSIS packaging and temporary-space-containing-path installation / reinstallation / uninstallation passed. An unrelated file was preserved. Schannel, pairing, DNS-SD and WPF geometry / keyboard checks passed too. Real user-device installer visuals and GPU streaming were not rerun for that package work.
 
-## Diğer yerel kontroller
+Final 0.1.9 Windows validation: [CI 47401588473](https://github.com/osmanozbk/MacBridge/actions/runs/47401588473), `9e6a56c`, passed native / WPF publish, pairing/protocol, WPF geometry / keyboard, required-license Setup / ZIP and clean install–reinstall–uninstall. The separate opt-in SDK-cache migration steps were disabled. This was not a real user-device GPU / text-quality test.
 
-Yeni Mac kimliği bellekte SecPKCS12Import ile açıldı; clientAuth kabulü, serverAuth ve yanlış parola reddi geçti. Test varsayılan Keychain’e yazmaz, bellek içi import için macOS 15+ kullanır; ürün hedefi macOS 14 kalır. Native girdi sınırları ve 20 sentetik UKEY2 oturumu geçti.
+## Other local checks
 
-Kişisel kurulumun iki gerçek geçici kurulum testi, yabancı bundle/debug imzası paketleme korumaları ve imza/dosya kontrolleri geçti. Spotlight ve Launch Services sorguları yalnız kurulu kopyayı döndürdü; görsel Spotlight listesi ayrıca doğrulanmadı. Temiz Mac, farklı GPU/DPI ve uzun enerji kabulü bu sonuçlara dahil değildir.
+The new Mac identity was opened in memory with SecPKCS12Import. ClientAuth acceptance, serverAuth rejection and wrong-password rejection passed. The test does not write the default Keychain and uses a macOS 15+ memory-only API; the product target remains macOS 14. Native input boundaries and 20 synthetic UKEY2 sessions passed.
 
-Son Windows doğrulaması: [CI 47401588473](https://github.com/osmanozbk/MacBridge/actions/runs/47401588473), `9e6a56c`, başarılı. Native/WPF self-contained publish, eşleştirme/protokol, WPF geometri/klavye, lisans dosyaları zorunlu Setup/ZIP ve temiz kurulum–yeniden kurulum–kaldırma geçti. SDK önbellek göçü için ayrı opt-in adımlar bu koşuda kapalıydı. Gerçek kullanıcı cihazında GPU/netlik testi bu CI’nın kapsamında değildir.
+Two actual temporary per-user installation checks, foreign-bundle / debug-signature guards and signature / file checks passed. Spotlight and Launch Services queries returned only the installed app; the visual Spotlight list was not separately verified. These checks do not cover a clean Mac, different GPUs / DPI or long energy acceptance. See [localization](localization.md) for 0.1.10-specific validation.
+
+## 0.1.10 Windows localization checks
+
+[CI 47408170188](https://github.com/osmanozbk/MacBridge/actions/runs/47408170188), `56d29b9`, passed with English/Turkish resources, Turkish satellite deployment and the bilingual installer. Native/WPF, protocol/pairing, layout and temporary install/reinstall/uninstall checks succeeded. Physical Turkish UI, GPU streaming and SmartScreen acceptance were not separately tested.

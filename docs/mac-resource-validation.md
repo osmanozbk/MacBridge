@@ -1,146 +1,97 @@
-# Mac kaynak tüketimi — kısa hareketli/statik kontrol
+# Mac resources — short moving / static checks
 
-7 Kasım 2026. Kullanıcı tercihi: şimdilik 50–60 FPS yeterli; sabit 60 uğruna ek kaynak kullanımı öncelikli değil. Mac CPU, RAM ve enerji maliyeti ana hedeftir. Bu kayıt pil/enerji veya uzun süreli ürün kabulü değildir.
+November 7, 2026. User priority: 50–60 FPS is enough for now; minimize Mac CPU / RAM / energy rather than force fixed 60. This is not sustained energy / product acceptance.
 
-## Uygulanan küçük değişiklik
+## Fixture and method
 
-Yerel yakalama ve video CLI deneylerine `--static-pattern` eklendi. Aynı tanılama penceresinde TimelineView animasyon takvimi durdurulur ve çubuk sabit konuma alınır; hareketli deney varsayılandır. JSON raporu `staticPattern` değerini içerir. Böylece statik/hareketli karşılaştırma elle pencere düzenlemeye bağlı kalmaz. Üretim akışı zaten complete olmayan yakalama bildirimlerini kodlamaz; aşağıdaki fark yeni bir üretim optimizasyonunun önce/sonra kazancı değildir.
+--static-pattern pauses TimelineView and fixes the diagnostic bar, reporting staticPattern in JSON; moving remains default. Production already excludes non-complete notifications, so this is a workload comparison, not a new production optimization gain. Hardware-required encoder, SDR NV12 / 1080p, SCK queue 3, encoder 2 and single network credit remain. Normal Mac detailed timing stays off.
 
-Donanım zorunlu encoder, NV12 SDR, 1080p, queueDepth 3, en fazla iki encoder girdisi ve ağda tek kredi korunur. Sabit 60 için kuyruk büyütülmedi. Günlük kullanımda ayrıntılı Mac ağ zamanlaması kapalı kalır.
+M4 Air / 16 GiB / macOS 27.2, Xcode 27.2 (27B52), Swift 6.4.2, target 14. Signed Release, cap-60 25-second runs, AC / Low Power Mode off. Moving then static, fresh processes. After ~5 seconds, ps sampled ~15.3 seconds at 1 Hz. Existing control app remained open, separately from the measured diagnostic process; no debugger / profiler attached. Brightness / background uncontrolled, one repeat / short warm-up. CPU 100% = one core; RSS is not footprint / GPU / IOSurface total. Shared WindowServer is not app-attributable. No helper / GPU / watt / battery / leak guarantee.
 
-## Yöntem ve sınırlar
-
-M4 Air / 16 GiB / macOS 27.2; Xcode 27.2 (27B52), Swift 6.4.2, macOS 14 hedefi değişmedi. İmzalı Release, 60 hedefli 25 saniyelik koşular. Mac AC gücünde, Low Power Mode kapalı. Hareketli koşu önce, sabit koşu sonra, her biri yeni süreçte. Başlangıçtan yaklaşık 5 saniye sonra 15,3 saniye boyunca saniyede bir `ps` CPU zamanı/RSS örneği alındı. Aktif ölçümlerde debugger/profiler bağlı değildi. Mevcut kontrol uygulaması açık kaldı; yeni deney süreci ayrı örneklendi.
-
-%100 CPU bir çekirdektir. RSS physical footprint veya GPU/IOSurface toplamı değildir. WindowServer sistem genelinde paylaşıldığından ona ait değerler yalnızca bu uygulamaya mal edilemez. Parlaklık, kullanıcı/arka plan işleri sabitlenmedi; tek tekrar ve kısa ısınma. GPU/medya yardımcı süreçleri ve güç watt değeri ölçülmedi. Bu kısa koşullarla pil ömrü, sızıntısızlık veya kararlı FPS garantisi verilmez.
-
-## Ağsız kontrol
-
-| Ölçüm | Hareketli | Sabit |
+| Local, no network | Moving | Static |
 | --- | ---: | ---: |
-| MacBridge CPU (% tek çekirdek) | 17.44 | 2.42 |
-| MacBridge örneklenen RSS tepe (MiB) | 105.19 | 110.25 |
-| Paylaşılan WindowServer CPU | 36.65 | 17.27 |
-| 25 sn kodlanan kare | 1410.00 | 79.00 |
-| Kodlanmış veri (bayt) | 787521.00 | 194763.00 |
+| App CPU (%) | 17.44 | 2.42 |
+| Sampled RSS peak (MiB) | 105.19 | 110.25 |
+| Shared WindowServer CPU (%) | 36.65 | 17.27 |
+| Encoded in 25 s | 1410.00 | 79.00 |
+| Encoded bytes | 787521.00 | 194763.00 |
 
-İki koşu da tamamlandı; hata/atlanan kodlama yok, encoder kapanışında işlemde kare sıfır, termal durum nominal, sanal ekran geri alındı. Statik kaynakta kodlama ve uygulama CPU işi azalıyor. RSS statikte daha düşük çıkmadı; RAM tasarrufu iddiası çıkarılmaz. Statik ekranın ilk açılış/görünüm değişiklikleri toplam kare sayısına dahil.
+Both completed, no encoder skips / errors, final in flight zero, thermal nominal, display restored. Static reduced encoding / CPU, but RSS was not lower; no RAM savings claim. Startup / appearance changes count as frames.
 
-## Gerçek Windows aktarımı
+## Real Windows stream
 
-Aynı 60 hedefli 25 saniyelik hareketli desende kayıtlı Windows laptopa mTLS aktarımı geçti. MacBridge CPU %19.93, örneklenen RSS tepe 112.95 MiB; paylaşılan WindowServer CPU %28.52. Kodlanan/onaylanan 1043/1043; 25.183 saniyelik aktif aralıkta 41.42 onay/sn. Bu daha uzun kısa koşu önceki 54 FPS sonucunu her koşulda garanti etmediğimizi gösterir; kaynakta 1047 tam kare vardı. FPS iyileştirmek için ilave kuyruk eklenmedi. Sanal ekran geri alındı; Windows fiziksel gösterim sayısı bu koşu için ayrıca okunmadı.
+Moving 25-second cap-60 mTLS to saved laptop: CPU 19.93%, sampled RSS peak 112.95 MiB, shared WindowServer 28.52%; encoded / ACK 1043 / 1043 in 25.183 active seconds, 41.42 ACK / s, 1047 complete source frames. Prior ~54 FPS was not universal. No extra queues; display restored; Windows displayed count not separately read.
 
-Hemen ardından gelen statik koşu Windows dinleme süresi dolunca yarıda kaldı; kullanıcı süre dolmasını doğruladı. O koşu CPU/RAM ve tamamlanma kabulüne alınmadı. Alıcı yeniden açıldıktan sonra statik 25 saniye ölçümü tamamlandı: 68/68 kodlanan/onaylanan, MacBridge CPU %1.84, örneklenen RSS tepe 112.61 MiB; paylaşılan WindowServer CPU %22.10. Sanal ekran geri alındı; encoder işlemde kare sıfır ve hatalı kare sıfır. Son tam yakalama ilk kareden yaklaşık 2.37 saniye sonraydı; kaynak durgunlaşınca kalan sürede yeni kare kodlanmadı/gönderilmedi. Ağdan yeniden gönderim veya yapay 60 FPS üretimi gerekmedi. Statik kaynak için JSON `activeSeconds` değeri son onayda biter; bunu tüm 25 saniyelik oturumun FPS’i diye yorumlamayız. Kullanıcı 25 saniye boyunca sabit görüntünün korunduğunu ve Gelen 68 / Gösterilen 68 olduğunu doğruladı. Böylece bu kısa koşuda gereksiz tekrar kare göndermeden son görüntünün korunması gerçek Windows üzerinde kabul edildi.
+First static attempt expired with the Windows listener (user confirmed) and was excluded. After restart, static 25-second run: 68 / 68 encoded / ACK, CPU 1.84%, RSS peak 112.61 MiB, WindowServer 22.10%, final in flight / invalid zero, display restored. Last complete capture was ~2.37 seconds after first; no new encoding / sending once unchanged, no artificial 60 / retransmit. activeSeconds ends at last ACK for static content, not full-session FPS. User confirmed image remained throughout and Windows 68 / 68. This accepted short static-image retention without redundant frames on real Windows.
 
-## Tahsis analizi — ayrı yerel profil kopyasıyla tamamlandı
+## Separate Allocations profile
 
-İlk normal Release attach denemesi erişim hatasıyla bitmişti. 7 Kasım devamında normal pakete dokunmadan aynı imzalayıcı/kimlikle ayrı `MacBridge-Profile.app` üretildi; yalnızca bu kopyaya `get-task-allow` eklendi. 30 saniyelik yerel hareketli desen koşusuna 10 saniyelik Allocations attach geçti (kayıt 10.776 sn). Koşu 1528 kodlanan, 0 atlanan, kapanışta 0 işlemde kare, nominal termal durum ve ekran geri alımıyla tamamlandı. Profiler etkisindeki FPS/CPU, normal kaynak tablolarına katılmaz.
+Initial normal Release attach failed access. A same-identity MacBridge-Profile.app with get-task-allow only on that copy allowed 10-second Allocations attach (10.776 s) in a 30-second local motion run. Result: 1528 encoded, zero skipped / final in flight, nominal / restored. Profiled CPU / FPS excluded from normal tables.
 
-Instruments Statistics: heap + anonymous VM toplam tahsis hacmi 51.35 MiB, bunun heap kısmı 37.51 MiB. Bunlar süre boyunca kümülatif tahsislerdir; anlık RAM/footprint değildir. Attach öncesi nesnelerin serbest bırakılması nedeniyle net persistent sütunu negatif çıkabilir; sızıntısızlık kanıtı değildir. Call Trees görünümünde ana thread kökü 26.27 MB / %68.8, CoreAnimation transaction flush zinciri 21.38 MB; desenin render zinciri belirgin. `CaptureOutput` içeren zincir 1.05 MB / %2.7 (9264 tahsis), bunun encoder çağrısı altı yaklaşık 610 KB. Yüzdeler bu çağrı ağacı görünümüne aittir; VM toplamının yüzdesi değildir. VideoToolbox/CoreVideo iç tahsisleri de bu zincire dahildir. Kısa sentetik kayıtta metadata erişimini unsafe CF koduna çevirmeyi haklı çıkaran kanıt görülmedi; medya hattı değiştirilmedi.
+Heap + anonymous VM cumulative allocations 51.35 MiB, heap 37.51 MiB, not instantaneous RAM / footprint. Freeing pre-attach objects can make net persistent negative, not leak proof. Call Trees: main root 26.27 MB / 68.8%, CoreAnimation transaction flush 21.38 MB; fixture rendering prominent. CaptureOutput chain 1.05 MB / 2.7% / 9264 allocations, encoder subtree ~610 KB, including VT / CoreVideo internals. Percentages belong to that call-tree view, not total VM. No evidence justified unsafe CF metadata access at this stage; media path unchanged.
 
-### Desen olmadan gerçek uygulama içeriği
+### Real-app content without Canvas
 
-`--validate-capture --desktop-content` yalnızca bize ait sanal ekranı yakalar, test penceresi/Canvas açmaz. Fiziksel ekranı hedeflemez, piksel kaydı veya ağ gönderimi yapmaz. `--static-pattern` ile birlikte verilirse açık hata üretir; varsayılan desen davranışı korunur. JSON `desktopContent` alanı içerik seçimini belirtir. Üretim UI/encoder/kuyruk mantığı değişmedi.
+--validate-capture --desktop-content captures only our virtual display, no test window / physical screen / recording / network. It rejects --static-pattern; default fixture remains, JSON desktopContent identifies mode. No production UI / encoder / queue change.
 
-İmzalı normal Release ile 120 ve 90 saniyelik iki yerel koşu geçti. Kişisel veri içermeyen 200 satırlık test belgesi TextEdit’te açıldı; Window > Move to MacBridge seçildi, hedefin Built-in Retina Display olarak değişmesiyle konum doğrulandı. 90 saniyelik ikinci koşuda belgeye dokunmadan ve birkaç sayfalık yukarı/aşağı kaydırmalar yapılarak ayrı 15 saniyelik pencereler örneklendi. Debugger/profiler veya derleyici çalışmıyordu; CUA gözlem/etkileşim aracı açıktı. İlk koşunun örneklemesi süreç kapanışına denk geldi (1 sn); kaynak sonucu olarak dışlandı.
+Signed normal Release 120- and 90-second runs passed using a nonpersonal 200-line TextEdit document moved to MacBridge (menu target changed to Built-in Retina Display). First sample overlapped shutdown with only one second and was excluded. In the second run, separate 15-second untouched / short up-down scrolling windows were sampled without compiler / profiler; CUA was active.
 
-| İkinci koşu örneği | Belgeye dokunulmadı | Kısa kaydırma dizisi |
+| Second run | Untouched document | Short scrolling |
 | --- | ---: | ---: |
-| Örnek süresi (sn) | 15.010 | 15.007 |
-| MacBridge CPU (% tek çekirdek) | 8.661 | 8.529 |
-| RSS başlangıç / tepe / son (MiB) | 108.83 / 108.84 / 102.22 | 97.91 / 97.92 / 97.67 |
+| Sample (s) | 15.010 | 15.007 |
+| App CPU (%) | 8.661 | 8.529 |
+| RSS initial / peak / final (MiB) | 108.83 / 108.84 / 102.22 | 97.91 / 97.92 / 97.67 |
 
-İki pencere arasında macOS `footprint --pid … --noCategories` tek örneği: physical footprint 41,944,048 bayt ≈ 40.00 MiB; aracın yuvarlanmış süreç ömrü tepe bildirimi 41 MB. Bu anlık değer RSS ile aynı ölçü değildir; sistem toplamını, diğer uygulamaları veya tüm GPU/medya yardımcı süreçlerini temsil etmez. Önceki RSS tablolarıyla RAM kazancı diye karşılaştırılmaz.
-
-90 saniye toplamında 4104 complete / 4103 kodlanan, 1 atlanan; en fazla 2 işlemde kare, kapanışta 0, invalid 0, nominal termal durum, ekranlar geri alındı. Belgeye dokunulmazken de kaynak kare üretimi sürdü: tüm sanal masaüstünün değişmediği doğrulanmadığından bu pencere “statik ekran” kabulü değildir. Sürekli kaydırma/50–60 FPS testi de değildir; kısa etkileşim patlamaları ve duraklar içerir. Desenli ölçümle iş yükü eşit olmadığından %8.5 ile önceki %17–20 arasında optimizasyon kazancı hesabı yapılmaz. TextEdit test belgesi sonunda kapatıldı. Bu koşuda Windows/WindowServer/GPU veya pil/enerji ölçülmedi.
-
-### Yeniden üretilebilir profil hazırlığı
+One intervening footprint sample: 41,944,048 bytes ≈40.00 MiB; rounded lifetime peak 41 MB. Not RSS / system / GPU / helper total or comparable RAM saving against earlier tables. Ninety-second total: 4104 complete / 4103 encoded, 1 skipped, peak 2 / final 0, invalid 0, nominal / restored. Untouched document still produced frames; entire desktop stability was not proven, so not static acceptance. Bursty interaction is not sustained scrolling / 50–60. Different work prevents comparing ~8.5% to old 17–20% as savings. TextEdit document closed; Windows / WindowServer / GPU / energy not measured.
 
 ```sh
 sh scripts/build-macos.sh
 python3 scripts/prepare-macos-profile.py
-# Ayrı kopyayı süreli CLI deneyiyle aç; onun PID'sine bağlan:
+# Attach to the separate timed profile copy's PID:
 xcrun xctrace record --template Allocations --attach PID --time-limit 10s --output build/allocations.trace
-# Desensiz yerel içerik kontrolü (profil bağlamadan normal Release):
+# Historical normal Release path; use the current build path when reproducing:
 open -n -W build/MacBridge.app --stdout /tmp/macbridge-desktop.jsonl --args --validate-capture --fps=60 --duration=120 --desktop-content
 ```
 
-Profil aracı normal paketin mevcut Apple Development imzalayıcısını kullanır, imzasının değişmediğini ve kopyanın nested imzasını doğrular; varsayılan build’e debug yetkisi eklemez. Normal paket ad-hoc ise açık hata verir. Profil bitince yalnızca üretilen `build/MacBridge-Profile.app` kopyasını kaldır. Bu çalışma sonunda kaldırıldı. Ham `.trace`, export XML/JSON ve test belgesi ignored build altında yerel kaldı; depoya yüklenmedi. xctrace TOC süreç ortamı gibi bilgiler içerebilir; olduğu gibi paylaşılmaz.
+Profile helper uses the normal Apple Development signer, verifies unchanged original / nested copy signatures, refuses ad-hoc and never adds debug permission to the normal build. Generated profile copy was removed afterward. Raw traces / XML / JSON / test document remained ignored; xctrace TOC can expose process environment and should not be shared verbatim.
 
-Apple [memory-use inceleme rehberi](https://developer.apple.com/documentation/xcode/gathering-information-about-memory-use) ve [notarization/imza rehberi](https://developer.apple.com/documentation/security/resolving-common-notarization-issues) 7 Kasım 2026 UTC tam metinleriyle okundu. İlk kaynak tahsis boyutu/sayısı/yaşam süresini ayırmayı destekler; ikinci kaynak `get-task-allow` yetkisinin debug için olduğunu ve dağıtılan pakette bulunmaması gerektiğini açıklar. Karar: yerel profil kopyası, normal pakette yetki yok, library validation/SIP ayarı değişikliği yok. Xcode 27.2 / Swift 6.4.2 / macOS 14 hedefi değişmedi; yeni runtime API veya SDK geçişi yapılmadı.
+Read November 7 UTC: [memory use](https://developer.apple.com/documentation/xcode/gathering-information-about-memory-use), [notarization issues](https://developer.apple.com/documentation/security/resolving-common-notarization-issues), [paused animation](https://developer.apple.com/documentation/swiftui/timelineschedule/animation(minimuminterval:paused:)) (macOS 12+), [queueDepth](https://developer.apple.com/documentation/screencapturekit/scstreamconfiguration/queuedepth). Decisions: separate debug profile, no normal get-task-allow / library-validation / SIP change, paused schedule avoids updates, queue 3 retained. No promised savings or SDK / target / release-channel change.
 
-## Karar / sonraki sıra
+## Follow-up checks and decisions
 
-1. Statik içerikte mevcut olay temelli iş azaltımını koru; FPS sabitlemek için tekrar kare gönderme veya bekleme kuyruğu artırma.
-2. Gerçek metin/kaydırma iş yükünde CPU/WindowServer ve physical footprint karşılaştırması al; sentetik animasyonun çizim maliyetini gönderici maliyetinden ayır. Kısa tekrarlar sonrası gerekirse standart uzun koşuya geç.
-3. İlk ayrı Allocations ve tek footprint kontrolü tamamlandı. Sonraki karşılaştırmada aynı gerçek içerik, tam ekran kaynak ve tekrarlarla tutulan yüzey/trend ayrımını yap; yalnızca kanıtlanmış sıcak noktaya değişiklik uygula.
-4. Kontrollü pil/enerji oturumuyla sistem toplamını ölç. Bu tabloyu watt veya pil saati hesabına dönüştürme.
-5. [Kullanıcı dostu ilk bağlantı](easy-pairing.md) ve kod istemeden yeniden bağlantı kullanıcı tarafından doğrulandı; yeniden açılış/unutma kabulünü ayrıca tamamla.
+Retain event-driven static work reduction; do not add repeats / queues to force cadence. Compare real source drawing outside sender, repeated footprint / surfaces / trends and controlled total-system energy before optimizing a proven hot path. [Easy pairing/reconnect](easy-pairing.md) was user-accepted; restart / forget remained separate.
 
-## Yeniden çalıştırma
+Static command: --validate-capture --fps=60 --duration=25 --static-pattern; remove final flag for motion. Saved-peer transport: --stream-paired --host=WINDOWS_IP --fps=60 --seconds=25 --static-pattern. Raw numeric reports only, no pixels.
 
-```sh
-open -n -W build/MacBridge.app --stdout /tmp/macbridge-static.jsonl --args --validate-capture --fps=60 --duration=25 --static-pattern
-```
+Release / signature and two CLI-bound tests passed; eight local real-encoder / mTLS scenarios covered 30 / 60 / static / delayed-wrong ACK / stall / disconnect / wrong ready, all restoring display. Static loopback eight seconds 70 / 70 is not Windows decoder acceptance. Existing Windows 0.1.6 was used for physical runs; its code / protocol unchanged. Desktop-mode two parameter checks, profile signatures and 120 / 90-second runs passed; no unnecessary Windows decoder rerun for a local-only mode.
 
-Hareketli kontrol için son bayrağı kaldır. Gerçek aktarımda `--stream-paired --host=WINDOWS_IP --fps=60 --seconds=25 --static-pattern` kullanılır; kayıtlı kimlik ve açık alıcı gerekir. Ham sayısal raporlar build altında yerel kalır; piksel kaydı alınmaz.
+November 10 final check read the previously unfinished five-second default fixture: 223 encoded / 1 skipped, invalid / final in flight zero / restored. Parameter tests and profile tool passed, normal get-task-allow=false / copy=true, nested signatures verified; copy removed. No new performance / energy measurement; preceding numbers remain November 7.
 
-## Kaynak kararları — 7 Kasım 2026
+## November 10: target-rate resource sample
 
-[Apple animation(minimumInterval:paused:)](https://developer.apple.com/documentation/swiftui/timelineschedule/animation(minimuminterval:paused:)) duraklatıldığında takvim güncellemesi üretmez; macOS 12+ API’si mevcut hedefte derlendi. [Apple queueDepth](https://developer.apple.com/documentation/screencapturekit/scstreamconfiguration/queuedepth) minimum/varsayılan üç kareyi ve daha fazla karenin ek belleğini açıklar; üç korundu. Bu kaynaklar belirli bir CPU veya pil kazancı vaat etmez. Sürüm hedefi/yayın kanalı değiştirilmedi; kurulu SDK ile build doğrulandı.
+The earlier 190 / 30 / 6.3 FPS / 4.15% CPU did not represent target work. After timing showed 1683 / 1683 at 55.93 FPS, resources were resampled with the same text. Source 13ac46d plus CLI start / PID markers only; encoder / bitrate / queue / Windows runtime unchanged.
 
-## Doğrulama
+[External helper](../scripts/measure-paired-stream.py) reuses measure-process.py. CLI desktop-ready emits its PID; one video-active marker identifies capture. Preparation 60 seconds, baseline at seconds 35–55, active 20-second window starts three seconds after video-active. Footprint outside CPU windows. Marker polling at 100 ms belongs only to developer tooling, not normal GUI. Process start identity and boundaries reject baseline / startup or active / shutdown overlap. Successful stream / display cleanup / zero invalid / final in flight / equal encoded-ACK required. validResourceWindow and target 50To60Met are separate; both true here. Marker count / order / PID checked.
 
-Release build/imza geçti. CLI seçenek sınırları iki testte geçti. Gerçek imzalı Mac → donanım H.264 → yerel mTLS ayrıştırıcı sekiz senaryoda geçti: 30/60, statik içerik, gecikmeli/yanlış onay, tıkanma, kopma, yanlış hazır yanıtı. Hepsinde sanal ekran geri alındı. Statik yerel ağ testinde 8 saniyelik oturum 70/70 onayla tamamlandı; bu fake alıcı Windows decoder kabulü değildir. Windows kaynak kodu/protokol değişmedi; mevcut Windows 0.1.6 ile gerçek aktarım kullanıldı.
+M4 / 16 GiB / macOS 27.2 (26B123), Xcode 27.2 / Swift 6.4.2 / target 14. Signed separate CLI process with detailed timings (off in GUI), not total of other app instances. AC / 80% / not charging at both ends, Low Power Mode off, brightness / background uncontrolled, no debugger / Instruments / compiler. Same separate Safari 120-line fixture, 20-second stop / scroll cycle, moved / filled 1920 × 1080 before baseline; no agent UI actions during samples. Safari / WebKit CPU not separately sampled; sequential same PID, not balanced fresh-process three-repeat acceptance.
 
-7 Kasım devam doğrulaması: yeni masaüstü seçeneğinin iki parametre testi, imzalı Release build, ayrı profil hazırlama/imza kontrolü, gerçek 120/90 saniyelik desensiz yakalama ve varsayılan desenin kısa kontrolü. Bu değişiklik video taşıma veya Windows koduna dokunmadığından Windows decoder kabulü tekrarlanmadı.
-
-10 Kasım 2026 son kontrol: yarım kalan varsayılan desen koşusunun sonucu okundu (5 sn, 223 kodlanan / 1 atlanan, invalid 0, işlemde son 0, ekranlar geri alındı). Parametre testleri tekrar geçti. Profil aracı son haliyle çalıştırıldı; normal pakette get-task-allow=false, yalnızca kopyada true ve iki paketin nested imza doğrulaması geçti. Üretilen profil kopyası kaldırıldı. Yeni performans/enerji ölçümü yapılmadı; yukarıdaki sayılar 7 Kasım koşularına aittir.
-
-
-## 10 Kasım devamı: 56 FPS gerçek aktarımda kaynak kontrolü
-
-Önceki %4.15 aktarım örneği 190/30 karede kaldığı için hedef akıcılığın kaynak bütçesini temsil etmiyordu. Ayrıntılı zamanlamada 1683/1683 ve 55.93 FPS görüldükten sonra, aynı metin iş yüküyle kaynaklar yeniden örneklendi. Kaynak `13ac46d` üzerine yalnızca CLI başlangıç/PID işareti; encoder, bitrate, kuyruk ve Windows çalışma zamanı değişmedi.
-
-### Otomatik ölçüm sınırı
-
-Yeni [dış örnekleyici](../scripts/measure-paired-stream.py) mevcut `measure-process.py` fonksiyonunu kullanır. CLI `desktop-ready` satırında kendi PID’sini, yakalama başladığında bir kez `video-active` satırını verir. Normal GUI’ye sürekli ölçüm eklenmedi. Hazırlık 60 saniye; bu sürenin 35–55. saniyelerinde yalnızca ekran açıkken başlangıç örneği, gerçek `video-active` işaretinden 3 saniye sonra 20 saniyelik aktarım örneği alınır. Footprint okumaları CPU pencereleri dışında yapılır. İşaret okuması 100 ms aralıklıdır ve yalnızca geliştirme aracı çalışırken vardır.
-
-Araç süreç başlangıç kimliğini kontrol eder; başlangıç penceresinin bağlantı hazırlığına, aktif pencerenin 30 saniyelik deney kapanışına taşmadığını doğrular. Başarılı aktarım, ekranın kaldırılması, invalid/işlemde son kare sıfır ve kodlanan/onaylanan eşitliği de gerekir. `validResourceWindow` ile `target50To60Met` ayrı alanlardır: düşük FPS koşusu doğru örneklense bile hedef FPS kabulü verilmez. Bu gerçek koşuda ikisi de true. Tek `video-active` işareti ve desktop-ready ile aynı PID ayrıca doğrulandı.
-
-### Ortam
-
-M4 Air / 16 GiB / macOS 27.2 (26B123), Xcode 27.2 / Swift 6.4.2, macOS 14 hedefi. İmzalı Release, ayrıntılı CLI zamanlamaları açık; üretim GUI’de bu zamanlamalar hâlâ kapalı. Açık kontrol uygulamasından ayrı yeni CLI süreci ölçüldü; bu tablo diğer MacBridge örneklerinin toplam belleği değildir. Başlangıç ve son kontrolde AC bağlı, pil %80 ve şarj olmuyor; Low Power Mode kapalı. Parlaklık, arka plan/kullanıcı işleri sabitlenmedi. Debugger, Instruments ve derleyici ölçüm sırasında çalışmadı.
-
-Aynı [120 satırlık yerel Safari test belgesi](../scripts/fixtures/text-scroll.html), ayrı pencere, Window > Move to MacBridge + Fill, 1920 × 1080. 20 saniyelik duruş/kaydırma döngüsü; önceki tanılama ile aynı belge. Test penceresi başlangıç örneğinden önce yerleştirildi ve gözle kontrol edildi; örnekler sırasında agent UI eylemi yapmadı. Kaynak çizimi Safari/WebKit’tedir; bu süreçlerin CPU’su ayrıca ölçülmedi. Başlangıç ve aktarım aynı PID’de sıralıdır; yeni süreçlerle üç tekrarlı/dengelenmiş standart kabul değildir.
-
-### Sonuç
-
-| Ölçüm | Yalnızca sanal ekran | Gerçek Windows aktarımı |
+| Measure | Display only | Windows stream |
 | --- | ---: | ---: |
-| Kaynak örnek süresi | 20.008 sn | 20.009 sn |
-| MacBridge CPU (% tek çekirdek) | 0.000 | 14.543 |
-| RSS başlangıç / örneklenen tepe / son | 84.92 / 84.92 / 84.88 MiB | 102.19 / 105.55 / 102.81 MiB |
-| Physical footprint başlangıç / son | 28.66 / 28.61 MiB | 39.39 / 37.34 MiB |
-| Paylaşılan WindowServer CPU (% tek çekirdek) | 44.281 | 45.071 |
+| Resource window | 20.008 s | 20.009 s |
+| App CPU (% one core) | 0.000 | 14.543 |
+| RSS initial / sampled peak / final MiB | 84.92 / 84.92 / 84.88 | 102.19 / 105.55 / 102.81 |
+| Footprint initial / final MiB | 28.66 / 28.61 | 39.39 / 37.34 |
+| Shared WindowServer CPU (%) | 44.281 | 45.071 |
 
-Aktif penceredeki 1 saniyelik CPU aralıkları yaklaşık %12–17 tek çekirdek aralığındaydı. `%100` tek çekirdektir; tablo tüm işlemcinin yüzdesi veya watt değildir. Başlangıçtaki %0 ps CPU zamanı çözünürlüğündedir. Footprint yalnızca iki anlık örnektir; tepe, RSS veya sistem toplamı GPU/medya yüzeyi belleği değildir. Ayrıntılı CLI saat/sayaç maliyeti bu örneğe dahildir; normal GUI ile birebir CPU eşitliği iddiası yoktur. WindowServer sistem genelinde paylaşılır; 44.28 → 45.07 farkı tek kısa koşudan yalnızca MacBridge’e nedensel olarak mal edilmez. Önceki farklı içerik/iş miktarındaki %17–20 veya %4.15 ile tasarruf yüzdesi hesaplanmaz.
+Active one-second CPU ~12–17% one-core, not full-chip percent / watts. Baseline zero is ps resolution. Two footprint endpoints are not peak / RSS / system / GPU memory. CLI timing cost is included, not guaranteed identical to GUI. Shared WindowServer 44.28→45.07 cannot be causally attributed from one run. Earlier unequal-work 17–20% / 4.15% are not saving baselines.
 
-FPS ve kare sayıları, bu kaynak penceresini içeren **30 saniyelik tüm aktarım oturumuna** aittir: 1693 kodlanan / 1693 Windows decoder girdisi onayı; aktif 30.118 sn, 56.212 onay/sn. Yalnızca 20 saniyelik pencerenin ayrı kare sayısı ölçülmedi. Tam kaynak 1706 / 30.101 sn, kodlanan H.264 12,731,334 bayt. Encoder ortalama yaklaşık 8.64 ms, ACK çevrimi 8.04 ms; bu optik gecikme değildir. En fazla 1 işlemde encoder karesi, kapanışta 0, invalid 0; `passed=true`, `restoredDisplay=true`, stderr boş. Ham kare kredisi reddi 980, güncel ham kare tekrar gönderimi 967, ham kare değiştirmesi 13; bunlar gönderilmiş H.264 kare kaybıyla eş anlamlı değildir. Alıcı bu koşuda 1693 kareyi onayladı; Windows ekranındaki fiziksel gösterim sayısı ayrıca kullanıcıdan okunmadı. Önceki 1683/1683 kullanıcı doğrulaması bu koşunun sayacı diye kullanılmaz.
+Frame / FPS results cover the whole 30-second transport containing that 20-second window: 1693 / 1693, active 30.118 s, 56.212 ACK / s. No separate 20-second frame count. Source 1706 / 30.101 s; H.264 bytes 12,731,334. Encoder mean~8.64 ms, ACK~8.04 ms, not optical latency. Peak 1 / final 0 / invalid 0, passed / restoredDisplay true, stderr empty. Credit rejects 980, pending resubmissions 967, replacements 13 are not transmitted H.264 loss. Windows displayed count was not independently read; earlier 1683 result must not be reused for this run.
 
-Sanal ekran temizlendi; test Safari penceresi kapatıldı, diğer kullanıcı sekmeleri korundu. Bu kısa örnekte 50–60 hedefli gerçek aktarımın Mac maliyeti artık ölçülmüş oldu. Pil/watt, uzun kullanımda bellek trendi, yardımcı süreçler ve toplam sistem maliyeti açık kalır; sonraki ana iş kontrollü enerji karşılaştırmasıdır.
-
-### Yeniden çalıştırma ve doğrulama
-
-Windows’ta kayıtlı görüntü alıcısını aç; süreyi yenile. Depo kökünden:
+Display removed, only test Safari window closed / user tabs preserved. This measures short target-rate Mac cost, not watts / battery / long trend / helpers / system total. Controlled energy remained next.
 
 ```sh
 open -a Safari scripts/fixtures/text-scroll.html
 python3 scripts/measure-paired-stream.py --host=WINDOWS_IP --prepare-seconds=60
 ```
 
-Yalnızca test sekmesini ayrı pencereye al, hazırlığın ilk 35 saniyesinde kendi sanal ekrana taşı ve Fill kullan. Ölçüm bitene kadar içerik/yerleşim sabit kalsın. Araç ignored build altında yeni klasör açar; `result.json` iki kaynak penceresiyle gerçek video sonucunu birlikte saklar. Bu koşunun ham kayıtları `build/paired-resources-rxnpoxn5/` altında yerel kaldı.
-
-Release build/imza, dış aracın Python sözdizimi ve gerçek kayıtlı Windows koşusu doğrulandı. Üç JSON olayının sırası/PID eşliği, kaynak süreleri, hedef FPS, boş stderr, kaynak temizliği ve kapanış sınırları kontrol edildi. Bu değişiklik yalnızca süreli geliştirici CLI işareti ve dış araç olduğundan sekiz medya/protokol senaryosu yeniden çalıştırılmadı; önceki tanılama kaydındaki sonuçlar tarihleriyle korunur.
-
-[Apple processIdentifier](https://developer.apple.com/documentation/foundation/processinfo/processidentifier) tam Markdown/DocC metni 10 Kasım 2026 UTC okundu: mevcut sürecin PID’sini verir (macOS 10.0+). Karar: pgrep sonucundan rastgele MacBridge süreci seçmek yerine kendi CLI PID işareti; örnekleme boyunca süreç başlangıç kimliğini de kontrol et. SDK/dağıtım hedefi ve erişim/güven ayarları değiştirilmedi.
+Ready saved receiver required. Separate test tab, move / fill within first 35 seconds, keep content / layout unchanged. result.json in new ignored folder includes both resource windows/video; this run build/paired-resources-rxnpoxn5/. Release / signature / Python syntax and actual saved Windows run verified, including three event order / PID / durations / target / stderr / cleanup. Eight protocol scenarios were not repeated for external markers alone. [processIdentifier](https://developer.apple.com/documentation/foundation/processinfo/processidentifier) full DocC read November 10 UTC (macOS 10.0+): use own CLI PID / start identity rather than arbitrary pgrep selection. SDK / target / trust unchanged.

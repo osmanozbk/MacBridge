@@ -1,76 +1,77 @@
-# Mimari ve kapsam
+# Architecture and scope
 
-Durum: sanal genişletilmiş ekran, ScreenCaptureKit → donanım H.264 → pinli mTLS → Windows Media Foundation/Direct3D 11 görüntü yolu uygulanmış ve gerçek iki cihazda doğrulanmıştır. Yerel keşif/kısa kodlu eşleştirme ve sürekli oturum vardır. Uzun kaynak/enerji, bütün sistem olayları ve alıcı kalite kabulü açık kalır. Güncel iş sırası [iki gruplu plandadır](work-plan.md).
+The virtual extended display and ScreenCaptureKit → hardware H.264 → pinned mTLS → Windows Media Foundation / Direct3D 11 path are implemented and have been tested between real devices. Local discovery, short-code pairing and continuous sessions exist. Long resource / energy comparisons, all system-event cases and receiver quality acceptance remain open. [Current plan](work-plan.md).
 
-## Kullanım
+## Usage
 
-Mac'te ikinci masaüstü alanı oluşturulur. Kullanıcı pencereyi bu alana taşır. İkinci masaüstünün görüntüsü Windows monitöründe gösterilir. Windows uygulaması Mac uygulamalarını çalıştırmaz. Giriş Mac'in kendi klavye ve trackpad'iyle gerçekleşir.
+A second desktop is created on the Mac. The user moves windows onto it, and its image is displayed on the Windows monitor. Windows does not run Mac applications. Input comes from the Mac's keyboard and trackpad.
 
-İlk sürüm tek Mac, tek eşleştirilmiş Windows, tek sanal ekran ve aynı yerel ağ içindir. İnternet üzerinden erişim, ses aktarımı, dosya/clipboard paylaşımı, Windows'tan giriş enjeksiyonu, HDR ve çoklu alıcı kapsam dışıdır.
+The initial scope is one Mac, one paired Windows computer, one virtual display and one LAN. Internet access, audio, file / clipboard sharing, Windows input injection, HDR and multiple receivers are out of scope.
 
-## Teknoloji kararları
+## Technology choices
 
-| Sorumluluk | Tercih | Durum / sınır |
+| Responsibility | Choice | Status / limit |
 | --- | --- | --- |
-| Mac arayüzü | Swift + SwiftUI, MenuBarExtra | Kontrol penceresi, ilk kullanım/yardım ve kalıcı tercihler var |
-| Sanal monitör | CoreGraphics içindeki CGVirtualDisplay | Ayrı Objective-C köprüsü uygulandı; 20 döngülü yerel deney geçti |
-| Görüntü yakalama | ScreenCaptureKit | Yalnızca oturumun sanal ekran kimliği; izinli gerçek akış doğrulandı |
-| Sıkıştırma | VideoToolbox, donanım H.264 | Hardware-required oturum oluşturma ve sentetik 30/60 profil testleri geçti |
-| Yerel taşıma | Network.framework, pinli mTLS/TCP | Tek kare kredili aktarım uygulanmış; uçtan uca gecikme kabulü açık |
-| Windows arayüzü | C# + WPF, .NET | Gerçek Windows açılışı, video ve tam ekran doğrulandı; farklı DPI/erişilebilirlik kabulü açık |
-| Windows bağlantısı | .NET SslStream | Eşleştirilmiş kimlik doğrulaması gerekli |
-| Windows çözme/gösterim | Media Foundation + Direct3D/DXGI | Native C++ DLL ile gerçek görüntü doğrulandı; GPU kullanım ölçümü/netlik/uzun kabul açık |
-| Anahtar saklama | Keychain / Windows CurrentUser sertifika deposu | Kalıcı cihaz kimliği ve açık eş güven kaydı uygulandı |
+| Mac UI | Swift + SwiftUI, MenuBarExtra | Control window, setup / help and saved preferences |
+| Virtual monitor | CoreGraphics CGVirtualDisplay | Isolated Objective-C bridge; 20-cycle local test passed |
+| Capture | ScreenCaptureKit | Only the session's virtual display ID; permissioned real capture verified |
+| Compression | VideoToolbox hardware H.264 | Hardware-required creation and synthetic 30 / 60 profile tests passed |
+| Local transport | Network.framework, pinned mTLS / TCP | Single-frame-credit streaming; end-to-end latency acceptance open |
+| Windows UI | C# + WPF, .NET | Real launch, video and full screen verified; DPI / accessibility matrix open |
+| Windows connection | .NET SslStream | Paired identity validation required |
+| Windows decoding / presentation | Media Foundation + Direct3D / DXGI | Native C++ DLL produced real video; GPU use, text quality and long acceptance open |
+| Key storage | Keychain / Windows CurrentUser store | Persistent identity and explicit peer trust |
+| Language | Foundation string tables / .NET resx | English default, Turkish option; apply on relaunch |
 
-SwiftPM ve Info.plist alt sınırı macOS 14 olarak birlikte güncellendi: oturum durumu için Observation kullanılıyor. İlk iskeletteki macOS 13 desteği korunmuyor. Gerçek sanal ekran testi bu makinenin macOS 27.2 grafik oturumunda geçti; bu sonuç macOS 14–26 uyumluluk doğrulaması değildir. Full ürün desteği yakalama ve izin deneyleri sonrası belirlenecek.
+SwiftPM and Info.plist both target macOS 14 because session state uses Observation. The initial macOS 13 skeleton is no longer supported. The real virtual-display test ran in this machine's macOS 27.2 graphical session; it does not verify macOS 14–26 compatibility. Full support depends on platform capture / permission testing.
 
-## Veri yolu
+## Data path
 
 ```text
-Mac sanal ekranı
-  → ScreenCaptureKit görüntü tamponu
-  → VideoToolbox donanım H.264 kodlayıcı
-  → sınırlandırılmış gönderim kuyruğu
-  → kimliği doğrulanmış TLS/TCP bağlantısı
+Mac virtual display
+  → ScreenCaptureKit image buffer
+  → VideoToolbox hardware H.264 encoder
+  → bounded send queue
+  → authenticated TLS/TCP connection
   → Windows Media Foundation decoder
-  → GPU üzerinde sunum
+  → GPU presentation
 ```
 
-Yerel deney encoder çıktısını sayıp bırakır; günlük video bağlantısı aynı donanım encoder’ını tek kredili mTLS video bağlantısına bağlar. Dosya çıkışı yoktur. Görüntü ancak eşleştirilmiş mTLS oturumu ve video alıcısının hazır cevabından sonra ağa aktarılır. UI bu akışı yönetir; karelerin taşındığı katman olmaz. Ağ işlemleri olay güdümlü çalışır. Kaynakların sahibi oturumdur; bağlantı kapanınca ilgili işler iptal edilir.
+Local experiments count and discard encoder output. Normal video connects the same hardware encoder to a single-credit mTLS link, without file output. Video is sent only after paired mTLS and the receiver's ready response. The UI controls this path but never carries frames. Networking is event-driven. The session owns resources and cancels related work when the connection closes.
 
-Swift tarafında AppDelegate uygulama ömrünü, DisplaySession sanal ekran oturumunu, StatusMenu arayüzü yönetir. Private sistem seçicileri VirtualDisplayBridge hedefinde tutulur; sınıflar dinamik bulunur, kullanılan metotların ABI imzaları kontrol edilir. Bu kontrol private API desteği garantisi değildir. CaptureExperiment akış yaşam döngüsünü, CaptureOutput framework callback’lerini, HardwareEncoder VideoToolbox oturumunu yönetir. EncodingStatistics yalnızca sınırlı sayaç ve süre özeti tutar. ReceiverProbe Mac geliştirici bağlantı deneyini, Windows ReceiverProbeServer hem süreli TLS tanılamasını hem günlük video dinleyicisini içerir. Ayrı VideoLink ve Windows VideoReceiver, video başlangıç/decoder onayını kullanır.
+`AppDelegate` owns app lifetime, `DisplaySession` owns the virtual-display session, and `StatusMenu` controls it. Private selectors stay in `VirtualDisplayBridge`; classes are found dynamically and method ABI signatures are checked. These checks do not guarantee private-API compatibility. `CaptureExperiment` manages streaming lifetime, `CaptureOutput` handles framework callbacks, and `HardwareEncoder` owns VideoToolbox. `EncodingStatistics` keeps bounded counters / timing summaries. `ReceiverProbe` is the Mac developer connection test; Windows `ReceiverProbeServer` serves both timed TLS diagnostics and normal video. `VideoLink` and `VideoReceiver` implement video startup and decoder-input acknowledgement.
 
-## Yaşam döngüsü
+`L10n` resolves text through the selected platform resource bundle. Language selection is fixed for the process lifetime. It is not part of video state, transport or device identity. [Localization](localization.md).
 
-Mevcut yerel deney: beklemede → oluşturma → hazır olmasını doğrulama → genişletilmiş masaüstü → kaldırma → beklemede. Geçişlerde sınırlı yeniden deneme yapılır; boşta polling çalışmaz. Ekran listesi eski kalırsa boş public CoreGraphics yapılandırmasıyla eşitlenir. Ekran düzeni yalnızca uygulama ömrü için ayarlanır; kalıcı düzen kaydedilmez.
+## Lifecycle
 
-Günlük aktarım akışı: beklemede → eşleştirme/kimlik doğrulama → ekran oluşturma → yakalama/kodlama → aktarım → durdurma → beklemede. Yerel geliştirici deneyi günlük bağlantının yetkilendirme şartını değiştirmez.
+Local display lifecycle: idle → create → verify readiness → extended desktop → remove → idle. Transitions use bounded retries; there is no idle polling. A stale display list is refreshed through an empty public CoreGraphics configuration transaction. Arrangement is app-lifetime only, not saved permanently.
 
-Eşleştirme kurulumu sanal ekrana ihtiyaç duymamalı. Başlatma işleminin herhangi bir adımı başarısız olursa o ana kadar alınan kaynaklar geri bırakılır. Oturum durdurma tek bir paylaşılan temizleme göreviyle yürütülür. Aynı anda gelen çağrıların her biri bu görevin bitmesini bekler; temizlik bitmeden yeni oluşturma/yakalama kabul edilmez.
+Normal streaming: idle → pairing/authentication → create display → capture / encode → stream → stop → idle. A local developer experiment does not change normal authorization requirements.
 
-Kopmada yakalama durdurulur, encoder bitirilir, bağlantı/kuyruklar temizlenir ve sanal ekran kaldırılır. macOS'un pencereleri görünür ekrana geri yerleştirme davranışı deneyle doğrulanacak; her uygulamanın pencere konumunu otomatik düzeltebildiğimiz varsayılmayacak. Çökme ve yeniden başlatma da ayrıca sınanacak.
+Pairing does not need a virtual display. If any startup stage fails, acquired resources are released. Shutdown uses one shared cleanup task: concurrent callers await it, and no new display / capture starts before cleanup completes.
 
-## Bilinçli sınırlamalar
+A disconnect stops capture, drains the encoder, clears the connection / queues and removes the display. macOS window recovery to a visible screen requires testing; arbitrary apps' window positions are not guaranteed to recover. Crashes / restarts require separate checks.
 
-- CGVirtualDisplay, Apple sistemine ait olsa da public ve destek garantili API değildir. Tam ürün için ana teknik geçiş koşuludur. App Store bu aşamada hedeflenmez.
-- TLS/TCP basit bir başlangıçtır; paket kaybında yeniden iletim nedeniyle gecikme birikebilir. QUIC/UDP ilk sürüme eklenmez; taşıma değişikliği ölçüm gerektirir.
-- H.264, yazı ve renkli ince kenarlarda sıkıştırma bozulması oluşturabilir. Gerçek terminal/editör görüntüsüyle netlik ölçülür. Retina ölçeklendirme işlenecek piksel sayısını artırabilir.
-- Windows'taki donanım decoder ve GPU sunumu ayrıca doğrulanmadan tüm maliyetin Windows'a aktarıldığı söylenmez. Mac yine ikinci masaüstünü işler.
+## Deliberate limits
 
+- CGVirtualDisplay belongs to Apple but is not a supported public API. It remains a main compatibility risk. App Store distribution is not currently targeted.
+- TLS / TCP is simple, but retransmission after packet loss can increase latency. QUIC / UDP is not added to the first version; transport changes require measurement.
+- H.264 can produce text / fine-color-edge artifacts. Test real terminal / editor content. Retina scaling increases the pixel workload.
+- Real Windows hardware decoding / GPU presentation must be measured before claiming the entire cost moves to Windows. The Mac still renders its second desktop.
 
-## Yerel medya deneyi
+## Local media experiment
 
-Sanal ekranın kimliği DisplaySession tarafından kendi köprüsüne karşı doğrulanır. CaptureExperiment ana/boş ekranı reddeder; ScreenCaptureKit paylaşılabilir ekran listesinde tam kimlik eşleşmesi gerekir. Yanlış veya kayıp ekranda ana ekrana fallback yapılmaz. Ses yakalanmaz.
+`DisplaySession` checks the virtual display ID against its own bridge. `CaptureExperiment` rejects main / empty display IDs and requires an exact match in ScreenCaptureKit's shareable display list. A wrong or missing display does not fall back to the main screen. Audio is disabled.
 
-Görüntü NV12 video-range, SDR/Rec.709 ve 1920 × 1080 olarak istenir. SCK queueDepth 3, encoder tarafında en fazla 2 işlemdeki kare vardır. VideoToolbox görüntü tamponunu gerektiği kadar tutar; uygulama piksel verisini değiştirmez veya kopyalayıp UI'a taşımaz. Kapasite doluysa yeni ham kare kodlamaya alınmaz. Yerel deneyde bekleyen ham kare alanı yoktur. Video modunda kredi doluysa tek en güncel ham yüzey tutulur; kredi açılınca yalnızca bu yüzey kodlanır.
+Capture requests NV12 video-range, SDR / Rec. 709 at 1920 × 1080. SCK queueDepth is 3 and the encoder allows at most 2 in-flight frames. VideoToolbox retains buffers as needed. The app does not edit pixels or copy them into UI state. At capacity, new raw frames are not encoded. Local experiments keep no pending raw slot. In video mode, a full credit holds only the newest raw surface; only that surface is encoded when credit becomes available.
 
-Kodlama/yakalama callback’leri framework'ün istediği tek bir serial mediaQueue üzerinde işlenir. Başlatma ve kapanışın senkron VideoToolbox işleri de bu kuyruğa alınır. Yakalama callback’leri ek Task oluşturmadan bu kuyrukta işlenir. Ağ kredisi geri geldiğinde bekleyen ham yüzey varsa aynı kuyruğa en fazla tek bir devam işi alınır. Media kuyruğu `.workItem` autorelease politikasıyla her sistem callback işi sonunda geçici Objective-C nesnelerini bırakır; ek bir kare kuyruğu kurulmaz. Encoder oturum kilidi ve ayrı sayaç kilidi, senkron veya asenkron completion callback’leriyle kapanışın çakışmasını güvenli tutar. Medya sınıflarındaki @unchecked Sendable mutable alanlar bu kilitlerle korunur; bu işaret bir thread-safety garantisi yerine geçmez.
+Capture / encode callbacks run on one serial mediaQueue. Synchronous VideoToolbox startup / shutdown runs there too. Capture callbacks create no extra Task. A returned network credit schedules at most one continuation if a raw surface is pending. The queue's `.workItem` autorelease policy releases temporary Objective-C objects after each framework callback; it does not add another frame queue. The encoder session lock and separate counter lock protect shutdown against synchronous / asynchronous completion. Mutable fields in `@unchecked Sendable` media classes are protected by these locks; the annotation itself is not a thread-safety guarantee.
 
-UI yalnızca aktif deneyde saniyede bir sayaç özeti alır. Deney 30 saniye sonunda otomatik kapanır. Uyku, ekranın uyuması ve oturumun pasifleşmesi bildirimlerinde yeni kare kabulü kilit altında senkron kapatılır, ardından ortak asenkron oturum temizliği yapılır. Kuyrukta bekleyen callback’ler kapı kapandıktan sonra kodlama başlatmaz. Aktif sanal ekranın kaybolması, yansıtılması veya 1080p boyutundan çıkması ekran değişikliği bildirimiyle oturumu durdurur; sürekli ekran polling’i yoktur. Süreç içi uyku bildirimi ve sanal ekran modu değişimi doğrulandı; gerçek uyku/uyanma henüz denenmedi. İlk uzun koşudaki kilit kapanışı sorunu tarihsel [kararlılık kaydındadır](stability-validation.md). Sonraki gerçek kilit kontrolleri [yaşam döngüsü kaydında](session-lifecycle.md) ayrılır; bütün OS sürümlerinde anında kapanış garantisi verilmez.
+The UI receives counter summaries once a second only during an active experiment. A normal local experiment stops after 30 seconds. Sleep, display sleep and inactive-session notifications synchronously gate new frames under the lock, then run shared asynchronous cleanup. Already queued callbacks cannot restart encoding after the gate closes. A missing, mirrored or non-1080p virtual display stops the session via display-change events rather than polling. Process-local sleep notification and virtual-mode changes were tested; physical sleep / wake remains open. The first long-run lock shutdown issue is in the historical [stability record](stability-validation.md). Later real lock checks are distinguished in the [lifecycle record](session-lifecycle.md); instant shutdown across all OS releases is not guaranteed.
 
+The control window is a SwiftUI Window scene; the menu bar shares its session. Developer results appear only in explicitly enabled tools. Completion state is set only when a stream / encoder actually existed; permission / startup failures are shown separately. Results reset on app restart.
 
-Kontrol penceresi SwiftUI Window sahnesidir; menü çubuğu aynı oturumu yönetmeye devam eder. Geliştirici sonuçları yalnız açıkça etkinleştirilen araçlarda görünür. HasFinished yalnızca gerçek bir akış/encoder oluşturulduysa set edilir; izin/başlatma hatası ayrıca gösterilir. Sonuçlar uygulama yeniden başlatılınca sıfırlanır.
+`--validate-capture` explicitly starts developer validation. `DiagnosticPatternView` creates an app-owned moving window on the virtual screen. `CaptureValidationRun` uses normal DisplaySession / CaptureExperiment code, runs for 30 seconds by default or at most 1800 seconds explicitly, then checks restoration of the initial display set. An early normal stop is not completion. Optional interruption modes test cleanup through notifications or changes to the app's own virtual mode. Only numeric JSON goes to stdout. Without the flag, no test window, animation or validation task is created.
 
---validate-capture bayrağı yalnızca geliştirme doğrulamasını başlatır. DiagnosticPatternView sanal ekranda uygulamaya ait hareketli bir pencere üretir. CaptureValidationRun normal DisplaySession/CaptureExperiment kod yolunu kullanır, varsayılan 30 saniye, açık seçenekle en fazla 1800 saniye çalışır ve kapanışta başlangıç ekran kümesinin geri geldiğini kontrol eder. Erken duran normal deney tamamlanmış sayılmaz. İsteğe bağlı kesinti modları sistem bildirimi veya yalnızca kendi sanal ekranının modu üzerinden yaşam döngüsünü sınar. Yalnızca sayısal JSON stdout'a yazılır. Bayrak verilmezse bu pencere, hareketli çizim ve doğrulama görevi hiç oluşturulmaz.
-
-0.1.4 tel sözleşmesi, native MSVC gereksinimi ve doğrulama sınırları: [video-stream.md](video-stream.md).
+The 0.1.4 wire contract, MSVC requirements and verification limits are in [video-stream.md](video-stream.md).

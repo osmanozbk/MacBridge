@@ -1,42 +1,30 @@
-# Mac kullanım senaryoları — 6 Kasım 2026
+# Mac usage scenarios — November 6, 2026
 
-4. adımın temel kontrolleri. Windows/ağ geliştirilmedi; uzun performans testi başlatılmadı. Üretim kodunda sorun gözlenmediği için bu çalışmada yeni çalışma zamanı mantığı eklenmedi.
+Basic step-4 checks, before Windows / network implementation. No long performance run or new runtime logic was added because these checks exposed no production defect.
 
-## Programatik ekran kontrolleri
+Three tests joined the serialized VirtualDisplayLifecycleTests group to avoid parallel mutation of global display state. Real display tests require `MACBRIDGE_DISPLAY_TEST=1`:
 
-Üç yeni test mevcut `VirtualDisplayLifecycleTests` sıralı grubuna eklendi. Ayrı test gruplarının aynı anda global ekran listesini değiştirmemesi için ortak serialized grup korundu. Gerçek ekran testleri yalnızca MACBRIDGE_DISPLAY_TEST=1 ile etkinleşir.
+- Public CGConfigureDisplayOrigin moved our virtual display above the main display. The actual location changed while the 1080p extended session stayed open; cleanup removed it.
+- Changing our display to 1280 × 720 triggered session removal. Recreating it with the same DisplaySession restored 1920 × 1080 without mirroring and cleared the old error.
+- Public CGConfigureDisplayMirrorOfDisplay mirrored the main display; the handler removed it. Recreating the same session restored extended 1080p.
 
-- Kendi sanal ekranımız public CGConfigureDisplayOrigin ile ana ekranın üstüne taşındı. Yeni konum gözlendi; 1080p genişletilmiş oturum kapatılmadı. Sonunda ekran kaldırıldı.
-- Kendi sanal ekranımız 1280 × 720 moduna alındı; değişiklik işleyicisi oturumu kaldırdı. Aynı DisplaySession ile yeniden oluşturma 1920 × 1080 ve yansıtmasız durumda geçti; eski hata temizlendi.
-- Kendi sanal ekranımız public CGConfigureDisplayMirrorOfDisplay ile ana ekranı yansıtacak şekilde ayarlandı. Yansıtma gözlendi; işleyici oturumu kaldırdı. Aynı oturumla yeniden oluşturma 1080p genişletilmiş durumda geçti.
+Configurations were `.forAppOnly`, with no saved layout. Physical display IDs were not configuration targets; the existing main display was the mirror master. These tests called the DisplaySession handler without media capture. They do not replace manual System Settings changes during capture. An earlier real capture / mode-change run is in [stability validation](stability-validation.md).
 
-Yapılandırmalar `.forAppOnly`; kalıcı ekran düzeni kaydedilmedi. Testler fiziksel ekran kimliğini hedef almadı; yansıtma master'ı mevcut ana ekrandı. Bu testlerde medya yakalaması çalışmıyordu; doğrudan DisplaySession işleyicisi çağrıldı. Sistem Ayarları arayüzünden aktif yakalama sırasında elle yansıtma/yerleşim değişikliği tamamlanmış sayılmaz. Önceki gerçek capture + mod değişikliği koşusu ayrı [kararlılık kaydındadır](stability-validation.md).
+## Other-app window
 
-## Başka uygulama penceresi
+CUA opened TextEdit and created an empty Untitled document from its Open window. No user file or text was opened / written. After creating the virtual display, TextEdit's **Move to MacBridge** changed to **Move to Built-in Retina Display**, and a screenshot confirmed movement.
 
-CUA ile TextEdit açıldı; başlangıçtaki Open penceresinden New Document seçilerek yalnızca test için boş Untitled pencere oluşturuldu. Hiçbir kullanıcı dosyası açılmadı veya metin yazılmadı.
+Removing the display returned the window to the physical screen, still accessible; display-movement menu entries disappeared. Command-W closed the empty test window without saving. macOS performed placement; no window-monitoring or forced-repositioning service was added. One TextEdit window does not guarantee recovery for every app, full-screen / Spaces, tabs or crashes.
 
-MacBridge kontrolünden 1080p sanal ekran oluşturuldu. TextEdit Window menüsünde Move to MacBridge seçildi. Sonraki menüde hedefin Move to Built-in Retina Display olarak değiştiği gözlendi; pencerenin sanal ekrana geçtiği doğrulandı. Pencerenin ekran görüntüsü incelendi.
+## References and validation
 
-MacBridge kontrolünden ekran kaldırıldı. TextEdit penceresi kalan fiziksel ekranda görüntülendi ve erişilebilir kaldı; ilgili ekran taşıma seçenekleri menüden kalktı. Boş test penceresi Command-W ile kapatıldı; belge oluşturulup kaydedilmedi. MacBridge sanal ekranı kapalı bırakıldı.
+Official DocC / Markdown read November 6, 2026:
 
-Bu sonuç bir TextEdit penceresine aittir. Her uygulama, tam ekran/Spaces, sekmeli pencere veya çökme durumunda bütün pencerelerin geri geleceği garantisi değildir. Uygulamaların pencere konumlarını izleyen veya zorla düzelten bir servis eklenmedi; geri yerleştirmeyi macOS yaptı.
+- [CGConfigureDisplayOrigin](https://developer.apple.com/documentation/coregraphics/cgconfiguredisplayorigin(_:_:_:_:)): main origin is (0, 0); requested positions can be adjusted to avoid gaps / overlap. The test observed actual placement.
+- [CGConfigureDisplayMirrorOfDisplay](https://developer.apple.com/documentation/coregraphics/cgconfiguredisplaymirrorofdisplay(_:_:_:)): joins a mirror set; a null master disables mirroring. The test checked the real mirror state.
 
-## API dayanakları
+An initial URL returned 404; official search / parent-symbol lookup resolved the pages. Target remains macOS 14; local macOS 27.2 / Xcode 27.2 / Swift 6.4.2. No new version support or release-channel claim follows.
 
-6 Kasım 2026'da güncel resmi Markdown/DocC metinleri okunmuştur:
+`MACBRIDGE_DISPLAY_TEST=1 MACBRIDGE_MEDIA_TEST=1 swift test --package-path macOS --configuration release`: 20 tests, 6 suites, zero failures, 59.624 seconds, including 20 display cycles. A separate public display-list process found the original physical display only: ID 1, 1470 × 956, (0, 0), main=true, mirror=0. Concurrent hardware encoding counts are functional checks, not performance measurements.
 
-- [CGConfigureDisplayOrigin](https://developer.apple.com/documentation/coregraphics/cgconfiguredisplayorigin(_:_:_:_:)): global koordinatta ana ekranın başlangıcı (0,0); konum istenene en yakın, boşluksuz/örtüşmesiz uygulanabilir. Test istenen değer varsayımı yerine üst tarafta gerçek konumu gözledi.
-- [CGConfigureDisplayMirrorOfDisplay](https://developer.apple.com/documentation/coregraphics/cgconfiguredisplaymirrorofdisplay(_:_:_:)): ekranı bir yansıtma kümesine ekler; null master yansıtmayı kapatır. Test gerçek mirror durumunu kontrol etti.
-
-İlk eksik URL 404 verdi; resmi arama ve parent symbol çözümlemesiyle doğru sayfalar alındı. Derleme alt sınırı macOS 14, yerel test macOS 27.2 / Xcode 27.2 / Swift 6.4.2. Yeni SDK veya sürüm desteği iddiası yok; stable/beta kanalı ayrıca doğrulanmadı.
-
-## Açık kalanlar
-
-- Sistem Ayarları üzerinden elle, aktif yakalama sırasında yerleşim/yansıtma değişiklikleri.
-- Başka uygulamalar, tam ekran/Spaces ve çoklu pencere dönüşü.
-- 1–3. adımlardaki uyku/izin, uzun ölçüm ve tahsis/enerji kontrolleri korunur; bu aşama onları kapatmaz.
-
-## Son test kaydı
-
-MACBRIDGE_DISPLAY_TEST=1 MACBRIDGE_MEDIA_TEST=1 swift test --package-path macOS --configuration release: 20 test, 6 suite, 0 hata; test süresi 59,624 saniye. 20 oluşturma/kaldırma döngüsü de tamamlandı. Ayrı public ekran listesi son kontrolünde başlangıçtaki fiziksel ekran kaldı: ID 1, 1470 × 956, (0,0), main=true, mirror=0; başlangıçla aynıydı. Donanım encoder testlerinin kare sayıları eşzamanlı test yükünde işlev kontrolüdür, performans ölçümü sayılmaz.
+Manual active-capture placement / mirroring, other apps / full-screen / multiple windows, sleep / permission withdrawal, sustained measurements and allocation / energy checks remained open.

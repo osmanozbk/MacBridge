@@ -1,117 +1,82 @@
-# Video aşamalarının ölçümü — 0.1.6
+# Video-stage timing — 0.1.6
 
-7 Kasım 2026. Amaç, 60 FPS hedefindeki eksik karelerin hangi aşamadan kaynaklandığını ayırmaktır. Aktarım kredisi hâlâ birdir; protokol, kuyruk sınırları ve zaman aşımı politikası değiştirilmedi.
+November 7, 2026. Diagnose cap-60 cadence without changing single credit, protocol, queues or deadlines. CLI records bounded totals / means / maxima, no per-frame logs / history / Tasks. Detailed Mac timings stay off in normal GUI.
 
-## Sayaçların anlamı
+## Counter meaning
 
-Mac CLI video doğrulaması sabit boyutlu toplam/ortalama/maksimum süre tutar. Kare başına log, geçmiş listesi veya yeni Task yoktur. Normal GUI aktarımında ayrıntılı Mac zamanlaması kapalıdır.
+- packetPreparation: encoded sample→bounded Annex B packet.
+- acknowledgementRoundTrip: packet ready→ACK, including TLS / both network directions / Windows scheduling / decoder-presentation submission, not pure RTT / optical latency.
+- reservationCycle: raw admission→ACK. First sample is separate; steadyAverageMilliseconds excludes it but does not guarantee steady state.
+- activeSeconds: first admission→last ACK; acknowledgedFramesPerSecond uses it. mediaFramesPerSecond uses intervals between first / last acknowledged media timestamps.
+- completeCaptureFrames counts valid complete source frames. networkGateRejections includes retries, not unique lost frames; pendingRawReplacements counts overwritten pending raw content.
+- Encoder timing ends at VideoToolbox callback entry before packet / send work; older callback-inclusive values are not directly equivalent.
 
-- `packetPreparation`: kodlanmış örneğin sınırlı Annex B paketine çevrilmesi.
-- `acknowledgementRoundTrip`: paket hazır olduktan onay gelene kadar; TLS, iki ağ yönü, Windows planlama, decoder ve sunum çağrısını birlikte içerir. Saf ağ RTT veya optik gecikme değildir.
-- `reservationCycle`: ham karenin kodlamaya kabulünden onaya kadar. İlk örnek ayrıca tutulur; `steadyAverageMilliseconds` ilk örnek hariç ortalamadır, kararlı durum garantisi değildir.
-- `activeSeconds`: ilk kabulden son onaya süre; `acknowledgedFramesPerSecond` bu süredeki onay hızıdır. `mediaFramesPerSecond`, ilk ve son onaylı medya zamanları arasındaki aralıkları kullanır.
-- `completeCaptureFrames`: geçerli tam yakalama kareleri. `networkGateRejections` yeniden denemeleri de içerir, benzersiz kayıp kare sayısı değildir. `pendingRawReplacements`, bekleyen ham karenin daha yenisiyle değiştirilmesidir.
-- Encoder süresi, gönderim/paketleme öncesindeki VideoToolbox callback girişinde biter; önceki sürümlerin callback içindeki ek işlemleri de içeren sayılarıyla birebir karşılaştırılmaz.
+Windows final summary reports decoder mean / max, queue mean and TLS ACK write time. Decoder includes native decode / GPU-presentation submission, not GPU completion / pixel latency; TLS write is not RTT. Esc exposes selectable results. Timing runs only during active reception.
 
-Windows oturum sonunda decoder çağrısı ortalama/maksimumunu, decoder kuyruğu ortalamasını ve TLS onay yazma süresini gösterir. Decoder çağrısı native decode + GPU/sunum işini teslim etme süresidir; GPU tamamlanma veya ekrandaki piksel gecikmesini ölçmez. TLS yazma süresi de ağ RTT değildir. Sonuç metni Esc ile tam ekrandan çıkınca seçilip kopyalanabilir. Windows ölçümü yalnızca aktif alıcı oturumunda çalışır.
+## Initial short runs
 
-## Kısa gerçek cihaz koşusu
+M4 Air / 16 GB / macOS 27.2 / Release, Wi-Fi laptop, Mac AC / Low Power Mode off, 1080p SDR H.264 / cap 60 / moving fixture / ~10 s. No matched warm-up / repeats.
 
-MacBook Air M4, 16 GB, macOS 27.2, Release; Windows laptop Wi-Fi. Mac AC gücünde, Low Power Mode kapalı. 1920 × 1080 SDR H.264, 60 FPS hedefi, hareketli doğrulama deseni, yaklaşık 10 saniye. Isınma ve eş koşullu tekrar yapılmadı; sonuçlar ön ölçümdür.
-
-| Ölçüm | Sonuç |
+| Measure | First run |
 | --- | --- |
-| Kodlanan / onaylanan | 508 / 508 |
-| İlk kabul → son onay | 10,031 sn |
-| Onay hızı | 50,64 kare/sn |
-| Encoder ortalama / maksimum | 7,86 / 37,23 ms |
-| Paket hazırlama ortalama / maksimum | 0,079 / 0,157 ms |
-| Onay çevrimi ortalama / maksimum | 7,23 / 74,98 ms |
-| İlk örnek hariç onay çevrimi ortalama | 7,10 ms |
-| Kabul → onay ortalama | 15,18 ms |
-| Tam yakalama kareleri | 513 |
-| Ham kare değiştirme | 5 |
-| Temiz kapanış / ekran geri alma | Geçti |
+| Encoded / ACK | 508 / 508 |
+| Admission→last ACK | 10.031 s |
+| ACK cadence | 50.64 FPS |
+| Encoder mean / max | 7.86 / 37.23 ms |
+| Packet mean / max | 0.079 / 0.157 ms |
+| ACK mean / max | 7.23 / 74.98 ms |
+| ACK mean excluding first | 7.10 ms |
+| Admission→ACK mean | 15.18 ms |
+| Complete source / raw replacements | 513 / 5 |
+| Cleanup / display restoration | passed |
 
-Bu koşuda Windows eski sürümdü; Windows decoder/kuyruk süreleri ve kullanıcı tarafından okunan gösterim sayısı henüz yoktur. 508, decoder girdisi onayıdır. Önceki 398/398 koşusuna göre artış, tek ve kontrolsüz koşudan dolayı optimizasyon kazancı sayılmaz.
+Windows was old: no decoder / queue / displayed figures. 508 means input ACKs; change versus 398 is not a controlled optimization gain. Separate network-free 10-second same fixture encoded 561, zero skipped, encoder 8.17 mean / 28.64 max ms, peak 2, nominal. Neither established fixed 60; source drawing / WindowServer / capture and network effects need separation, not an unsupported queue expansion. CPU / RAM / energy / GPU / optical latency unmeasured.
 
-Ayrı 10 saniyelik ağsız kontrol aynı 60 hedefli desenle 561 kare kodladı; atlanan sıfır, encoder ortalaması 8,17 ms, maksimum 28,64 ms, en yüksek eşzamanlı kare iki, termal durum nominaldi. Bu kontrol de sabit 60 sağlamadı. Kaynak çizimi/WindowServer/yakalama zamanlaması ile ağ/alıcı etkisini birlikte incelemek gerekiyor. Sadece ağ kuyruğunu büyütmek için yeterli kanıt yok.
+Eight timing / first-sample / counter and hardware 30 / 60 / invalid / pause / packet checks passed. Local mTLS correct profiles / delayed-wrong ACK / stall / disconnect / wrong ready are not physical Windows decoding. Sources: [Dispatch uptime](https://developer.apple.com/documentation/dispatch/dispatchtime/uptimenanoseconds), [Stopwatch](https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.stopwatch.gettimestamp?view=net-10.0), [read-only TextBox](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.primitives.textboxbase.isreadonly?view=windowsdesktop-10.0). Mac uptime excludes sleep; lifecycle stops separately. Never subtract two device clocks. Targets 14 / .NET 10 retained.
 
-CPU, RAM, enerji, GPU motor kullanımı veya optik gecikme bu koşuda ölçülmedi. Uzun süreli kabul açık kalır.
+CI [42361706325](https://github.com/osmanozbk/MacBridge/actions/runs/42361706325), 2162bb1, passed protocol / MSVC / WPF / native / window / FPS / full-screen / F11-Esc. [0.1.6 artifact](https://github.com/osmanozbk/MacBridge/actions/runs/42361706325/artifacts/13570027416), seven-day retention; downloaded EXE / DLL x64 and ZIP checked. Not physical GPU benchmarking.
 
-## Doğrulama ve sıradaki kontrol
+## Updated laptop repeat
 
-Süre toplamı/ilk örnek ayrımı ve sayaç anlamı testleri, gerçek donanım encoder 30/60 ve hatalı girdi/pause/paket sınırları geçti (8 test). Yerel mTLS aktarım testleri doğru 30/60 profilini, gecikmeli/yanlış onayı, tıkanmayı, kopmayı ve yanlış hazır yanıtını sınar. Bunlar fiziksel Windows decoder testi değildir. Windows derleme/yerleşim CI sonucu ayrıca kaydedilir.
+November 7, code 2162bb1 / document HEAD c870402, user reported updated receiver ready. Ten-second cap 60 fixture passed, empty stderr / display restored:
 
-Sonraki kısa koşu: Windows 0.1.6 alıcısını aç, görüntü alıcısını başlat, Mac’ten 60 hedefli 10 saniye aktar; Esc sonrası bütün sonuç metnini al. Bu sonuçtan sonra tek değişkenli bir iyileştirme seçilir.
+- 542 encoded / ACK, 10.044 s active, 53.96 FPS.
+- Encoder 8.11 / 32.13 ms mean / max; packet 0.077 / 0.199; ACK 7.40 / 80.24, excluding first 7.27; admission→ACK 15.60 mean.
+- Complete 547 / raw replacements 5 / peak encoding 1.
 
-Kaynaklar: [Apple monoton saat](https://developer.apple.com/documentation/dispatch/dispatchtime/uptimenanoseconds), [Microsoft Stopwatch](https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.stopwatch.gettimestamp?view=net-10.0), [WPF salt okunur metin](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.primitives.textboxbase.isreadonly?view=windowsdesktop-10.0). Mac saati uyku süresini içermez; kilit/uyku yaşam döngüsü aktarımı ayrıca durdurur. İki cihazın saatleri birbirinden çıkarılmaz. macOS 14 / .NET 10 hedefleri korunur.
+User confirmed Windows 542 / 542, decoder 1.89 mean / 68.00 max ms, queue 0.09, TLS 0.40. Successful Present counter, not optical / GPU-utilization proof. Low mean queue gives no evidence of sustained backlog. The contemporaneous interpretation rounded encoder to 8.12 plus ACK 7.40≈ 15.52 ms, close to 60's 16.67 ms budget with little jitter margin. Whether decoder max was startup is unknown; subtracting Windows averages from ACK is not pure Wi-Fi RTT.
 
-## Windows CI kabulü
+Neither fixed 60 nor controlled gain versus 508. Bounded encode / ACK overlap was only a candidate experiment, **not implemented**; any such change must preserve sequence / total bytes / oldest ACK deadline and rerun stall / disconnect / wrong-ACK checks. Source 547 complete is also a limit.
 
-[42361706325](https://github.com/osmanozbk/MacBridge/actions/runs/42361706325) koşusu `2162bb1` için başarılı: protokol kontrolleri, MSVC/native + WPF publish, gerçek Windows WPF tam ekran geometri/F11/Esc testi ve native hatalı pencere/FPS sınırları geçti. [0.1.6 win-x64 paketi](https://github.com/osmanozbk/MacBridge/actions/runs/42361706325/artifacts/13570027416) üretildi; paket 7 gün tutulur. İndirilen EXE/native DLL x64 ve yerel ZIP bütünlüğü doğrulandı. Bu CI, fiziksel laptop GPU performans ölçümü değildir.
+## November 10: same-text detailed diagnostics
 
-## 0.1.6 ile gerçek laptop tekrarı
+Earlier [three-stage](three-stage-resource-validation.md) Windows screenshot confirmed 190 / 190 and low decoder queue at 190 / 30≈6.3 FPS. CLI-only sendProcessing now measures send→contentProcessed local-stack work, not wire / peer / presentation delivery. Bounded total / peak / first counters, no queue / Task; GUI collectTimings=false avoids added clock reads.
 
-7 Kasım 2026, kullanıcı güncel alıcıyı başlattığını bildirdikten sonra aynı kayıtlı cihaza 60 hedefli 10 saniyelik sentetik aktarım yapıldı. Kod `2162bb1`, belge HEAD `c870402`. Mac sonucu başarılı, stderr boş ve sanal ekran geri alındı.
+--stream-paired --desktop-content --prepare-seconds=45 creates own virtual display, waits for test-window placement, then uses saved pinned mTLS. Preparation 0–120 s, then-current transport 1–30 s; desktop mode rejects --validate-video / --static-pattern and does not broaden diagnostic-fingerprint trust. Parser tests enforce these. Lock / sleep removing preparation display fails without automatic restart; no recording.
 
-- Kodlanan/onaylanan: 542/542; aktif süre 10.044 sn, onay hızı 53.96 kare/sn.
-- Encoder ortalama/maksimum: 8.11/32.13 ms.
-- Paket hazırlama ortalama/maksimum: 0.077/0.199 ms.
-- Onay çevrimi ortalama/maksimum: 7.40/80.24 ms; ilk örnek hariç 7.27 ms.
-- Kabul → onay ortalama: 15.60 ms. Tam yakalama 547, ham kare değiştirme 5, eşzamanlı kodlama tepe 1.
+Signed source 5f127dd plus diagnostic changes, M4 Air / 16 GiB / macOS 27.2 / Xcode 27.2 / Swift 6.4.2 / target 14. Saved Windows 192.168.1.4 refreshed, identity unchanged. Same [fixture](../scripts/fixtures/text-scroll.html) in separate Safari window, moved / filled 1080p, 45-second preparation / 30-second cap 60 stream. Separate CLI / detailed timing differs from earlier GUI; no CPU / power comparison.
 
-Kullanıcı aynı koşunun Windows sonucunu bildirdi: Gelen 542, Gösterilen 542; decoder çağrısı ortalama 1,89 ms / maksimum 68,00 ms; decoder kuyruğu ortalama 0,09 ms; TLS onay yazımı ortalama 0,40 ms. Böylece bu kısa koşuda tüm gelen karelerin sunum sayacına geçtiği doğrulandı. Bu sayaç optik gösterim zamanı veya GPU motor kullanım ölçümü değildir.
-
-Alıcı kuyruk ortalaması düşük; sürekli alıcı kuyruk birikimi lehine bulgu yok. Mac encoder ortalaması 8,12 ms ile paket sonrası onay çevrimi 7,40 ms birlikte yaklaşık 15,52 ms tutuyor; tek krediyle 16,67 ms kare bütçesine yakın. Jitter ve kaynak yakalama zamanlaması için pay dar. Windows decoder maksimumunun ilk kareye ait olup olmadığı bu özetle bilinmiyor. Mac onay çevriminden Windows ortalamalarını çıkarmak saf Wi-Fi RTT ölçümü sayılmaz.
-
-Sabit 60 FPS kabulü değildir; önceki 508 koşusuyla fark kontrollü optimizasyon kazancı sayılamaz. Bir sonraki aday deney, kodlama ile onay beklemeyi sınırlı biçimde örtüştürmenin etkisini ölçmektir; mevcut sürüm hâlâ tek kredi kullanır. Böyle bir değişiklikte kodlanmış kare sırası, toplam bekleyen kare/bayt ve en eski onay süresi sınırları korunmalı; tıkanma/kopma/yanlış onay testleri yeniden geçmelidir. Kaynak tarafındaki 547 tam yakalama karesi de ayrı sınırdır; yalnızca aktarım penceresi değişikliğiyle sabit 60 garanti edilemez.
-
-
-## 10 Kasım 2026: aynı metinle ayrıntılı tanılama
-
-Önceki [üç aşamalı kaynak koşusunun](three-stage-resource-validation.md) Windows ekran görüntüsü 190/190 ve düşük decoder kuyruğunu doğruladı. 190/30 ≈ 6.3 FPS nedenini ayırmak için mevcut Mac sayaçlarına yalnızca açık tanılama modunda `sendProcessing` eklendi: `send` çağrısından `contentProcessed` callback’ine kadar yerel stack işleme süresi. Bu, verinin kablodan çıktığı, Windows’a ulaştığı veya gösterildiği an değildir. Sayaç sabit boyutlu toplam/tepe/ilk örnek tutar, yeni kare kuyruğu veya Task eklemez. Üretim GUI’de `collectTimings=false` korunur; ek saat okuması/toplama yapılmaz.
-
-Aynı gerçek masaüstü içeriğiyle rapor almak için `--stream-paired --desktop-content --prepare-seconds=45` geliştirici seçeneği eklendi. Kendi sanal ekranı oluşturulur; kullanıcı/CUA yalnızca test penceresini taşıdıktan sonra kayıtlı alıcıya mevcut pinli mTLS ile bağlanılır. Hazırlık 0–120 saniye, aktarım mevcut 1–30 saniye sınırındadır. `--validate-video` veya `--static-pattern` ile masaüstü seçimi birleştirilemez; tanılama fingerprint kapsamı genişlemez. Varsayılan sentetik video kontrolleri korunur. Yeni parser bu sınırları ayrı testlerde doğrular. Uyku/kilit hazırlık ekranını kaldırırsa deney hata verir, kendiliğinden devam etmez. Görüntü dosyası alınmaz.
-
-### Yöntem ve gerçek sonuç
-
-10 Kasım, aynı M4 Air / 16 GiB / macOS 27.2, Xcode 27.2 / Swift 6.4.2 / macOS 14 hedefi. Kaynak sürüm `5f127dd` üzerine bu tanılama değişikliği, imzalı Release. Windows kullanıcı tarafından yeniden dinlemeye alındı; mevcut `192.168.1.4` cihaz kimliği korundu. [Aynı test belgesi](../scripts/fixtures/text-scroll.html) Safari’de ayrı pencereye alındı, 1920 × 1080 sanal ekrana taşındı ve Fill ile dolduruldu. Hazırlık 45 sn; 60 FPS üst sınırıyla aktarım 30 sn. Önceki GUI kaynak koşusundan farklı olarak ayrı CLI süreci ve ayrıntılı zamanlama açık; CPU/pil kıyaslaması yapılmadı.
-
-| Mac ölçümü | Sonuç |
+| Mac measure | Result |
 | --- | ---: |
-| Kodlanan / Windows onayı | 1683 / 1683 |
-| Aktif süre / onay hızı | 30.091 sn / 55.93 kare/sn |
-| Tam kaynak kare / yakalama aralığı | 1703 / 30.075 sn ≈ 56.63 kare/sn |
-| Encoder ortalama / maksimum | 8.747 / 38.611 ms |
-| Paket hazırlama ortalama / maksimum | 0.081 / 0.376 ms |
-| Yerel send-processing ortalama / maksimum | 0.272 / 1.888 ms |
-| Gönderim → onay ortalama / ilk örnek hariç | 7.749 / 7.580 ms |
-| Gönderim → onay ilk / maksimum | 292.663 / 292.663 ms |
-| Ham kare kabulü → onay ortalama / ilk hariç | 16.582 / 16.395 ms |
-| Kodlanmış H.264 / çerçeveli aktarım verisi | 13,216,782 / 13,271,150 bayt |
+| Encoded / ACK | 1683 / 1683 |
+| Active / ACK cadence | 30.091 s / 55.93 FPS |
+| Complete source / span | 1703 / 30.075 s ≈ 56.63 FPS |
+| Encoder mean / max | 8.747 / 38.611 ms |
+| Packet mean / max | 0.081 / 0.376 ms |
+| Local sendProcessing mean / max | 0.272 / 1.888 ms |
+| ACK mean / excluding first | 7.749 / 7.580 ms |
+| ACK first / max | 292.663 / 292.663 ms |
+| Admission→ACK mean / excluding first | 16.582 / 16.395 ms |
+| H.264 / framed bytes | 13,216,782 / 13,271,150 |
 
-Kullanıcı aynı koşunun Windows sonucunu doğruladı: Gelen/Gösterilen 1683/1683; decoder ortalama 1.76 ms / maksimum 259.84 ms; decoder kuyruğu 0.08 ms; TLS onay yazımı 0.33 ms. Windows maksimumunun Mac’teki ilk onay örneğiyle aynı kare olduğu ayrı izlenmedi; olası başlangıç maliyetidir, eşleşmiş örnek diye sunulmaz. Önceki 190 karelik koşunun Windows süreleri bu koşuyla karıştırılmaz.
+User Windows 1683 / 1683; decoder 1.76 / 259.84 ms mean / max, queue 0.08, TLS 0.33. The Windows max was not matched per-frame to Mac's first ACK; possible startup cost, not proven correlation. Do not reuse 190-run timings. passed / restoredDisplay true, invalid / final in flight 0 / peak 1, empty stderr. Gate rejects 785 / pending resubmissions 765 / replacements 20 are not all lost transmitted frames; 1683 of 1703 complete were encoded and all transmitted ACKed. Only test Safari window closed / user tabs retained.
 
-Mac sonucu `passed=true`, stderr boş, invalid 0, encoder en fazla 1 işlemde kare ve kapanışta 0; sanal ekran kaldırıldı. 785 network-gate reddi, 765 bekleyen ham kare tekrar gönderimi ve 20 ham kare değiştirmesi görüldü. Gate reddi her seferinde kaybolan/gönderilmiş video karesi demek değildir; tek en güncel ham kare kredi boşalınca tekrar denenir. 1703 complete kareye karşı 1683 kodlanan kare vardı. Ağdan gönderilen 1683 kare alıcı tarafından onaylandı. Test Safari penceresi kapatıldı, diğer kullanıcı sekmeleri korundu.
+This meets the user's provisional 50–60, not universal / fixed 60. Small stack / packet timings and ~16.4 ms first-excluded reservation cycle approach 16.67 ms; source itself~56.6 complete / s. No clock-difference / optical RTT inference. **Previous 6.3 FPS was not reproduced or explained.** Protocol / bitrate / encoder / credit / queues / Windows unchanged; this is no performance-fix claim. Process / diagnostic / network / startup differences are possible confounders, not selected causes. Retain bounded flow rather than spend resources forcing 60; capture the same report if slowness recurs. Sustained resource / energy remains separate.
 
-### Yorum / karar
-
-Bu koşu kullanıcının şimdilik yeterli gördüğü 50–60 aralığındadır; sabit 60 veya her çalışma koşulunda aynı hız garantisi değildir. Yerel stack işleme ve paket hazırlama küçük kaldı; kodlama ile onay çevrimi birlikte tek kredinin zaman bütçesini tüketiyor. İlk örnek hariç kabul→onay yaklaşık 16.4 ms; 60 FPS’in 16.67 ms aralığına yakındır. Kaynak da yaklaşık 56.6 complete/sn üretmiştir. Bunlar iki cihaz saati farkı veya optik gecikme değildir; ACK süresinden decoder ortalamasını çıkarıp saf Wi-Fi RTT hesaplanmaz.
-
-**Önceki 6.3 FPS durumu tekrar üretilmedi ve nedeni kanıtlanmadı.** Bu işte protokol, bitrate, encoder profili, kredi/kuyruk sayısı veya Windows kodu değiştirilmedi. Bu sonuç performans düzeltmesinin kazancı olarak gösterilmez. Ayrı süreç, tanılama açık/kapalı durumu, cihaz/ağ zamanlaması ve başlangıç koşulları farklı olabilir; bunlardan biri neden seçilmez. Şu an sabit 60 uğruna ek kuyruk/maliyet eklemek yerine bu bounded akış korunur. Yavaşlık yeniden görülürse aynı ayrıntılı rapor alınarak bu normal koşuyla karşılaştırılır; uzun kaynak/enerji kabulü ayrıca açık kalır.
-
-### Doğrulama ve kaynak kararı
-
-- Dört Swift testi: süre/seçenek sınırları, masaüstü modunun loopback tanılama trust kapsamını genişletememesi ve mevcut sabit boyutlu zamanlama toplamları geçti.
-- Gerçek Mac encoder → yerel mTLS ayrıştırıcı sekiz senaryo geçti: 30/60, statik, gecikmeli/yanlış onay, tıkanma, kopma, yanlış hazır yanıtı; hepsinde ekran geri alındı. Bu harness Windows decoder değildir.
-- Loopback gecikmeli onay kontrolü: yerel stack işleme ortalama 0.151 ms, onay çevrimi 81.631 ms. Normal loopback 0.182 / 0.498 ms. Bu kontrol yeni sayacın onay gecikmesini yerel stack süresine karıştırmadığını gösterir; gerçek ağ sonucu olarak sunulmaz.
-- [Apple NWConnection.SendCompletion](https://developer.apple.com/documentation/network/nwconnection/sendcompletion) tam Markdown/DocC metni 10 Kasım 2026 UTC okundu; `contentProcessed` stack işleme callback’idir, alıcı teslim onayı değildir. API macOS 10.14+; mevcut macOS 14 hedefi/SDK değişmedi. Ölçüm adı ve yorum bu sözleşmeye göre seçildi, Release derlemesi/imza geçti.
-
-Yeniden çalıştırma (hazır ve kayıtlı alıcı gerekir):
+Four Swift mode / timing / trust-scope tests and eight local real-encoder scenarios passed. Delayed loopback stack 0.151 ms versus ACK 81.631; normal 0.182 / 0.498 shows separation, not LAN performance. [NWConnection.SendCompletion](https://developer.apple.com/documentation/network/nwconnection/sendcompletion) full DocC read November 10 UTC: contentProcessed is stack completion, macOS 10.14+, target 14 unchanged; signed Release passed.
 
 ```sh
 open -n -W build/MacBridge.app --stdout /tmp/macbridge-timing.jsonl --args --stream-paired --host=WINDOWS_IP --fps=60 --seconds=30 --desktop-content --prepare-seconds=45
 ```
 
-`desktop-ready` satırı sonrası yalnızca kendi test penceresini sanal ekrana taşı. Hazırlık ve sonuç satırları ayrıdır; sonuç `video-result` satırından okunur. Ham yerel rapor `build/timing-desktop-2026-11-10/`, sekiz kontrol `build/video-check-09ajkooj/` altında ignored kaldı. Yeni ölçüm pikselleri veya kimlik anahtarlarını kaydetmez.
+Historical path above; current paths in development guide. After desktop-ready move only the test window; read final video-result separately from preparation. Ignored build/timing-desktop-2026-11-10/ and build/video-check-09ajkooj/ contain numeric checks, no pixels / keys.

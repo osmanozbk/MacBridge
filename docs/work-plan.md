@@ -1,79 +1,52 @@
-> **4 Aralık 2026, 0.1.9:** İlk Mac kimliği uygulama içinde hazırlanır; derleme çıktısı `.noindex` klasöründedir. Windows self-contained installer/ZIP hazır; Mac Developer ID imzası ve Apple noter onayı tamamlandı. Windows paketleri imzasızdır. Güncel akış ve doğrulama: [kurulum sürümü](installation-release.md). Aşağıdaki tarihli kayıtlar eski sürümlerin durumunu anlatır.
+# Personal-use plan
 
-> **3 Aralık 2026 — kullanıcı kararı:** Tarayıcı/WebRTC denemesi iptal edildi. Kullanıcı bağlantı kararsızlığını ve Mac'te daha fazla ısınma hissettiğini bildirdi; kontrollü enerji karşılaştırması yapılmadı. Aktif ürün native Mac gönderici + Windows alıcısıdır. Tarayıcı kodu `codex/browser-receiver-experiment` dalında iptal edilmiş deney olarak arşivlendi. Native geri dönüş noktası `checkpoint/native-before-browser-20261203` (`d7caf5b`). Kullanıcı yeniden istemedikçe tarayıcı yolu geliştirilmez veya test edilmez.
+## Current direction
 
-# Kişisel kullanım planı — 3 Aralık 2026
+On December 3, 2026 the user stopped the long acceptance campaign and chose daily personal evaluation. Unperformed checks remain unperformed, but are not prerequisites for trying this preview. Packaging subsequently added Developer ID / notarization and self-contained Windows Setup / ZIP; see [release status](installation-release.md).
 
-Kullanıcı kararı: uzun test kampanyasını burada durdurup mevcut sürümü kişisel günlük kullanımda değerlendireceğiz. Bu planın ardından 0.1.9 kurulum paketleri tamamlandı; güncel dağıtım durumu [paket kaydında](installation-release.md). Önceki kabul listesi artık bu kişisel sürümü kullanmaya başlamanın ön koşulu değildir; yapılmamış kontroller geçmiş sayılmaz.
+The browser / WebRTC experiment was canceled after unstable connections and the user's impression of increased Mac warmth. There was no controlled energy comparison. Active product: native Mac sender + Windows receiver. Canceled work is archived on `codex/browser-receiver-experiment`; native rollback checkpoint `checkpoint/native-before-browser-20261203` (`d7caf5b`). Do not resume browser work without a new request.
 
-## Şimdi
+Use daily connection, short-code pairing, extended desktop, full-screen and disconnect as implemented. Do not add features, refactors, services or larger queues / timeouts to force 60 FPS. Low Mac battery / CPU / memory cost remains primary. Normal streaming is capped at 60 without an FPS selector / label; diagnostics remain available but hidden. [Usage](personal-use.md).
 
-- Günlük bağlantı, kısa kodla eşleştirme, genişletilmiş ekran, tam ekran ve durdurma mevcut haliyle kullanılır. [Kısa kullanım rehberi](personal-use.md).
-- Yeni özellik, refactor veya arka plan servisi eklenmez. Sabit 60 FPS için kuyruk, timeout veya kaynak tüketimi artırılmaz. Mac'in düşük pil/CPU/bellek maliyeti öncelik olarak kalır.
-- Kullanımda karşılaşılan somut hata ele alınır; aşağıdaki bütün kontrollerin peşinen tamamlanması beklenmez. Günlük bağlantı 60 FPS üst sınırındadır; FPS tercihi/bilgisi gösterilmez. Tanılama kodu korunur, varsayılan gizlidir.
+The compact Mac window / menu panel and matching dark Windows design follow the user's references. Daily / developer visibility and full-screen checks passed in CI; the user described actual use as smooth without problems. This is subjective feedback, not measured latency / power acceptance. [Design](ui-refresh.md).
 
-## Bu aşamanın sonucu
+The [30-minute Wi-Fi laptop run](wifi-long-validation-20261203.md) completed 85514 / 85514 with cleanup, averaging 47.5 FPS, slightly below 50–60. It does not guarantee battery life or general hardware compatibility.
 
-Kullanıcının iki konseptiyle kompakt Mac penceresi, statik çift ekran çizimi ve sade menü paneli uygulandı. Windows alıcısı aynı koyu ürün diline uyarlandı; geliştirici kontrolleri iki tarafta varsayılan gizli, kodları korunuyor. Windows günlük/dev görünürlük ve tam ekran kontrolü CI'da geçti. [Tasarım ve doğrulama kaydı](ui-refresh.md). Kullanıcı gerçek günlük kullanımının akıcı ve sorunsuz olduğunu bildirdi; ölçülmüş FPS/gecikme/pil kabulü yerine geçmez.
+During personal use, note concrete freeze / disconnect circumstances and Windows diagnostics; measure any bothersome heat / battery / memory / text issue in that workload. Record sleep / permissions / re-pairing/monitor problems as encountered. No new 20-cycle, controlled long-energy, comprehensive DPI / VoiceOver / GPU / clarity / latency / trust campaign is required this round. Reopen relevant acceptance work before broader product claims.
 
-Mac/Windows günlük arayüzü sadeleştirildi; Mac GUI ve Windows CI geçti. Wi-Fi laptopta [30 dakikalık aktarım](wifi-long-validation-20261203.md) 85514/85514 kare ve temiz kapanışla tamamlandı. Ortalama 47.5 FPS; 50–60 hedefinin biraz altında. Bu kayıt pil ömrü garantisi veya genel ürün desteği değildir.
+## Work without Windows — deferred checklist and existing evidence
 
-## Kişisel kullanım sırasında bakılacaklar
-
-1. Kopma/donma olursa ağ türünü, ne yaparken olduğunu ve Windows tanılama sonucunu not et; önceki Ethernet masaüstü kopmasının nedeni açık.
-2. Gerçek iş yükünde rahatsız eden pil/ısı/bellek maliyeti veya yazı netliği sorunu görülürse o senaryoyu ölçüp düzelt.
-3. Uyku/uyanma, izinler, yeniden eşleştirme ve farklı ekranlarda karşılaşılan sorunları günlük kullanımda kaydet.
-
-20 bağlantı döngüsü, kontrollü uzun enerji/pil karşılaştırması, kapsamlı DPI/VoiceOver/GPU/netlik/gecikme ve güven kalıcılığı kampanyası bu turda yapılmayacak. Genel dağıtıma karar verilirse ilgili kabul maddeleri yeniden açılır.
-
-<details>
-<summary>Önceki ayrıntılı kontrol listesi — ertelenen işler ve geçmiş kanıtlar</summary>
-
-## A — Windows gerektirmeyen işler
-
-| İş | Durum ve kabul |
+| Area | Evidence / remaining scope |
 | --- | --- |
-| Belgeleri güncel durumla eşitleme | Bu belge güncel sıralamadır. Eski altı adımlı plan ve roadmap tarihsel aşama kaydı olarak korunur. |
-| Mac Release derleme / normal testler | 27 Kasım yeniden geçti; donanım/ekran/interop opt-in testleri bu sonucun içinde geçti sayılmaz. |
-| Gerçek donanım H.264 sınır testleri | 5 test ayrıca geçti: 30/60 profil, hatalı girdi, pause, Annex B ve metadata. |
-| Sanal ekran / sentetik yaşam döngüsü | 10 test ayrıca geçti; bunların içindeki 20 oluşturma-kaldırma döngüsü ağ bağlantı döngüsü değildir. |
-| Yerel mTLS / video hata senaryoları | Localhost üzerinde 8 senaryo geçti. Gerçek Windows GPU, görüntü veya ağ kabulü değildir. |
-| Kurulum / paket doğrulama | İmzalı bundle ile 2 geçici kurulum testi ve yeniden üretilen ZIP/salt okunur DMG imza/dosya/manifest eşliği geçti; notarization değildir. |
-| Sürekli hareketli yerel yakalamada 30 dakika | 1800 sn tamamlandı; CPU/RSS, üç physical footprint örneği, termal durum, encoder kuyruğu ve ekran temizliği kaydedildi; sonuç [Mac doğrulama kaydında](mac-only-validation.md). Windows veya tam sistem pil kabulü değildir. |
-| Footprint artışını ayırma | Yeni 30 dk koşusunda 116→131 MiB; UI etkileşimi/Canvas ve encoder etkisi ayrılmadı. Saf tekrar ve tutulan tahsis profili açık; bellek bütçesi tamamlanmış değildir. |
-| Yerel eşleştirme birlikte çalışabilirliği | Native 20 geçici oturum, C# sınırları ve Swift–C# interop geçti; kalıcı cihaz güveni yazılmadı. Sonuç doğrulama kaydında. |
-| Gerçek uyku/uyanma, ekran uyuması, oturum değişimi | Windows gerekmez; kullanıcı 27 Kasım'da fiziksel testleri sonraya bıraktı. Sentetik olaylar bunları kapatmaz. |
-| Ekran kaydı / yerel ağ izni ret ve geri verme | Kullanıcının macOS güvenlik arayüzünde işlem yapması gerekir; otomatik olarak izin değiştirilmez. Sonraya bırakıldı. |
-| Diğer uygulamalar / Spaces / elle ekran düzeni | Safari test penceresini sanal ekrana taşıma/tam ekran modu ve aktif yakalamada Kaldır denendi. Fiziksel ekrana dönüş/Spaces ve Sistem Ayarları üzerinden değişiklikler ayrıca doğrulanmalı. |
-| VoiceOver / klavyeyle kullanım | 3 Aralık rehberden cihaz seçimine geçiş ve Esc ile rehber kapatma geçti; tam klavye dolaşımı/VoiceOver açık. AX etiketlerinin varlığı tam VoiceOver kabulü sayılmaz. |
-| Yerel A/B enerji karşılaştırması | Windows gerekmez, fakat sabit parlaklık/güç/arka plan ve tekrarlı uzun ölçüm gerekir. Mevcut kısa enerji kaydı yeterli değil. Yönetici powermetrics doğrulaması kullanıcıda kalır. |
-| Genel Mac dağıtımı | Windows gerekmez; Developer ID/notarization için uygun imza/Apple hesap erişimi (bu Mac’te Developer ID kimliği 0), Gatekeeper için başka temiz Mac gerekir. Yerel geliştirme imzası yeterli değildir. |
+| Documentation | This plan is current; the six-step plan / roadmap retain historical status. |
+| Mac Release / default tests | Passed again November 27; opt-in hardware / display / interop checks are separate. |
+| Hardware H.264 | Five separate checks passed: 30 / 60, invalid input, pause, Annex B and metadata. |
+| Display / synthetic lifecycle | Ten checks passed including 20 create / remove cycles; these are not network connection cycles. |
+| Local mTLS / video failures | Eight localhost scenarios passed; not real Windows GPU / network acceptance. |
+| Installation / packages | Two temporary signed-bundle installation checks and ZIP / read-only DMG signature / file / manifest parity passed; those historical checks alone were not notarization. |
+| Local 30-minute motion | 1800 s with CPU / RSS, three footprint samples, thermal / encoder bounds and display cleanup. [Record](mac-only-validation.md); not Windows / system-battery acceptance. |
+| Footprint trend | 116→131 MiB in that run; UI / Canvas / encoder effects were not isolated. A clean repeat / retained-allocation profile remains open. |
+| Pairing interoperability | Native 20 temporary sessions, C# boundaries and Swift–C# interop passed without writing permanent device trust. |
+| Physical sleep / wake / display sleep / session change | Requires user participation; deferred November 27. Synthetic events are insufficient. |
+| Recording / local-network denial / regrant | Requires the user's macOS security UI; deferred, not changed automatically. |
+| Other apps / Spaces / manual layout | Safari was moved / filled and removal during capture tried. Physical return / Spaces / System Settings changes need separate verification. |
+| Keyboard / VoiceOver | December 3 help→device selection and Esc passed; complete focus traversal / VoiceOver remains open. AX labels alone are insufficient. |
+| Local A / B energy | Needs stable brightness / power / background and longer balanced repeats; current short samples are insufficient. User handles powermetrics authentication. |
+| Mac distribution | Developer ID / notarization is now available; another clean Mac's Gatekeeper / first-run check remains distinct. |
 
-Otomatik kontroller bittiğinde bile kullanıcı katılımı, kontrollü ortam, başka Mac veya imza hesabı gerektiren satırlar açık kalır. Koşul sağlanmadan tamamlandı işaretlenmez.
+## Work requiring real Windows
 
-## B — Gerçek Windows ortamı gereken işler
+1. **Full pipeline cost:** app-off / display / local encoding / transport with matched content, warm-up, duration / repeats and separate unplugged battery comparison; define final budgets afterward.
+2. **Sustained stability:** December 3 Wi-Fi completed 1800 s / 85514 received / displayed, footprint 120.88→119.58→121.56 MiB, 47.5 FPS. Windows memory trend and 20 same-process connection cycles were not measured. The earlier Ethernet desktop failure is on different hardware and remains unexplained. [Earlier record](windows-validation-20261127.md).
+3. **ACK / cadence:** reproduce the isolated 54-second timeout and variable 6–47 FPS using equal content; separate capture / encoder / network / decoder / ACK. A successful later run is not a root-cause fix.
+4. **Image acceptance:** text / scrolling / color range / clarity / real GPU decoding and measured end-to-end latency. Unsynchronized clocks do not measure it.
+5. **Receiver UI:** DPI, high contrast, resizing, F11 / Esc and monitor / GPU changes. CI geometry does not replace a user's device.
+6. **Trust persistence:** app / OS restarts, reject old identities after forgetting, rejection / cancel / wrong-code and discovery on another network / device. Involve the user before deleting existing trust.
+7. **System events during transport:** repeat physical Mac sleep / permission tests with the receiver, and verify no automatic streaming after lock / disconnect.
+8. **Clean Windows installation:** no source / SDK / C++ tools; check bundled runtime / DLLs, firewall prompt, launch / uninstall / version on a clean device. Existing CI packaging / install tests do not cover every real desktop.
 
-1. **Tam aktarımın Mac maliyeti:** aynı içerikle kapalı / sanal ekran / yerel kodlama / gerçek Windows aktarımı fazları. [Performans yöntemindeki](performance.md) ısınma, süre ve tekrarlarla sistem etkisi; ayrı şarjdan çıkarılmış pil karşılaştırması. Son CPU/footprint/enerji bütçeleri bundan sonra belirlenir.
-2. **Uzun uçtan uca kararlılık:** 3 Aralık Wi-Fi laptopta 1800 sn / 85514 gelen ve gösterilen kareyle tek oturum kontrolü geçti ([30 dk kayıt](wifi-long-validation-20261203.md)); ortalama 47.5 FPS, 50–60 hedefinin altında. Mac footprint 120.88→119.58→121.56 MiB; Windows süreç bellek eğilimi ölçülmedi. Aynı süreçte 20 gerçek bağlantı/kopma döngüsü hâlâ açık. Önceki Ethernet masaüstü kopması farklı cihaz olduğundan çözülmüş sayılmaz ([önceki kayıt](windows-validation-20261127.md)).
-3. **ACK / düşük FPS araştırması:** önceki 54 sn zaman aşımı ve değişken 6–47 FPS durumlarını aynı kaynakla tekrar üretme; capture/encoder/ağ/decoder/onay aşamalarını ayırma. Önceki başarılı koşu kök nedenin çözüldüğü anlamına gelmez.
-4. **Görüntü kabulü:** metin/kaydırma, renk aralığı, netlik, ölçülmüş uçtan uca gecikme ve gerçek GPU decoder kullanımı. Mac/Windows saatleri doğrulanmadan farklarına gecikme denmez.
-5. **Alıcı arayüzü:** farklı DPI, yüksek kontrast, pencere yeniden boyutlandırma, F11/Esc, ekran/GPU değişimi. CI geometrisi gerçek kullanıcı cihazının yerine geçmez.
-6. **Güvenin kalıcılığı:** Windows uygulama/OS yeniden başlatması; unutma sonrası iki uçta eski kimliğin reddi; ret/iptal/yanlış kod; başka cihaz/ağda yeniden keşif. Mevcut kayıtlar silinmeden test için onay alınır.
-7. **Gerçek bağlantıda kalan sistem olayları:** Mac yerel uyku/izin kabulünden sonra aynı durumların alıcıyla birlikte tekrarı; kilit/kopma sonrası kendiliğinden aktarım başlamaması.
-8. **Windows kullanıcı kurulumu:** kaynak kod, SDK veya C++ derleme araçları istemeyen paket; temiz Windows'ta runtime gereksinimi, DLL'ler, ilk ağ izni, açılış/kaldırma ve sürüm bilgisi doğrulaması.
+## Scope and evidence
 
-</details>
+Browser receivers, audio, 4K / HDR / HEVC, internet access, multiple receivers and automatic updates are outside scope. No new runtime, cloud or telemetry.
 
-## Şimdilik kapsam dışı
-
-Tarayıcı alıcısı, ses, 4K/HDR/HEVC, internet üzerinden erişim, çoklu alıcı ve otomatik güncelleme bu kabul işlerini kapatmak için gerekli değildir. Yeni runtime, bulut veya telemetri eklenmez.
-
-## Kanıtların okunması
-
-- [3 Aralık 30 dakika Wi-Fi](wifi-long-validation-20261203.md): 85514/85514, temiz kapanış; 47.5 FPS ve kaynak sınırları.
-
-- [3 Aralık Wi-Fi laptop](wifi-laptop-validation-20261203.md): 6 dk ve eşleşen alıcı sayaçları.
-- [27 Kasım Mac kontrolleri](mac-only-validation.md): bu çalışma içindeki gerçek sonuçlar ve açık sınırlar.
-- [Sürekli oturum](continuous-session.md): önceki gerçek Windows 180 sn ve sabit içerik sonuçları.
-- [Enerji kaydı](energy-validation.md): kısa ölçümün neden ürün enerji bütçesi vermediği.
-- [Altı adımlı geçmiş](next-steps.md), [aşama geçmişi](roadmap.md): önceki kayıtlar; güncel kalan işler için bu belge esas alınır.
+Read [30-minute Wi-Fi](wifi-long-validation-20261203.md), [six-minute laptop](wifi-laptop-validation-20261203.md), [Mac-only validation](mac-only-validation.md), [continuous sessions](continuous-session.md), [energy limitations](energy-validation.md), [six-step history](next-steps.md) and [roadmap history](roadmap.md) as dated evidence, not interchangeable acceptance results.

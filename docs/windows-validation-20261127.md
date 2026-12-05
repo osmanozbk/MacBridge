@@ -1,64 +1,51 @@
-# Gerçek Ethernet alıcısı — 27 Kasım 2026
+# Real Ethernet receiver — November 27, 2026
 
-## Ortam ve kapsam
+## Setup and preflight
 
-MacBook Air M4 / 16 GiB, macOS 27.2.1, Xcode 27.2 / Swift 6.4.2, Mac 0.1.8. Kaynak/belge HEAD'i `cf248e4`; bu commit yalnız belge değişikliğidir, üretim kodu `c25cc22` ile aynıdır. Windows kullanıcının pull/run sonrası açtığı kayıtlı masaüstüdür. Windows HEAD'i/GPU modeli/sürücü/RAM çıktısı ayrıca alınmadı; bu alanlar varsayılmaz. Kullanıcı Ethernet bağlantısını doğruladı.
+M4 Air / 16 GiB, macOS 27.2.1, Xcode 27.2 / Swift 6.4.2, Mac 0.1.8. HEAD `cf248e4` changed docs only; runtime was `c25cc22`. The user pulled / ran the saved Windows desktop and confirmed Ethernet. Windows HEAD / GPU / driver / RAM were not collected. Discovery found saved MacBridge-DESKTOP-V6L85SV at 192.168.1.3: 54433 with video mode / matching pin, without manual IP / fingerprint or trust changes. Initial normal mostly blank desktop connected without code and stopped explicitly at ~22 s with display cleanup; not an FPS sample.
 
-Kayıtlı `MacBridge-DESKTOP-V6L85SV` normal Ekran ekle keşfinde bulundu. Servis çözümlemesinde güncel yerel adres 192.168.1.3:54433, video modu ve kayıtlı kimlikle eşleşen pin görüldü. IP/parmak izi kullanıcı tarafından taşınmadı; kalıcı güven kaydı değiştirilmedi. İlk normal arayüz oturumu kod istemeden kuruldu; yaklaşık 22 sn sonra Aktarımı durdur ile kapandı, sanal ekran kaldırıldı. Bu ilk boş masaüstü koşusu FPS ölçümü değildir.
+Mac AC / 80% / not charging; brightness / background / temperature uncontrolled. This is functional / resource evidence, not battery or comparative optimization acceptance.
 
-Mac AC bağlı / %80 / şarj olmuyor. Parlaklık, arka plan işleri ve ortam sıcaklığı kontrollü sabitlenmedi. İşlev/kararlılık ve sayısal kaynak kaydıdır; pil veya sürümler arası optimizasyon kabulü değildir.
+Signed `--stream-paired --host=192.168.1.3 --fps=60 --seconds=30`, own synthetic bar, 1080p SDR NV12, hardware-required H.264, target 12 Mbit / s; credit / queues / deadlines unchanged:
 
-## Ön kontrol — 30 saniye
-
-İmzalı uygulama ayrı raporlu `--stream-paired --host=192.168.1.3 --fps=60 --seconds=30` ile çalıştırıldı. 1080p, SDR NV12, hardware-required H.264, 12 Mbit/s hedef; mevcut kuyruk/kredi ve timeout sınırları değişmedi. Sadece uygulamanın hareketli sentetik şeridi gönderildi.
-
-| Ölçüm | Sonuç |
+| Measure | Result |
 | --- | ---: |
-| Mac kodlanan / alıcı onayı | 1599 / 1599 |
-| Kullanıcının Windows Gelen / Gösterilen sonucu | 1599 / 1599 |
-| Mac onaylanan kadans | 53,03 FPS |
-| ACK ort / maks | 5,16 / 130,32 ms |
-| Encoder ort / maks | 7,63 / 73,81 ms |
-| Windows decoder ort / maks | 0,64 / 34,16 ms |
-| Windows decoder kuyruğu | 0,04 ms |
-| Windows TLS onay yazımı | 0,05 ms |
-| Tepe encoder işlemde / kapanışta işlemde | 1 / 0 |
+| Mac encoded / ACK | 1599 / 1599 |
+| User's Windows received / displayed | 1599 / 1599 |
+| ACK cadence | 53.03 FPS |
+| ACK mean / max | 5.16 / 130.32 ms |
+| Encoder mean / max | 7.63 / 73.81 ms |
+| Windows decoder mean / max | 0.64 / 34.16 ms |
+| Windows queue | 0.04 ms |
+| Windows TLS ACK write | 0.05 ms |
+| Encoder peak / final in flight | 1 / 0 |
 
-`passed=true`, `restoredDisplay=true`, hatalı frame 0. Kullanıcı beyaz şeridi gördüğünü doğruladı. Capture callback'i 1733, complete 1732, ağ kredisi reddi 211 ve son ham kare tekrar gönderimi 78; bu sayaçlar aynı olayı saymaz ve toplanarak kayıp yüzdesi verilmez. Ağ kapısı, eski görüntüyü büyüyen kuyruğa koymak yerine mevcut sınırlı son ham kare yuvasını kullandı. ACK süresi iki yön ağ/TLS, zamanlama ve decoder/sunum gönderimini içerir; optik uçtan uca gecikme değildir. Windows Gösterilen sayacı da fiziksel monitördeki scan-out gecikmesini ölçmez.
+passed / restoredDisplay true, invalid zero. User saw the bar. Capture callbacks 1733, complete 1732, credit rejects 211, latest raw resubmissions 78: different counters, not summable loss. The bounded latest raw slot prevented growing stale backlog. ACK includes network / TLS / scheduling / decoder-presentation submission, not optical latency; displayed count is not scan-out latency. Raw `/tmp/macbridge-win-preflight-20261127.jsonl` / `.stderr` was copied to the long-run folder; no pixels saved.
 
-Ham sayısal ön kayıt `/tmp/macbridge-win-preflight-20261127.jsonl` / `.stderr`; uzun test sonuç klasörüne kopyalanır. Görüntü dosyası üretilmedi.
+## Long attempt failed at 302 seconds
 
-## Uzun aktarım girişimi — 302 saniyede başarısız
+`--stream-paired --host=192.168.1.3 --fps=60 --continuous-test --seconds=1800` did **not** complete 30 minutes. At ~302 s the Mac stopped on ACK timeout: passed=false, manualStopRequested=false, restoredDisplay=true, final inFlight=0 / peak 1, invalid 0.
 
-`--stream-paired --host=192.168.1.3 --fps=60 --continuous-test --seconds=1800` çalıştı. **30 dakika tamamlanmadı.** Mac yaklaşık 302 sn'de “Windows kareyi zamanında onaylamadı; aktarım durduruldu” hatası verdi. `passed=false`, `manualStopRequested=false`; `restoredDisplay=true`, `inFlight=0`, tepe 1, hatalı girdi 0.
+Mac encoded 14767 / ACK 14766, ~48.93 FPS until last successful ACK. ACK mean 7.11 / max 205.17 ms; max includes successful ACKs only, not the final unanswered frame / deadline. Encoder max 26.36 ms.
 
-Mac 14767 kodlanan / 14766 onaylanan raporladı. Son başarılı onaya kadar yaklaşık 48.93 FPS; ACK ort 7.11 ms / maks 205.17 ms. Maksimum yalnızca başarıyla alınan onayları içerir; son onaysız karenin bekleme süresi veya ağ kuyruğu gecikmesi değildir. Encoder maks 26.36 ms.
+User screenshot: received 14767 / displayed 14764; decoder mean 0.77 / max 106.85 ms, queue 0.06, TLS mean 0.05 ms. Windows received the final frame, while Mac did not record its ACK. Presentation / input / ACK are distinct stages; the three-frame presentation difference does not explain the timeout. Old diagnostics lacked final-frame / max-write details, so decoder / network / TLS / Mac scheduling cannot be isolated.
 
-Kullanıcının Windows ekran görüntüsünde **14767 gelen / 14764 gösterilen**, decoder 0,77 ms ort / 106,85 ms maks, decoder kuyruğu 0,06 ms, TLS onay yazımı 0,05 ms ort görülüyor. Windows son gönderilen kareyi almış; Mac son onayı kaydetmemiş. Gösterilen sayısı ile decoder girdisi/onay sayısı aynı aşama değildir; üç karenin gösterim farkı tek başına son ACK gecikmesinin nedeni sayılmaz. Eski Windows özeti son karenin ve en uzun TLS yazımının zamanını vermediği için decoder, ağ/TLS veya Mac callback zamanlaması arasında kesin neden seçilemiyor.
+The user had another window open and did not remember whether the display dimmed / locked. The ~302-second timing does not establish power policy as cause. The next run should keep the receiver foreground / screen on.
 
-Kullanıcı başka bir pencerede olduğunu, döndüğünde bu son görüntüyü gördüğünü ve ekranın kararıp kararmadığını hatırlamadığını belirtti. Ekran/uyku durumu doğrulanmış değildir; 302 sn süreden hareketle güç politikası kök neden ilan edilmez. Yeni tekrarda alıcının ön planda/ekran açık tutulması ayrıca belirtilecek.
+After first 120 s, a 182.0 s window: CPU 18.98% one-core, RSS 115.69→115.86 / peak 115.89 MiB. Footprint at 120 s: 122.84 MiB; later samples not reached. Shared WindowServer CPU 44.06%, without baseline attribution. External 1 Hz sampling included Canvas / diagnostics; no Mac UI actions. Test-only caffeinate-i ended afterward. Failed run is not long-memory / energy acceptance; raw first / last-five-minute fields both cover the same 182 s, not independent trends. Ignored `build/windows-long-20261127-6a41lnl5`.
 
-İlk 120 sn sonrası 182.0 sn pencerede Mac CPU ort %18.98 (bir çekirdek=100), RSS 115.69→115.86 MiB, tepe 115.89 MiB. 120 sn physical footprint 122.84 MiB; sonraki iki örneğe ulaşılmadı. Paylaşılan WindowServer CPU ort %44.06; boşta baz çizgi olmadığından MacBridge'in ek maliyeti sayılmaz.
+## Added failure diagnostics
 
-Dış araç Mac ve WindowServer CPU/RSS'ini saniyede bir örnekledi. Canvas çizimi ve tanılama sayaçları uygulama CPU'suna dahildir; Mac UI'sine dokunulmadı. Yalnız koşu için süreli caffeinate -i kullanıldı ve sonunda bırakıldı. Bu başarısız koşu uzun bellek veya enerji kabulüne alınmaz. Ham “ilk/son beş dakika” alanlarının ikisi de kısa 182 sn aynı pencereye düşer; bağımsız beş dakikalık trend diye sunulmaz. Kayıt: `build/windows-long-20261127-6a41lnl5` (git dışında).
+No root-cause fix was claimed. Mac collectTimings saves one first-failure snapshot: pending sequence / bytes / wait, callback lateness and that frame's local send completion. It survives close; old callbacks cannot update a newer frame. Windows keeps bounded total / max / last stage timing and separates last received from last successfully ACK-written sequence (zero is valid). Partial errors retain stage / timing in exception data / listener progress.
 
-## Son kare / timeout tanılaması
+Receive→ACK uses one Windows Stopwatch clock; Mac send completion means local stack processing, not peer receipt. Zero for an unfinished stage is not measured zero latency. Protocol / mTLS / pins, first 2 s / later 250 ms deadlines, queues / FPS / bitrate stayed unchanged. No per-frame logs / Tasks, history / polling / runtime added. Windows formats summaries only at completion / error; normal Mac timing remains off.
 
-Kök neden henüz düzeltilmiş değildir. Tek başarısız kareyi ortalamalarda kaybetmemek için şu sınırlı kayıtlar eklendi:
+Mac 37 registered tests passed with opt-in hardware / display / interop skipped. New snapshot tests cover sequence zero, incomplete send and unsigned-underflow boundaries. Eight signed local video / failure scenarios passed (`build/video-check-kqs70njf`), including snapshot survival after timeout / close. C# checks cover partial decode / write, independent averages / maxima and queue-error stage. Real localhost mTLS checks preserved inner cause plus timing, cancellation and port cleanup. WPF cross-build zero warnings / errors is not real Windows runtime acceptance.
 
-- Mac, yalnız `collectTimings` açıkken ilk hatada bekleyen sıra/byte, bekleme süresi, timeout callback'inin planlanan ana göre gecikmesi ve aynı karenin yerel send completion durumunu tek snapshot olarak saklar. Close pending alanını temizlese de snapshot sonuç JSON'unda kalır. Geç gelen eski send callback'i yeni karenin tamamlanma kaydını değiştiremez.
-- Windows decoder/ACK worker'ında sabit boyutlu toplam, maksimum ve son kare süreleri tutulur. Son kare sıra numarası ile son başarıyla yazılmış ACK sıra numarası ayrıdır; sıfır geçerli sıra değeridir. Kuyruk/decoder/TLS aşaması korunur. Kısmi hatada özet exception verisine eklenir ve dinleyicinin hata metninde korunur.
-- Son yerel alım→ACK yazım süresi Windows'un tek Stopwatch saatinden gelir; iki cihazın saati çıkarılmaz. Mac send completion yerel stack tamamlamasıdır, Windows'a teslim kanıtı değildir. Tamamlanmamış aşamanın 0 değeri ölçülmüş sıfır gecikme sayılmaz; aşama/sıra bilgisiyle okunur.
-- Paket biçimi, mTLS/pin kontrolü, ilk kare 2 sn / sonraki kare 250 ms ACK sınırı, kuyruklar, FPS ve bitrate değişmedi. Kare başına log/Task, sınırsız geçmiş, polling veya yeni runtime eklenmedi. Windows metni oturum sonunda/hatasında biçimlenir; Mac'in normal kullanıcı akışında ek kayıt kapalıdır.
+Official sources read November 27 UTC: [NWConnection.SendCompletion](https://developer.apple.com/documentation/network/nwconnection/sendcompletion) describes stack processing (macOS 10.14+, target 14 unchanged); an initial symbol URL 404 was resolved through parent DocC. [Stopwatch.GetTimestamp](https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.stopwatch.gettimestamp?view=net-10.0) and [Frequency](https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.stopwatch.frequency?view=net-10.0) define local ticks / conversion. [Windows power contract](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-setthreadexecutionstate) was researched without changing power behavior or validating that hypothesis.
 
-Mac 37 kayıtlı Swift testi geçti (opt-in donanım/ekran/interop bu koşuda atlandı); yeni snapshot testi sıfır sıra, tamamlanmamış send ve zaman çıkarımında unsigned underflow sınırını kontrol eder. Güncel imzalı Release ile sekiz yerel medya/hata senaryosu geçti (`build/video-check-kqs70njf`): özellikle stall halinde timeout snapshot'ının close sonrasında kalması, doğru sıra ve yerel send durumunun korunması doğrulandı. C# timing testleri kısmi decode/yazım, bağımsız ortalama/maksimum ve kuyrukta hata aşamasını sınar. Gerçek localhost mTLS dinleyici testinde iç hata nedeni ile eklenen zamanlama snapshot’ının ilerleme mesajında birlikte korunması ve iptal/port temizliği geçti. WPF Mac çapraz derlemesi 0 uyarı/hata; yeni Windows gerçek çalıştırma kabulü henüz değildir.
+## Remaining scope
 
-Kaynak/karar kontrolü 27 Kasım UTC: [Apple NWConnection.SendCompletion](https://developer.apple.com/documentation/network/nwconnection/sendcompletion) callback'i stack işleme tamamlaması olarak tanımlar (macOS 10.14+, mevcut minimum 14 değişmedi). İlk eksik sembol URL'si 404 verdi; resmi üst sayfa Markdown ve DocC kullanılabilirliği alınıp okundu. [Microsoft Stopwatch.GetTimestamp](https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.stopwatch.gettimestamp?view=net-10.0) timer tick'i verir; [Frequency](https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.stopwatch.frequency?view=net-10.0) saniyedeki tick dönüşümünü tanımlar. Mevcut saatler yeniden kullanıldı, SDK/OS alt sınırı değiştirilmedi. [Windows güç sözleşmesi](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-setthreadexecutionstate) araştırıldı; bu tanılama yamasında güç davranışı değiştirilmedi ve güç hipotezi doğrulanmış sayılmadı.
+Connection cycles were not completed. At this historical point the listener allowed 16 total attempts per activation, requiring user restart between groups for 20 cycles. Later daily-mode quota changes are documented separately; this record is not current configuration guidance. New-process cycles do not establish same-process leak behavior.
 
-## Bağlantı döngüleri
-
-Henüz tamamlanmadı. Alıcının dinleme başına 16 toplam bağlantı denemesi sınırı korunur; 20 döngü testi için iki grup arasında alıcı kullanıcı tarafından yeniden başlatılır. Bu sınırı testi geçirmek için kaldırmak veya kuyrukları büyütmek planlanmaz. Aynı Mac sürecinde yeniden bağlantı/temizlik kontrolü ve kaynak örnekleri ayrı kaydedilecek. Yeni süreç başlatılan bir döngü, aynı süreçte sızıntı kabulü yerine sayılmaz.
-
-## Açık kapsam
-
-Gerçek optik gecikme, renk/metin netliği, Windows GPU doğrulaması, Windows süreç bellek eğilimi, kontrollü enerji/pil, izin/uyku, kimliği unutma ve temiz kurulum ayrı kalır. [Güncel iş planı](work-plan.md) bu sınırları korur.
+Optical latency, text / color / GPU, Windows memory trend, controlled energy / battery, sleep / permissions, forgetting and clean-device installation remain separate. [Current plan](work-plan.md).

@@ -1,53 +1,49 @@
-# Wi-Fi laptop — 30 dakika aktarım, 3 Aralık 2026
+# Wi-Fi laptop — 30-minute stream, December 3, 2026
 
-## Ortam ve yöntem
+## Setup
 
-MacBook Air M4 / 16 GiB, macOS 27.2.1 (26B131); mevcut imzalı `build/MacBridge.app`, Mac sürümü 0.1.8. Depo HEAD'i `2e9dc41` (belge), son uygulama değişikliği `a8fea2e` (Windows tam ekran durum dönüşü), Mac arayüz kaynağı `8591b69`. Yeni kaynak değişikliği yapılmadı. Kullanıcı Windows'ta yeni sürümü pull/run yaptığını ve Bağlantıya hazır ol'a bastığını bildirdi; Windows binary commit'i bağımsız okunmadı.
+M4 Air / 16 GiB, macOS 27.2.1 (26B131), signed Mac 0.1.8 in `build/MacBridge.app`. HEAD `2e9dc41` was documentation; latest app change `a8fea2e` concerned Windows full-screen status return, Mac UI source `8591b69`. No new source change. The user reported pulling / running Windows and choosing Ready to connect; binary commit was not independently read.
 
-Kayıtlı Wi-Fi laptop `MacBridge-OSMAN`, 192.168.1.15:54433; video hattı mevcut pinli mTLS. Yeni güven kaydı veya izin değişikliği yapılmadı. Windows GPU/sürücü/OS sürümü ve güç modu ayrıca kaydedilmedi. Başlangıçta Mac AC bağlı / %80 / şarj olmuyor. Parlaklık, arka plan yükü ve ağ sinyali kontrollü sabitlenmedi.
+Saved Wi-Fi MacBridge-OSMAN at 192.168.1.15: 54433, existing pinned mTLS, no new trust / permissions. Windows GPU / driver / OS / power mode unrecorded. Mac began AC / 80% / not charging; brightness / background / signal uncontrolled.
 
-Önceki ilk başlatma alıcı henüz hazır değilken 10 sn'de başarısız oldu; 0 kare, ekran temizliği başarılı. Bu girişim 30 dakikalık koşuya dahil edilmedi (`build/product-long-20261203-0_kvz19i`). Kullanıcı hazır olduğunu bildirdikten sonraki bağımsız süreç aşağıdaki sonucu verdi.
+An initial attempt before receiver readiness failed after 10 s with zero frames and successful cleanup; excluded (`build/product-long-20261203-0_kvz19i`). After user readiness, a separate process ran `--stream-paired --host=192.168.1.15 --fps=60 --continuous-test --seconds=1800`. Own-display synthetic bar only, not real document / video / clarity testing. 1080p SDR NV12, hardware-required H.264, target 12 Mbit / s, SCK queue 3, encoder 2, single credit and ACK deadlines unchanged.
 
-`--stream-paired --host=192.168.1.15 --fps=60 --continuous-test --seconds=1800`. Yalnız uygulamanın sanal ekranındaki sentetik hareketli şerit gönderildi; gerçek doküman/video/netlik deneyi değildir. 1080p SDR NV12, hardware-required VideoToolbox H.264, 12 Mbit/s hedef, SCK queueDepth 3, encoder kapasitesi 2 ve tek ağ kare kredisi korundu. ACK sınırları değiştirilmedi.
+External 1 Hz CPU / RSS sampling generated model summaries every five minutes, excluding the first 120 s. Footprint at 120 / 900 / 1700 s. Test-only caffeinate -i ended afterward, without persistent power changes. Foreground / open-screen use was requested but not continuously confirmed. User supplied final counters; no uninterrupted visual observation is claimed.
 
-Dış örnekleyici 1 Hz CPU/RSS topladı; modele dönük özet beş dakikada bir üretildi. İlk 120 sn ısınma ayrıldı. Footprint 120/900/1700 sn'de okundu. Test süreciyle sınırlı caffeinate -i boşta sistem uykusunu engelledi ve sonunda kaldırıldı; kalıcı güç ayarı değiştirilmedi. Windows alıcısının ön planda ve ekranın açık tutulması istendi; tüm süre için ayrıca gözlem teyidi alınmadı. Kullanıcı bitiş sayaçlarını paylaştı. Sürekli insan gözüyle izleme iddiası yoktur.
+## Result
 
-## Sonuç
-
-| Ölçüm | Sonuç |
+| Measure | Result |
 | --- | ---: |
-| Mac aktif aktarım | 1800.073 sn |
-| Mac kodlanan / onaylanan | 85514 / 85514 |
-| Windows Gelen / Gösterilen | 85514 / 85514 |
-| Ortalama onaylı kadans | 47.506 FPS |
-| Mac ACK ort / maks | 8.46 / 208.45 ms |
-| Encoder ort / maks | 7.82 / 43.90 ms |
-| Windows decoder ort / maks | 1,82 / 104,64 ms |
-| Windows decoder kuyruğu ort / maks | 0,09 / 9,14 ms |
-| Windows TLS onay yazımı ort / maks | 0,44 / 1,20 ms |
-| Son kare / son yazılan onay sırası | 85513 / 85513 |
-| Windows son kuyruk / decoder / TLS | 0,08 / 1,86 / 0,56 ms |
-| Windows alım→onay yerel süre son / maks | 2,51 / 106,83 ms |
-| Tepe encoder işlemde / kapanışta işlemde | 1 / 0 |
+| Active transport | 1800.073 s |
+| Mac encoded / ACK | 85514 / 85514 |
+| Windows received / displayed | 85514 / 85514 |
+| Mean ACK cadence | 47.506 FPS |
+| Mac ACK mean / max | 8.46 / 208.45 ms |
+| Encoder mean / max | 7.82 / 43.90 ms |
+| Windows decoder mean / max | 1.82 / 104.64 ms |
+| Windows queue mean / max | 0.09 / 9.14 ms |
+| Windows TLS ACK write mean / max | 0.44 / 1.20 ms |
+| Last frame / written ACK sequence | 85513 / 85513 |
+| Windows last queue / decoder / TLS | 0.08 / 1.86 / 0.56 ms |
+| Windows receive→ACK last / max | 2.51 / 106.83 ms |
+| Encoder peak / final in flight | 1 / 0 |
 
-`passed=true`, `continuousTest=true`, `manualStopRequested=true`, `restoredDisplay=true`; failureDiagnostic/hata yok. Süreli testin açık durdurması gerçekleşti, sanal ekran kaldırıldı. Sıfır tabanlı son sıra 85513, 85514 toplam kare ile tutarlı. Windows aşaması “sonraki kare bekleniyor”.
+passed, continuousTest, manualStopRequested and restoredDisplay were true; no failureDiagnostic / error. Explicit timed stop removed the virtual display. Zero-based sequence 85513 matches 85514 total; Windows was “waiting for next frame.”
 
-Aktarılan kare sayıları eşleşti; bu hiç kaynak karesi atlanmadığı anlamına gelmez. Mac 97671 sample aldı, 7558 sample'ı ignored olarak sınıfladı, 90113 complete sample gördü; 15212 ağ kredisi reddi/skip, 10613 bekleyen ham kare yeniden sunumu ve 4579 bekleyen ham kare değişimi kaydetti. Bunlar birbirinden bağımsız sayaçlardır, toplanarak kaynak veya ağ kaybı yüzdesi üretilmez. Hatalı sample 0.
+Equal transmitted counts do not mean every source frame was sent. Mac received 97671 samples, classified 7558 ignored and 90113 complete; recorded 15212 network-credit rejects / skips, 10613 pending raw resubmissions and 4579 raw replacements. Counters describe different events and cannot be summed into a loss percentage. Invalid samples zero.
 
-ACK süresi saf ağ RTT veya fiziksel uçtan uca gecikme değildir. Windows alım→onay yalnız Windows'un yerel saatinde ölçülür. Aşama maksimumları farklı karelerden gelebilir; toplanmaz. Gösterilen sayacı fiziksel panelin bütün yenilemelerini kanıtlamaz.
+ACK is not pure RTT / optical latency. Windows receive→ACK uses its local clock only. Maxima can come from different frames and must not be added. Displayed count does not prove every physical refresh.
 
-## Mac kaynakları
+## Mac resources
 
-İlk 120 sn sonrası 1680 sn boyunca CPU ort **%22.70** (100%=bir çekirdek); RSS ort **76.13 MiB**, başlangıç **93.89**, son **71.63 MiB**. Tüm koşuda RSS tepe **107.61 MiB**. İlk/son bağımsız yaklaşık beş dakikalık pencerelerde CPU %20.54 / %24.59; RSS ort 91.46 / 67.02 MiB. Canvas test kaynağı çizimi, yakalama/kodlama/aktarım ve etkin tanılama bu sürece dahildir; saf encoder maliyeti değildir.
+After 120-second warm-up, 1680 seconds: CPU mean 22.70% (100% = one core), RSS mean 76.13 MiB, initial 93.89 / final 71.63; full-run peak 107.61. First / last independent ~five-minute windows: CPU 20.54 / 24.59%, RSS mean 91.46 / 67.02 MiB. This includes Canvas fixture, capture / encode / transport and diagnostics, not isolated encoder cost.
 
-Physical footprint 120/900/1700 sn'de **120.876 / 119.579 / 121.564 MiB**. İlk-son fark yaklaşık **+0.69 MiB**; bu örneklerde tek yönlü belirgin artış yoktur. Tek koşu, sızıntı olmadığını veya bütün içeriklerde bellek bütçesini kanıtlamaz. RSS düşüşü optimizasyon kazancı olarak yorumlanmaz.
+Footprint at 120 / 900 / 1700 s: 120.876 / 119.579 / 121.564 MiB, initial-final ~+0.69 MiB without a clear monotonic rise. One run does not prove leak freedom or universal budgets; falling RSS is not an optimization saving.
 
-Paylaşılan WindowServer CPU ort %36.95, RSS tepe 268.92 MiB; baz çizgi olmadığı için MacBridge'e atfedilmez. Watt/pil, Windows süreç kaynakları ve ayrı termal örnekler alınmadı. Önceki koşuyla kontrollü A/B yapılmadı; kaynak tüketiminde iyileşme yüzdesi verilmez.
+Shared WindowServer CPU mean 36.95%, RSS peak 268.92 MiB; no baseline attribution. Watts / battery, Windows process resources and separate thermal samples were absent. No controlled A / B or savings percentage.
 
-## Kabul ve kalanlar
+## Acceptance limits
 
-**Bu Wi-Fi laptop ve sentetik içerikte 30 dakikalık tek oturum kararlılık kontrolü geçti.** Ortalama 47.5 FPS, kullanıcının bu aşama için kabul ettiği 50–60 aralığının altındadır; akıcılık kabulü geçti sayılmaz. Kaynak sınırlarını artırıp sabit 60 zorlanmadı.
+This hardware / content passed a single 30-minute stability check. Mean 47.5 FPS is below the accepted 50–60 target, so cadence acceptance did not pass; bounds were not raised to force 60. The prior Ethernet desktop cause, 20 same-process cycles, real-content / clarity / latency, controlled energy / battery and sleep / permissions remain open. Automatic full-screen exit at completion was not independently confirmed.
 
-Bu sonuç önceki Ethernet masaüstü kopmasının kök nedenini kapatmaz. Aynı süreçte 20 gerçek bağlantı döngüsü, gerçek içerik/netlik/gecikme, kontrollü kaynak/enerji/pil karşılaştırması ve uyku/izin kabulü açık kalır. Windows'ta bitişte tam ekrandan otomatik çıkış kullanıcı tarafından ayrıca teyit edilmedi.
-
-Ham sayısal kayıtlar, video JSONL, footprint ve kullanılan orchestrator: `build/product-long-20261203-trqjgxt6` (git dışında). Windows değerleri kullanıcının metin yanıtıdır. [Güncel plan](work-plan.md), [ürün aşaması](product-beta.md), [önceki 6 dakika](wifi-laptop-validation-20261203.md).
+Raw JSONL / resources / footprint / orchestrator: ignored `build/product-long-20261203-trqjgxt6`; Windows values are user text. [Plan](work-plan.md), [product stage](product-beta.md), [six-minute run](wifi-laptop-validation-20261203.md).

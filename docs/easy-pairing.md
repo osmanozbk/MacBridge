@@ -1,103 +1,47 @@
-# Sayısal onayla ilk bağlantı — geliştirme kaydı
+# First connection with numeric comparison
 
-7 Kasım 2026. Kullanıcı QR/bağlantı aktarımı yerine iki ekranda aynı kısa kodu görüp onaylama akışını seçti. Önceki QR araştırması aşağıda tarihçe olarak korunur. Kod ve yerel sınır testleri hazır; gerçek Mac/Windows kullanıcı kabulü tamamlanınca sonuç ayrıca yazılır.
+Development record beginning November 7, 2026. The user chose matching short-code approval over QR / link transfer. Later real-device evidence is below; earlier research is retained as history, not an implemented alternative.
 
-## Yeni akış
+## Implemented flow
 
-1. Windows’ta “Mac ile eşleştir…” açılır; dinleme/ilan en fazla 15 dakika sürer.
-2. Mac’te “Ekran ekle…” açılır; keşif yalnızca bu sheet açıkken çalışır.
-3. Windows cihazı seçilir; iki ekranda aynı altı hane karşılaştırılıp “Kod aynı, eşleştir” seçilir. Kod hiçbir yere yazılmaz veya kopyalanmaz. Bu istek boyunca toplam 90 saniye, UKEY2 mesajlaşması için ilk 10 saniye sınırı vardır.
-4. İki onay sonrası kimlikler UKEY2/D2D kanalından aktarılır; mevcut güven depolarına kaydedilir. Windows görüntü alıcısını açar.
-5. Mac, yeni eşleştirilen alıcının hazır ilanını görünce ilk görüntü bağlantısını otomatik tamamlar; sabit aralıklı yoklama yapılmaz. Mevcut sürümde görüntü oturumu hâlâ 30 saniyelik geliştirme deneyidir. Sonraki bağlantıda kayıtlı kimlik eşleşiyorsa kod karşılaştırma tekrarlanmaz; gerçek video sertifikası mTLS ile doğrulanır.
+1. Windows **Pair with Mac…** advertises / listens for up to 15 minutes.
+2. Mac **Add display…** discovers only while its sheet is open.
+3. Select Windows, compare the same six digits on both screens and approve. No typing / copying. Total request deadline 90 s, initial UKEY2 exchange 10 s.
+4. Both approvals allow identity exchange through UKEY2 / D2D and saving in existing trust stores. Windows opens video reception.
+5. Mac observes the new receiver-ready advertisement and completes the first connection once, without periodic polling. At the initial implementation stage video was still a 30-second experiment; later daily sessions have no duration quota. Subsequent saved-identity connections skip code comparison but still verify real video mTLS.
 
-Eski parmak izi alanları gelişmiş tanılama altında korunur. Kimlik değişimi otomatik güven oluşturmaz. Kayıtlı cihazı değiştirme, kod ekranlarında açıkça belirtilir. İzin reddi, mDNS engeli ve gerçek Windows güvenlik duvarı kabulü fiziksel testin parçasıdır.
+Manual fingerprints remain hidden diagnostics. Identity changes do not automatically create trust; replacing the saved device is explicit. Permission denial, blocked mDNS and real Windows firewall behavior need physical tests. Advertisements are discovery data, never trust proof.
 
-## Hazır bileşen kararı
+Google's local UKEY2 C++ component was tried under the user's conditional approval because there was no shared native comparison state machine. No account / cloud / Nearby SDK. [Pinned sources / licenses](../pairing/README.md). Mac loads it for first pairing only, with no continuous video / idle crypto work. BoringSSL process / thread callbacks require RTLD_NODELETE after first use; sessions / connections close, but code is not promised to unload. Decision follows installed dlfcn.h / dlopen(3) and pinned BoringSSL sources. Actual incremental app RSS after first pairing was not measured.
 
-Ortak native kısa kod state machine’i yerine kullanıcı koşullu onayıyla yerelde Google UKEY2 C++ uygulaması denendi. Hesap/bulut veya Nearby SDK kullanılmadı. [Bileşen, sürüm pinleri, lisanslar ve sınırlar](../pairing/README.md). Kütüphane Mac’te ilk eşleştirme sırasında yüklenir; video ve boşta yoluna yeni sürekli iş eklenmez.
+## Executed checks
 
-## Şu ana kadarki doğrulama
+Mac C++ / BoringSSL / Protobuf / Abseil Release produced ~1.8 MB dylib with Apple system dynamic dependencies only. Twenty UKEY2 sessions and 256 malformed packets checked comparison / commitment integrity, no encrypted channel before approval, D2D identity data, replay and size limits. C# binding / framing covered invalid size / truncation / rejection / wrong role / cancel. Real Swift↔C# loopback TCP matched codes / exchanged temporary certificates / checked Mac policy / encrypted receipts without permanent trust writes.
 
-- Mac C++/BoringSSL/Protobuf/Abseil Release derlemesi, yaklaşık 1,8 MB dylib; sadece Apple sistem dinamik bağımlılıkları.
-- 20 UKEY2 oturumunda ve 256 bozuk paket girdisinde aynı kod/commitment bütünlüğü, kullanıcı onayı olmadan şifreli kanalın açılmaması, D2D kimlik verisi, tekrar oynatma ve boyut sınırları geçti.
-- C# bağlama/framing, hatalı boyut, eksik gövde, ret, yanlış rol ve iptal kontrolleri geçti.
-- Swift istemci ↔ C# alıcı gerçek loopback TCP görüşmesi: aynı kod, geçici sertifika aktarımı, macOS sertifika politikası ve karşılıklı şifreli alındı geçti; kullanıcı güven depolarına dokunulmadı.
-- [Windows CI 42370132197](https://github.com/osmanozbk/MacBridge/actions/runs/42370132197) geçti: MSVC/native + WPF, UKEY2/C# sınırları, gerçek Windows DNS-SD ilan/kaldırma/iptal ve F11/Esc video geometrisi. Gerçek Mac → Windows keşfi ve ilk eşleştirme kullanıcı tarafından aşağıdaki kabul kaydında doğrulandı; sonraki bağlantı/yeniden başlatma kontrolleri açık.
+[Windows CI 42370132197](https://github.com/osmanozbk/MacBridge/actions/runs/42370132197) passed MSVC / native / WPF, UKEY2 / C# bounds, actual Windows DNS-SD advertise / remove / cancel and F11 / Esc geometry. An initial / MD– / MT mismatch was fixed by explicitly matching Abseil static runtime; the older slow run was canceled. A same-version official SHA-256-verified protoc build tool reduced build time only.
 
-## API/kaynak kararı
+Official sources read November 7: [NWBrowser](https://developer.apple.com/documentation/network/nwbrowser), [NWTXTRecord](https://developer.apple.com/documentation/network/nwtxtrecord), Bonjour descriptors, [Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets), [DnsServiceRegister](https://learn.microsoft.com/en-us/windows/win32/api/windns/nf-windns-dnsserviceregister) and construct / de-register / callback / cancel contracts. NWBrowser / TXT are macOS 10.15+; target 14, Xcode 27.2 / Swift 6.4.2 and .NET 10 retained. One cancelable sheet; ≤64 UI discoveries, private IPv4 / protocol / port / size validation.
 
-7 Kasım 2026’da Apple NWBrowser/NWTXTRecord/Bonjour descriptor ve HIG Sheets metinleri; Microsoft DnsServiceConstructInstance/Register/DeRegister/callback/cancel yapı sözleşmeleri okundu. NWBrowser ve TXT API’leri macOS 10.15+, proje hedefi macOS 14 korundu. Mevcut Xcode 27.2 / Swift 6.4.2 ile derlendi; .NET 10 hedefi korundu. Tek sheet ve açık iptal eylemi HIG rehberine göre seçildi. İlanlar en fazla 64 UI kaydına indirilir; özel IPv4/protokol/port/boyut sınırları doğrulanır. DNS ilanı kendiliğinden kimlik güveni vermez.
+Mac Add display empty discovery / close was inspected through AX / screenshots; not code-prompt acceptance. After closing, lsof showed no pairing dylib loaded. Separate 10.012-second sample: 0.00% one-core CPU at ps resolution, stable 88.25 MiB RSS, not zero-energy proof or an A / B. C++20-session runner:~0.02 s wall / ~0.01 s user CPU, 6.16 MiB peak RSS, not app incremental pairing/battery cost.
 
-Kaynaklar: [NWBrowser](https://developer.apple.com/documentation/network/nwbrowser), [NWTXTRecord](https://developer.apple.com/documentation/network/nwtxtrecord), [Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets), [DNS-SD Register](https://learn.microsoft.com/en-us/windows/win32/api/windns/nf-windns-dnsserviceregister).
+## 0.1.7 packaged / UI check
 
----
+CI [42371431619](https://github.com/osmanozbk/MacBridge/actions/runs/42371431619) for `9b70bb7` passed native / C# pairing bounds, real Windows DNS-SD, F11 / Esc and code-dialog Esc rejection. Screenshot showed text / six digits / two buttons without clipping.
 
-# İlk bağlantıyı kolaylaştırma — araştırma ve öneri
+The [win-x64 artifact](https://github.com/osmanozbk/MacBridge/actions/runs/42371431619/artifacts/13574021397) was downloaded: EXE / Video DLL / Pairing DLL PE x64, eight-file ZIP integrity and licenses including utf8_range verified. Repacked local ZIP 1,021,744 bytes; artifact retention 7 days. That historical package required .NET 10 x64 Desktop Runtime, no C++ / CMake at runtime. Current packages are self-contained. These checks do not replace two-device discovery / approval. Later Mac-only changes concerned image lifetime and one-shot connection after ready; Windows binary sources were unchanged since that CI.
 
-7 Kasım 2026. Kullanıcı Mac kaynak tüketimini birinci öncelik olarak belirledi. Bu belge uygulanmış özellik değil, sonraki ürün akışı önerisidir. Mevcut çift yönlü parmak izi girişi geliştirici doğrulaması olarak kalır.
+## Real two-device acceptance — November 7
 
-## Önerilen kullanıcı akışı
+The user pulled current source, completed initial native build and explicitly confirmed automatic Windows discovery without copied IP / fingerprint; identical codes approved on both; video connected automatically. No frame / resource / energy / latency measurements were collected. The same day, Windows Stop→Start receiver followed by Mac Add display→saved device reconnected without a new code in the same app session. App / OS restart persistence, identity changes and forgetting / rejection remained separate.
 
-1. Windows: “Mac’e ekran olarak bağlan” → alıcıyı aç.
-2. Mac: “Ekran ekle” → aynı ağdaki Windows cihazını listeden seç.
-3. İlk seferde Windows’un gösterdiği QR’ı okut veya tek kullanımlık eşleştirme bağlantısını Mac’e aktar. Teknik sertifika alanları normal kullanıcıdan gizlenir.
-4. Windows’ta gelen Mac isteğini açıkça onayla. Güvenli kurulum tamamlanınca iki kimlik kalıcı kaydedilir.
-5. Sonraki sefer cihazı seçip bağlan. IP değişmesi yeniden eşleştirme gerektirmez; kimlik değişirse yeniden onay gerekir. Her iki tarafta “Cihazı unut” bulunur.
+## Superseded QR / link research
 
-QR kullanımı kamera izni ve ekranı kameraya gösterme gerektirir; masaüstü cihazlar için tek bağlantı aktarımı alternatif olmalıdır. İlk küçük uygulama adımı tek kullanımlık bağlantı olabilir; QR aynı verinin sonraki sunum biçimidir. Yeni bir mobil uygulama, hesap veya bulut gerekmez.
+Before numeric comparison was selected, a proposed flow used Windows receiver startup, Mac discovery, a first-time QR or one-use link, explicit Windows approval and persistent identities. Camera access / positioning would need a non-camera link alternative; no mobile app / account / cloud was intended. This was a proposal, not shipped functionality.
 
-## Bulma ve güven ayrı sorumluluklar
+Discovery via native NWBrowser / Windows 10+ DnsServiceRegister can fail across VLAN / guest Wi-Fi / multicast / firewall boundaries, so diagnostics retain manual addresses. An advertised name / fingerprint alone must never become trusted.
 
-Bonjour/mDNS ile adres ve cihaz adı bulunabilir. Bunlar güven kanıtı değildir; ağdan gelen bir adı veya ilan edilmiş parmak izini kendiliğinden onaylamayız. Mac için native `NWBrowser`, Windows için `DnsServiceRegister` uygun adaylar; Windows 10+ API desteği belgelenmiştir. VLAN, misafir Wi-Fi, multicast engeli ve güvenlik duvarı nedeniyle keşif her ağda çalışmayabilir; elle bağlantı alternatifi korunur.
+The research considered transferring receiver identity / address / profile plus strong random short-lived one-use authorization, binding the request to TLS and proof of Mac key ownership, keeping tokens in memory / out of logs / TXT and limiting time / attempts. It was not an audited protocol / implemented feature. Video mTLS must remain strict; token theft / replay / races / wrong-device / cancel tests would precede adoption. No custom cryptography; six digits alone cannot replace certificate verification. A password-style flow would need an established reviewed PAKE.
 
-Araştırma sonucu önerilen kurulum paketi: receiver kimliği + adres/profil sürümü + güçlü rastgele, kısa ömürlü, tek kullanımlık yetkilendirme verisi. Bu paketin güvenilir biçimde kullanıcı tarafından aktarılması, mevcut TLS kimlik denetimine başlangıç güveni sağlar. Alıcı kimliği TLS sırasında paketteki kimlikle doğrulanmalı; eşleştirme isteği aynı şifreli oturuma ve Mac’in özel anahtar sahipliği kanıtına bağlanmalı. Token sadece bellekte kalmalı, log/TXT kaydına girmemeli ve kullanımda iptal edilmeli. İstek sayısı ve süre sınırlı olmalı. Kullanıcı onayı olmadan kalıcı güven ve video başlamamalı.
+Limit discovery to user-opened selection / explicit reconnection; cancel on close. No IP-range probing, daemon, cloud or background scan. At most one pairing/approval. Original acceptance required no mutual SHA-256 copying, simple second connection, and separate IP / identity-change / forget / permission / expiry / token / spoofed-advertisement checks. Native Mac first identity later replaced the old .NET developer helper.
 
-Bu bir güvenlik protokolü uygulaması veya denetlenmiş tasarım iddiası değildir. Mevcut video mTLS doğrulaması gevşetilmez. Ayrı ilk kurulum yolu, token çalma/yeniden oynatma, eşzamanlı istek yarışı, yanlış cihaz onayı ve iptal testleriyle tasarlanıp incelenmeden ürün özelliği sayılmaz. Özel kriptografi yazılmaz; standart TLS ve sistem CSPRNG kullanılır. Altı haneli bir kodu sertifika doğrulamasının yerine koymak seçilmedi; böyle bir parola akışı istenirse doğrulanmış standart PAKE çözümü ayrıca değerlendirilmelidir.
-
-## Mac tüketimine etkisini sınırlama
-
-Keşif yalnızca “Ekran ekle” görünümü açıkken veya kullanıcının başlattığı kısa yeniden bağlanma sırasında yapılır; pencere kapanınca browser iptal edilir. Sürekli ağ taraması, IP aralığı yoklama, arka plan daemon’u ve bulut bağlantısı eklenmez. Eşleşmiş cihazın kayıtlı kimliği ile keşiften gelen güncel adres birleştirilir. Aynı anda en fazla bir eşleştirme ve bir kullanıcı onayı gösterilir.
-
-## Öncelik ve kabul
-
-Önce Mac’in hareketli/statik kaynak bütçesi ve temizlik kontrolleri; sonra cihaz bulma ve ilk kurulum UX’i. Kabul: ilk bağlantıda kullanıcı SHA-256 metni karşılıklı taşımamalı; ikinci bağlantıda yalnızca cihaz seçmeli. IP değişimi, kimlik değişimi, unutma, izin reddi, süre dolması, yanlış/tekrar kullanılan token ve sahte mDNS ilanı ayrı sınanmalı. Mac’in ilk kimliğini üretmek için gereken mevcut .NET geliştirici yardımcısı da ürün dağıtımından önce native ilk kurulumla değiştirilmelidir.
-
-## Resmi kaynaklar / 7 Kasım 2026
-
-- [Apple NWBrowser](https://developer.apple.com/documentation/network/nwbrowser): servis keşfi ve iptal API’si, macOS 10.15+. Mevcut macOS 14 alt sınırını artırmak gerekmez.
-- [Apple TN3179](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy): Bonjour servis türleri `NSBonjourServices` içinde bildirilmeli, yerel ağ kullanım açıklaması olmalı; macOS 15+ yerel ağ izni ve ret akışı ele alınmalı. Mevcut izin ayarları bu araştırmada değiştirilmedi.
-- [Microsoft DnsServiceRegister](https://learn.microsoft.com/en-us/windows/win32/api/windns/nf-windns-dnsserviceregister): sistem DNS-SD kaydı ve süreç ömrüne bağlı temizliği. Windows üzerinde ilan/keşif henüz uygulanmadı veya denenmedi.
-
-Kaynaklar API uygunluğunu destekler; yukarıdaki ürün akışı ve kurulum taslağı proje değerlendirmesidir.
-
-## Mac kaynak kontrolü
-
-Mac app açılıp cihaz ekleme sheet’i açıldı/kapatıldı; AX ve ekran görüntüsüyle boş keşif görünümü ve kapatma eylemi doğrulandı. Bu görsel kontrol henüz gerçek kod ekranı kabulü değildir. Kapalı sheet sonrası `lsof` görüntüsünde pairing dylib yüklenmemişti. Ayrı 10,012 sn ps örneği %0,00 CPU (%100 tek çekirdek) ve 88,25 MiB sabit RSS verdi; sıfır CPU zamanı çözünürlüğü sıfır enerji anlamına gelmez, ek maliyet için önce/sonra enerji karşılaştırması yapılmadı.
-
-C++ test yürütücüsünün 20 oturumu ayrı kısa ölçümde yaklaşık 0,02 sn duvar saati / 0,01 sn kullanıcı CPU, 6,16 MiB tepe RSS verdi. Bu küçük test süreci ölçümüdür; Mac uygulamasının eşleştirme sırasında artan RAM’i veya pil maliyeti değildir. Sürekli video/yakalama yoluna kripto modülü eklenmedi.
-
-İlk Windows CI, bağımlılıklar arasındaki /MD–/MT farkından bağlama hatası verdi. Abseil’in statik runtime seçeneği de açıkça eşitlendi; Windows CI 42370132197 ile düzeltme doğrulandı. Eski yavaş CI koşusu iptal edildi. Protoc, aynı sürümün resmi SHA-256 doğrulanan derleme aracıyla değiştirildi; yalnızca build süresini azaltır.
-
-Mac entegrasyonunda, BoringSSL'nin process/thread callback'leri nedeniyle ilk kullanım sonrası image `RTLD_NODELETE` ile süreç ömrüne bağlandı. Oturum ve bağlantılar kapatılır; kütüphane kodu ilk kullanım sonrası mutlaka bellekten çıkar iddiası yoktur. Karar SDK dlfcn.h/dlopen(3) ve pinli BoringSSL kaynaklarına dayanır. Bu, normal video yolunda çalışan bir kripto işi eklemez; ilk kullanım sonrası gerçek uygulama RSS farkı henüz ölçülmedi.
-
-## Windows 0.1.7 hazır paket / son UI kontrolü
-
-[42371431619](https://github.com/osmanozbk/MacBridge/actions/runs/42371431619) koşusu `9b70bb7` için başarılıdır. Native/C# eşleştirme sınırları, gerçek Windows DNS-SD yaşam döngüsü, F11/Esc video geometrisi ve kod penceresinin Esc ile ret eylemi geçti. Kod penceresinin CI ekran görüntüsü gözle incelendi; metin, altı hane ve iki buton görünür, kırpılma yok.
-
-[Windows 0.1.7 win-x64 paketi](https://github.com/osmanozbk/MacBridge/actions/runs/42371431619/artifacts/13574021397) indirildi. EXE, Video DLL ve Pairing DLL PE/x64 olarak kontrol edildi; sekiz dosyalı ZIP bütünlüğü ve utf8_range dahil lisans metinleri doğrulandı. Yerel yeniden paketlenen ZIP 1.021.744 bayt. Artifact 7 gün tutulur; çalışma için .NET 10 x64 Desktop Runtime gerekir. C++/CMake hazır paketi çalıştırmak için gerekmez.
-
-Bu kabul fiziksel iki cihazdaki mDNS ve kullanıcı onayı testi yerine geçmez; gerçek test sonucu ayrıca kaydedilir. Son Mac değişiklikleri yalnızca kütüphane ömrü ve hazır ilanı sonrası tek seferlik otomatik ilk bağlantıdır; Windows protokol/binary kaynakları bu CI başından sonra değiştirilmedi.
-
-## Gerçek iki cihaz kabulü — 7 Kasım 2026
-
-Kullanıcı Windows'ta güncel kaynağı pull edip Release çalıştırdı; ilk native derleme sonrası uygulama açıldı. Kullanıcı kendi Mac ve Windows cihazında testi yaparak aşağıdaki üç davranışı açıkça doğruladı:
-
-- Windows cihazı Mac listesinde otomatik bulundu; IP/parmak izi taşınmadı.
-- İki ekranda aynı kısa kod görüldü ve iki tarafta onaylandı.
-- Onay sonrası görüntü bağlantısı otomatik kuruldu.
-
-Bu, kullanıcı tarafından gözlenen gerçek cihaz kabulüdür; bu koşunun kare sayısı, CPU/RAM, enerji veya gecikme ölçümü alınmadı. Bağlantıyı durdurup tekrar seçmede kod istememe aşağıda doğrulandı; uygulamaları/Windows'u yeniden açma sonrası kalıcılık ve ret/unutma senaryoları ayrıca doğrulanacak.
-
-### Kayıtlı cihazla yeniden bağlantı
-
-Aynı gün kullanıcı Windows'ta Durdur → Görüntü alıcısını başlat, ardından Mac'te Ekran ekle → kayıtlı cihazı seç adımlarını uyguladı ve yeniden kod istenmeden bağlantının kurulduğunu doğruladı. Aynı uygulama oturumunda yeniden bağlantı kabulü geçti. Uygulamaları/işletim sistemini yeniden başlatma, kimlik değişimi ve unutma/ret kontrolleri bu sonuçla tamamlanmış sayılmaz.
+[Apple TN3179](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy) was read November 7: declare Bonjour types / usage descriptions and handle macOS 15+ Local Network permission. Research did not change permissions. API sources support feasibility, not the security of an unimplemented protocol.

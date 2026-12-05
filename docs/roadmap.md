@@ -1,100 +1,39 @@
-# Aşamalar ve tamamlanma koşulları
+# Stage history and completion criteria
 
-> 27 Kasım 2026: Bu belge önceki aşamaların tarihsel kaydıdır; eski açık kutular tek başına güncel eksik listesi değildir. Güncel durum ve Windows bağımlılığı için [güncel iş planına](work-plan.md) bak.
+Since November 27, 2026 this is a historical roadmap, not the current backlog. See [work-plan.md](work-plan.md). Each stage aims to resolve a measurable uncertainty without schedule / performance promises. Later evidence can supersede the initial status below.
 
-Her aşama küçük, ölçülebilir bir sonuç üretir. Bir sonraki aşamaya geçmek için temel belirsizlik kapanmış olmalıdır. Takvim veya performans garantisi verilmez.
+## 0. Foundation
 
-## 0 — Temel yapı
+Completed: simple Mac structure, SwiftUI menu app, architecture / performance / security / development guides; visual control / result / permission / normal quit / relaunch checks. The skeleton did not stream. Windows was intentionally deferred until after initial Mac experiments.
 
-- [x] Sade Mac proje yapısı.
-- [x] Küçük SwiftUI menü uygulaması.
-- Windows uygulaması bu aşamada oluşturulmaz; Mac deneylerinden sonra ele alınır.
-- [x] Mimari, optimizasyon, güvenlik ve geliştirme belgeleri.
-- [x] Kontrol penceresi, tamamlanan sonuç, izin durumu ve normal çıkış/yeniden açılış görsel kontrolü.
+## 1. Virtual-display feasibility
 
-Derleme sonucu ayrı kayıtta belirtilir. Bu aşama ekran aktarmaz.
+Completed: record OS / private CGVirtualDisplay creation / removal; System Settings extended display at 1920 × 1080 (Default); safe stop on programmatic mode changes; capture the app fixture within its own NSScreen bounds without mirroring; repeated / idempotent / immediate-cancel tests; Cmd+Q / relaunch with permission ready and display off; own-window recovery and original display dimensions / positions after SIGKILL.
 
-## 1 — Sanal ekran uygulanabilirlik deneyi
+Initial result: 20 cycles and normal user flow, synthetic sleep notification, mode-change and abrupt-termination cleanup. At that stage manual layout / mirroring, other-app windows, broader crash / restart / power events and isolated WindowServer / system cost remained open. The transition criterion was reproducible creation / removal on this Mac; incompatible private APIs require documenting failure before expanding the implementation.
 
-- [x] Mevcut macOS sürümünü kaydet; CGVirtualDisplay oluşturma/yok etme yöntemini doğrula.
-- [x] Sistem Ayarları’nda MacBridge, Extended display ve 1920 × 1080 (Default) olarak görüldü.
-- [x] Programatik olarak kendi sanal ekranımızın çözünürlüğünü değiştirmede güvenli durdurma.
-- [ ] Kullanıcının elle farklı ekran düzeni/yansıtma senaryoları.
-- [x] Uygulamanın hareketli test penceresi sanal ekranın NSScreen sınırlarında gösterilip yakalandı; yalnızca yansıtma olmadığı doğrulandı.
-- [ ] Başka bir uygulamanın kullanıcı penceresini elle taşıma ve geri dönüş kontrolü.
-- [x] Tekrarlı oluşturma/kaldırma, çift oluşturma/çift kaldırma ve anında iptal için programatik testler.
-- [x] Normal Cmd+Q çıkışı ve yeniden açılış kontrolü; izin hazır, sanal ekran kapalı.
-- [x] Kendi test penceremizin görünür ekrana dönüşü ve SIGKILL sonrası ekranların eski küme/boyut/konuma dönmesi.
-- [ ] Diğer uygulamaların pencereleri ve farklı çökme/yeniden başlatma türleri.
-- [ ] Yalnızca sanal ekranın WindowServer ve toplam sistem etkisi ölçülür.
+## 2. Local capture and hardware encoding
 
-Mevcut sonuç: 20 programatik döngü, Sistem Ayarları’nda genişletilmiş 1080p ekran, uygulamaya ait hareketli pencere ve normal kullanıcı akışı geçti. Süreç içi uyku bildirimi, sanal ekran modu değişikliği ve ani sonlandırmada temizlik de geçti. Başka uygulama pencereleri, farklı çökme türleri ve gerçek güç olayları açık.
+Completed: local Apple Development signature / permission identity surviving rebuild; capture limited to this session's virtual display with primary / empty rejection; real moving 30 / 60 profiles for 30 seconds; hardware-required VideoToolbox tests; two-frame concurrency / repeated shutdown / error bounds; real pipeline through tests and normal controls; 873 encoded at cap 30 and 1654 at cap 60; final zero in flight / display cleanup; mixed active / locked 30-minute CPU / RSS / queue record.
 
-Geçiş koşulu: bu Mac'te tekrarlanabilir oluşturma/kaldırma ve kullanıcı akışının doğrulanması. Private API uyumsuzsa geliştirmeyi büyütmeden sonuç kaydedilir ve alternatif yaklaşım kullanıcıyla değerlendirilir.
+Initial open work: other-machine permission / signature identity, sustained / repeated cadence, static / moving memory / energy, uninterrupted 30-minute motion. The mixed run exposed incomplete stopping on real lock; it was not production acceptance. Networking should follow a stable, understood Mac pipeline without continuous local preview.
 
-## 2 — Yerel yakalama ve donanım kodlama
+## 3. Windows and authenticated connection
 
-- [x] Bu makinede yerel Apple Development imzası, doğru paketle izin kaydı ve yeniden derlemede korunan erişim.
-- [ ] Diğer makine/sertifika koşullarında izin kimliği ve dağıtım doğrulaması.
-- [x] Yalnızca oturumun sanal ekran kimliğine bağlı yakalama kodu; ana/boş ekran reddi testi.
-- [x] İzinli gerçek sanal ekran görüntüsünü hareketli 30/60 profillerinde 30 saniye yakalama deneyi.
-- [x] Donanımı zorunlu kılan VideoToolbox oturumu, 30/60 profilinde gerçek sentetik kodlama testleri.
-- [x] İki kare kapasitesi, eşzamanlı yük ve tekrar kapanış kontrolleri.
-- [x] Gerçek yakalama → encoder yolu, otomatik test ve normal kontrol penceresi üzerinden doğrulandı.
-- [x] Kısa işlev karşılaştırması: 30 hedefinde 873, 60 hedefinde 1654 kodlanan kare.
-- [ ] Uzun ve tekrarlı akıcılık ölçümü; sabit 60 hedefi henüz karşılanmış sayılmaz.
-- [ ] Sabit ve hareketli içerikte frame, süre, bellek ve enerji etkisi kaydedilir.
-- [x] İki kare sınırı, hatalı veri reddi, tekrar kapanış, gerçek akış sonrası 0 işlemdeki kare ve ekran temizliği.
-- [x] 30 dakika karışık aktif/kilitli kaynak koşusu: CPU/RSS, kuyruk sınırı ve ekran temizliği kaydı.
-- [ ] 30 dakika kesintisiz hareketli kaynak, tekrarlı bellek/enerji karşılaştırması.
+User authorization began November 6. Initial implementation: .NET 10 / WPF receiver, full-screen controls / source guide and Mac win-x64 cross-build/publish. At that point real Windows launch / UI was still pending.
 
-Mevcut durum: yerel medya kodu, izin/imza ve gerçek akışın ilk doğrulaması tamamlandı. Karışık uzun koşunun bellek/CPU değerleri kaydedildi; gerçek kilitte oturumun tam durmaması gözlendi. Sürekli hareketli performans/enerji bütçesi ve kilit/uyku senaryoları nedeniyle üretim kabulü açık.
+Criteria: real two-platform TLS with defined authorization; manual initial trust, saved reconnect and forgetting; Keychain / protected Windows keys; wrong / unpaired identities / timeouts rejected; bounded framing and parser tests. Pass authorization checks before sending real screen content; synthetic data is appropriate for isolated experiments. Later [TLS](tls-probe.md), [pairing](pairing.md) and [easy pairing](easy-pairing.md) records cover implementation and acceptance.
 
-Geçiş koşulu: ağ eklenmeden Mac pipeline'ı kararlı ve maliyeti biliniyor. Sürekli yerel preview açık tutulmaz.
+## 4. Windows presentation
 
-## 3 — Windows alıcısı ve güvenli bağlantının başlangıcı
+Criteria: Media Foundation decoder / GPU presentation, explicit hardware-support failure, authorized 1080p / full-screen on a real monitor, configuration / keyframe synchronization, measured clarity / latency / congestion / memory, accessible exit. Network throughput alone is insufficient. See [video transport](video-stream.md) for later implementation / results.
 
-Kullanıcı bu aşamayı 6 Kasım 2026 tarihinde başlattı. İlk uygulama iskeleti windows klasöründedir.
+## 5. Optimization and daily use
 
-- [x] Sade .NET 10/WPF alıcı projesi, tam ekran kontrolleri ve Windows kurulum adımları; Mac win-x64 çapraz derleme/publish.
-- [ ] İlk derleme, açılış ve arayüz davranışı gerçek Windows bilgisayarda doğrulanır.
+Original criteria included static-work reduction, measured profile / adaptation decisions, [performance scenarios](performance.md), 30-minute and 20-cycle leak / backlog checks, sleep / lock / permission / disconnect lifecycle and cancelable reconnect. Later product decisions removed the normal 30 / 60 selector and automatic reconnect: use cap 60 and explicit user reconnection. Discovery was later implemented; HEVC / high resolutions / audio remain separate scope requiring need / evidence.
 
-- [ ] TLS iki platformda kurulur; peer doğrulaması ve yetkilendirme tanımlanır.
-- [ ] Manuel ilk kimlik onayı, kayıtlı cihaza yeniden bağlantı ve güven kaydını silme çalışır.
-- [ ] Anahtarlar Keychain / uygun Windows korumalı depolamasında tutulur.
-- [ ] Yanlış kimlik, süre aşımı ve eşleştirilmemiş bağlantı reddedilir.
-- [ ] Sınırlı mesaj çerçeveleme sözleşmesi yazılır, parser sınır testleri geçer.
+## Subsequent lifecycle and usage evidence
 
-Geçiş koşulu: gerçek ekran içeriği gönderilmeden yetkisiz erişim testleri geçer. İzole deneylerde sentetik veri kullanılabilir.
+The [six-step plan](next-steps.md) followed this roadmap. Seventeen automatic tests and a user-generated real lock passed capture / display cleanup on this Mac; physical sleep / wake, permission withdrawal and missed / start-locked notification boundaries remained open. [Lifecycle evidence](session-lifecycle.md).
 
-## 4 — Windows görüntüsü
-
-- [ ] Windows Media Foundation decoder ve GPU üzerinde sunum uygulanır.
-- [ ] Gerçek donanım çözme desteği kontrol edilir; başarısızlık açık gösterilir.
-- [ ] Yetkili oturumda Windows monitöründe 1080p görüntü ve tam ekran çalışır.
-- [ ] H.264 yapılandırma/anahtar kare bilgisiyle ilk bağlantı ve yeniden eşitleme çalışır.
-- [ ] Metin netliği, uçtan uca gecikme, ağ tıkanması ve bellek ölçülür.
-- [ ] Windows'ta uygulamadan/tam ekrandan çıkış erişilebilir kalır.
-
-Geçiş koşulu: gerçek Windows makinede okunaklı ve kararlı ikinci ekran. Sadece network throughput testi yeterli değildir.
-
-## 5 — Optimizasyon ve günlük kullanım
-
-- [ ] Durgun içerikte gereksiz kodlama ve aktarım azaltılır.
-- [ ] 30/60 FPS seçimi ve ölçümle gerekçelendirilmiş uyarlanabilir çalışma eklenir.
-- [ ] docs/performance.md senaryoları yürütülür; sayısal ürün bütçeleri belirlenir.
-- [ ] 30 dakikalık kullanım ve 20 bağlantı döngüsünde sızıntı/birikim kontrol edilir.
-- [ ] Uyku/uyanma, ekran kilidi, izin iptali ve kopma durumları tamamlanır.
-- [ ] Eşleştirme sonrası tekrar bağlanma sınırlı geri çekilme ve iptalle çalışır.
-
-Otomatik cihaz bulma, HEVC, daha yüksek çözünürlük ve ses ancak gerçek ihtiyaç ve ölçümle sonraki kapsam olarak değerlendirilir. İlk sürümü tamamlamak için gerekli değillerdir.
-
-
-## Güncel çalışma — yaşam döngüsü
-
-[Altı adımlı plan](next-steps.md) uygulanıyor. 17 otomatik test ve kullanıcı tarafından oluşturulan gerçek kilitte bu Mac’in ekran/yakalama temizliği geçti. Uyku/uyanma, izin geri çekme ve kaçırılmış kilit bildirimi/başlangıçta kilitli oturum sınırı açık; üretim kabulü tamamlanmış sayılmaz. [Kanıt ve kararlar](session-lifecycle.md).
-
-
-## Mac kullanım senaryolarının sonraki doğrulaması
-
-TextEdit boş penceresinin sanal ekrana taşınması ve normal kaldırmada fiziksel ekrana dönüşü CUA ile doğrulandı. Public API üzerinden konum, çözünürlük ve yansıtma değişimi / aynı oturumda tekrar başlatma testleri eklendi. Aktif yakalama sırasında Sistem Ayarları ile elle değişiklikler ve diğer pencere türleri açık: [kullanım kaydı](usage-validation.md).
+An empty TextEdit window was moved to the virtual display and returned after normal removal. Public API position / resolution / mirroring and same-session restart checks were added. Manual active-capture System Settings changes and other window types remained open. [Usage evidence](usage-validation.md).

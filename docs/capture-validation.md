@@ -1,57 +1,46 @@
-# Yerel yakalama ve kodlama doğrulaması — 6 Kasım 2026
+# Local capture and encoding — November 6, 2026
 
-## Sonuç
+## Result and setup
 
-Gerçek sanal ekran → ScreenCaptureKit → donanımı zorunlu kılan VideoToolbox H.264 yolu çalıştı. İki hareketli kaynak testi 30 saniyede otomatik tamamlandı; ikisinde de hata yoktu, encoder kapanışında işlemdeki kare sayısı 0 oldu ve başlangıç ekran kümesi geri geldi. Windows/ağ aktarımı henüz yoktur. Görüntü/bitstream dosyaya yazılmadı veya gönderilmedi.
+The real virtual display → ScreenCaptureKit → hardware-required VideoToolbox H.264 path worked. Both moving-source tests ended automatically after 30 seconds without errors, with zero encoder frames in flight at shutdown and the original display set restored. At this stage there was no Windows / network transport; no image or bitstream was saved or sent.
 
-Ortam: Apple M4, 16 GiB RAM, arm64 macOS 27.2 (26B123), Xcode 27.2 / Swift 6.4.2, Release; 1920 × 1080, 1×, SDR/Rec.709, NV12 video-range, queueDepth 3, encoder sınırı 2. Bitrate hedefi geçici 12 Mbit/s. Hareketli kaynak aynı uygulamanın sanal ekrandaki Canvas penceresidir; TimelineView çizim hızı ayrıca sabit FPS garantisi vermez.
+Apple M4, 16 GiB, arm64 macOS 27.2 (26B123), Xcode 27.2 / Swift 6.4.2, Release; 1920 × 1080, 1×, SDR / Rec. 709, video-range NV12, queueDepth 3, encoder limit 2, provisional 12 Mbit / s target. The source was the app's Canvas window on its virtual display. TimelineView scheduling does not guarantee a fixed drawing rate.
 
-| Profil üst sınırı | Süre | Gelen bildirim | Kodlanan kare | Kapasite/encoder nedeniyle atlanan | İşlemdeki tepe | Son ekran kümesi |
+| Cap | Duration | Notifications | Encoded | Capacity / encoder skips | Peak in flight | Final displays |
 | --- | --- | --- | --- | --- | --- | --- |
-| 30 FPS | 30 sn | 881 | 873 | 0 | 2 | Başlangıca döndü |
-| 60 FPS | 30 sn | 1706 | 1654 | 1 | 2 | Başlangıca döndü |
+| 30 FPS | 30 s | 881 | 873 | 0 | 2 | Original set |
+| 60 FPS | 30 s | 1706 | 1654 | 1 | 2 | Original set |
 
-Kodlanan/süre oranı sırasıyla yaklaşık 29,1 ve 55,1 kare/sn. Özellikle 60 hedefinde sabit 60 elde edildiği söylenmez. Gelen ile kodlanan farkı tamamen düşen kare değildir: complete dışı idle/başlangıç vb. bildirimler de bu sayıya dahildir. İlk profilde 8, ikinci profilde 51 bildirim bu nedenle kodlamaya alınmadı. İki profilde de geçersiz kare veya VideoToolbox hata kodu yoktu.
+Session averages were about 29.1 and 55.1 encoded frames / s, not fixed 60 FPS. Notification counts include idle / startup / non-complete frames: 8 and 51 respectively were not submitted. There were no invalid frames or VideoToolbox errors. Submit-to-output callback averages were 9.27 / 8.88 ms; maxima 59.19 / 60.42 ms. These exclude capture start, input, network and Windows presentation, and are not end-to-end latency or stable percentile results.
 
-Submit→output callback ortalaması 30 profilde 9,27 ms, 60 profilde 8,88 ms; tekil üst değerler 59,19 ve 60,42 ms. Bu süre buffer tesliminden callback'e kadardır; capture başlangıcı, input, ağ veya Windows gösterimi içermez. Uçtan uca gecikme diye yorumlanmaz. Tek kısa koşu olduğundan yüzdelik/kararlı performans sonucu verilmez.
+## Static content and visible results
 
-## Durgun içerik ve görünür sonuç
+An earlier user screenshot showed 297 encoded / 1 skipped; it had no controlled source or process measurement. A subsequent 30-second static desktop run showed 874 notifications, 48 encoded, 1 skipped and no error. Unchanged / non-complete notifications avoided unnecessary encoding; no battery-saving percentage follows from this.
 
-Kullanıcının önceki sürümden paylaştığı ekran görüntüsünde 297 kodlanan, 1 atlanan kare görüldü. Bu kullanıcı gözlemidir; o koşulda kontrollü kaynak veya süreç ölçümü yoktur.
+The first menu showed results only when submittedFrames > 0. The revised summary persists after completion and also exposes zero-frame / error results. The control window, completed result, display settings, removal, normal Cmd+Q and relaunch were inspected through accessibility and screenshots. Light / dark and comprehensive VoiceOver checks were still open.
 
-Son sürümün normal kontrol penceresinden yapılan 30 saniyelik durgun masaüstü deneyinde 874 bildirim, 48 kodlanan ve 1 atlanan kare görüldü; hata yoktu. Bu, complete olmayan/değişmeyen içerik bildirimlerinin gereksiz kodlamaya dönüşmediğini gösterir; belli bir pil tasarrufu yüzdesini kanıtlamaz.
+## Preliminary CPU / RSS samples
 
-İlk menü sürümünde sonuç satırı yalnızca submittedFrames > 0 olduğunda gösteriliyordu. Yeni sonuç özeti test bitince pencerenin üstünde kalır; sıfır kare ve hata da görünür. Kontrol penceresi, tamamlanmış sonuç, ekran ayarları, kaldırma, normal Cmd+Q ve yeniden açılış erişilebilirlik ağacı ve ekran görüntüsüyle incelendi. Açık/koyu görünüm ve kapsamlı VoiceOver testi henüz yapılmadı.
+These are not acceptance benchmarks: no sustained warm-up, matched durations or three repeats. Active tests include fixture rendering and the control window. Only app-process usage was measured; WindowServer, media helpers, GPU and power are excluded. RSS is not physical footprint.
 
-## Kısa CPU/RSS ön örnekleri
-
-Bu değerler kabul benchmark'ı değildir: ısınma, uzun süre, üç tekrar veya eş süre koşulları sağlanmadı. Aktif profiller kendi hareketli kaynak çizimini ve kontrol penceresini de içerir. Yalnızca uygulama süreci ölçüldü; WindowServer, medya yardımcı süreçleri, GPU ve pil gücü dahil değildir. RSS fiziksel footprint değildir.
-
-| Koşul | Kullanılabilir örnek aralığı | CPU ortalaması (%100 = bir çekirdek) | Başlangıç / son RSS | Örneklenmiş RSS tepe |
+| Condition | Usable interval | CPU (100% = one core) | Initial / final RSS (KiB) | Sampled peak |
 | --- | --- | --- | --- | --- |
-| Açık pencere, sanal ekran/deney kapalı | 18,015 sn | 0,000% (ps çözünürlüğünde) | 102992 / 102992 KiB | 102992 KiB (~100,6 MiB) |
-| 30 hedefli hareketli test | 21,250 sn | 15,012% | 112656 / 112704 KiB | 112720 KiB (~110,1 MiB) |
-| 60 hedefli hareketli test | 7,080 sn | 24,295% | 112640 / 112864 KiB | 113024 KiB (~110,4 MiB) |
+| Window open; display / test off | 18.015 s | 0.000% at ps resolution | 102992 / 102992 | 102992 KiB (~100.6 MiB) |
+| Moving source, cap 30 | 21.250 s | 15.012% | 112656 / 112704 | 112720 KiB (~110.1 MiB) |
+| Moving source, cap 60 | 7.080 s | 24.295% | 112640 / 112864 | 113024 KiB (~110.4 MiB) |
 
-Aktif testler kendiliğinden kapanınca sampler process_unavailable ile durdu; tablodaki kullanılabilir son örnek aralıkları bunlardır. Eş süre olmadıkları için 30→60 enerji/CPU oranı çıkarılmaz. Kısa aralıktaki kararlı RSS sızıntısızlık ispatı değildir. Boşta 0,000% ölçümü de fiziksel olarak sıfır işlem/güç tüketimi garantisi değildir.
+The sampler stopped with process_unavailable when active tests exited. Unequal windows cannot establish a 30→60 energy / CPU ratio. Short stable RSS does not prove absence of leaks; zero sampled CPU does not mean zero power.
 
-## Donanım ve bellek sahipliği
+## Hardware and ownership
 
-Donanım zorunlu oluşturma anahtarı açıktır; donanım mümkün değilse Apple sözleşmesine göre oturum oluşturma başarısız olmalıdır. Yazılım fallback yoktur. Bu makinenin düşük gecikmeli encoder'ı isteğe bağlı UsingHardwareAcceleratedVideoEncoder özelliğine -12900 (desteklenmiyor) döndürdü. Bu nedenle ek Boolean rapor alınamadı; donanım dayanağı explicit require anahtarıyla başarılı oluşturma ve gerçek kodlamadır. Özellik desteklenip false dönerse veya başka hata olursa oturum reddedilir.
+The encoder explicitly requires hardware and has no software fallback. This machine's low-latency encoder returned -12900 (unsupported) for the optional UsingHardwareAcceleratedVideoEncoder query. Successful hardware-required creation and real encoding are the evidence; no extra Boolean was obtained. A supported false result or another query error rejects the session.
 
-En fazla iki frame ticket/zaman damgası tutulur; pixel buffer VideoToolbox tarafından gerektiği kadar retain edilir. Uygulama pikselleri değiştirmez veya PNG/NSImage kopyaları üretmez. CompleteFrames sonrası invalidate çağrılır. Senkron ret/drop ile asenkron callback aynı ticket'ı iki kez tamamlayamaz. Sistem içinde tamamen sıfır kopya iddia edilmez.
+At most two frame tickets / timestamps are retained. VideoToolbox retains pixel buffers as needed; the app does not modify pixels or create PNG / NSImage copies. CompleteFrames precedes invalidation. Synchronous rejection / drop and asynchronous completion cannot complete a ticket twice. This is not a claim of system-wide zero copying.
 
-## İzin/imza ve testler
+## Permissions, signing and tests
 
-Ad-hoc sürüm değiştiğinde System Settings kaydı on görünürken yeni süreçte preflight false oldu. Kullanıcı Touch ID doğrulamasını tamamladı; yalnızca MacBridge izin kaydı System Settings üzerinden doğru .app paketiyle yenilendi. Veritabanı/güvenlik koruması bypass edilmedi. Mevcut yerel Apple Development sertifikasıyla imzalandıktan sonra yeniden derleme ve açılışta “İzin hazır” durumu korundu. Başka makinelerde bu kimlik yoksa script ad-hoc fallback uyarır.
+After an ad-hoc rebuild, System Settings showed permission on while the new process preflight was false. The user authenticated with Touch ID and refreshed only MacBridge's entry using the correct .app. No database / security bypass occurred. Signing with the existing local Apple Development certificate preserved the ready state after rebuild / relaunch. Machines without that identity get an explicit ad-hoc fallback warning.
 
-Son toplu koşuda 8 Swift Testing testi geçti: 20 ekran döngüsü, anında iptal, normal oturum, ana/boş ekran reddi, 128 eşzamanlı istekte 2 kare sınırı, hata/çift completion, gerçek donanım kodlama ve hatalı boyut/zaman damgası reddi. Donanım testleri ekran döngüleriyle paralel çalışınca kare atlama sayıları değişti; bu koşu FPS benchmark'ı sayılmadı. Hareketli gerçek uygulama koşuları yukarıda ayrı verilmiştir.
+Eight Swift Testing tests passed: 20 display cycles, immediate cancellation, normal session, primary / empty display rejection, a two-frame bound under 128 concurrent requests, error / double completion, real hardware encoding and invalid dimensions / timestamps. Hardware tests ran alongside display cycles, affecting frame counts; this was functional verification, not an FPS benchmark.
 
-## Açık kabul koşulları
-
-Sabit 60 FPS'i uygun ölçümle doğrulama, uzun/tekrarlı CPU–WindowServer–enerji karşılaştırması, 30 dakika bellek, kilit/uyku/izin iptali, başka uygulama pencerelerinin geri dönüşü ve çökme testleri bekliyor. Windows çözme/gösterme, metin netliği ve uçtan uca gecikme henüz yoktur. Bu sonuç yerel prototipin işlev doğrulamasıdır; üretim kabulü değildir.
-
-
-## Sonraki doğrulama
-
-Bu kaydın kısa deneylerinden sonra yaşam döngüsü düzeltmeleri, 13 test, sanal ekran modu değişikliği, ani sonlandırma ve karışık 30 dakika CPU/RSS koşusu yapıldı. Güncel sonuçlar ve gerçek kilitte gözlenen eksik [kararlılık kaydındadır](stability-validation.md). Buradaki kısa ölçümler tarihsel olarak korunur.
+Fixed cadence, repeated CPU / WindowServer / energy comparisons, 30-minute memory behavior, lock / sleep / permission withdrawal, other-app window recovery, crash behavior, Windows decoding, text quality and end-to-end latency were still open at this date. Later lifecycle fixes, 13 tests, mode changes, abrupt termination and a mixed 30-minute run are recorded in [stability validation](stability-validation.md). These short measurements remain historical.

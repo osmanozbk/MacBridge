@@ -1,139 +1,102 @@
-# Mac optimizasyonu ve ölçüm planı
+# Mac optimization and measurement plan
 
-Bu projenin temel kalite belgesidir. Hedef MacBook Air M4'te düşük ek enerji tüketimi, düşük CPU yükü ve sınırlı, kararlı bellektir. Kablolu ekranla aynı pil tüketimi veya sıfır gecikme taahhüt edilmez. Kısa CPU/RSS ön örnekleri ve gerçek kare sayıları alındı. 30 dakikalık karışık aktif/kilitli koşunun kaynak örnekleri de alındı; sürekli hareketli içerik, standart koşullu tekrar ve enerji kabulü henüz tamamlanmadı. Sonuçlar [medya](capture-validation.md) ve [kararlılık](stability-validation.md) kayıtlarında ayrıdır.
+The main quality goal is low additional energy, CPU and bounded, stable memory on the M4 Air. There is no promise of wired-display battery usage or zero latency. Short CPU / RSS and real frame measurements exist, as does a mixed active / locked 30-minute local run. Repeated controlled motion / energy acceptance remains incomplete. See [capture](capture-validation.md) and [stability](stability-validation.md).
 
-## Önce ölçülebilir davranış
+## Implementation rules
 
-Uygulamanın CPU yüzdesi tek başına yeterli değildir. Sanal masaüstü WindowServer yükünü, uygulamaların çizim maliyetini, GPU/medya donanımını ve Wi-Fi kullanımını artırabilir. Uygulama ve sistem etkisi birlikte raporlanır.
+App CPU alone misses WindowServer, source-app drawing, GPU / media hardware and Wi-Fi. Compare both app-off normal use versus streaming, and display-only versus capture / encode / transport. Record differences in desktop workload rather than treating them as identical.
 
-İki karşılaştırma yapılır: uygulama kapalı normal kullanım ile tam aktarım arasındaki toplam fark; ardından yalnızca sanal ekran ile yakalama/kodlama/aktarım aşamaları arasındaki fark. Farklı masaüstü yerleşimlerinin birebir aynı iş yükü olmadığı rapora yazılır.
+1. Require hardware VideoToolbox encoding. Fail explicitly rather than silently falling back to software.
+2. Pass ScreenCaptureKit buffers directly where possible. Avoid per-frame PNG / JPEG, NSImage / CGImage and large Data conversions. Measure necessary conversions; do not claim absolute zero-copy.
+3. Own CVPixelBuffer / IOSurface lifetimes explicitly. Do not reuse buffers before encoder completion or retain them afterward. Avoid allocations when resolution / pools are unchanged.
+4. Prefer supported encoder formats such as NV12; do not stack color / scale conversions. Support and legibility tests determine the final choice.
+5. Keep media processing off the UI thread. No per-frame UI observation, Task or log.
+6. Avoid encoding / transmitting unchanged content, while preserving cursor, new-client / reconnection updates and required keyframes.
+7. Without a client, normal use runs no capture / encoder / video transport. Explicit timed local diagnostics are the development exception. Avoid continuous discovery polling / frequent timers.
+8. Do not keep a local preview running. Sample optional diagnostics infrequently.
+9. On disconnect, cancel and clean up sockets, streams, encoders, buffers and virtual displays. Do not add unnecessary wake locks or indefinite sleep prevention.
 
-## Uygulama kuralları
+Idle has no timer, capture, encoder, network service or automatic scan. Timed local media tests summarize UI once per second. Create / remove transitions alone use at most 60 status attempts, 50 ms asynchronous waits and optional CoreGraphics synchronization. System calls add time, so this is not a strict three-second wall-clock guarantee. Twenty display cycles verify display cleanup, not leak freedom or battery savings.
 
-1. VideoToolbox donanım encoder seçimi doğrulanır. Yazılım encoder'a sessiz geçiş yapılmaz; desteklenmeyen yapılandırmada kullanıcıya hata gösterilir.
-2. ScreenCaptureKit tamponları mümkün olduğunca doğrudan encoder'a verilir. Kare başına PNG/JPEG, NSImage, CGImage veya büyük Data dönüşümleri yapılmaz. Tamamen sıfır kopya garanti edilmez; gerekli dönüşümler ölçülür.
-3. CVPixelBuffer/IOSurface yaşam süresi açıkça yönetilir. Encoder tamamlanmadan tampon geri kullanılmaz, iş bitince tutulmaz. Havuz ve çözünürlük sabitken gereksiz tahsis yapılmaz.
-4. Ham görüntü için NV12 gibi encoder'ın kabul ettiği biçim değerlendirilir. Renk/ölçek dönüşümü zincirleri biriktirilmez. Son karar destek ve netlik deneyine bağlıdır.
-5. UI ana thread'i yalnızca arayüz ve hafif durum güncellemelerini işler. Her karede UI gözlemi, Task üretimi veya log yazımı yapılmaz.
-6. Statik masaüstünde yeni görüntü üretimi yoksa gereksiz kodlama/gönderim azaltılır. İmleç, yeni alıcı, yeniden bağlantı ve gerekli anahtar kareler ayrıca ele alınır; yalnızca piksel değişmedi diye görünür güncelleme kaybedilmez.
-7. Üretim kullanımında istemci yokken ekran yakalama, encoder ve video aktarımı çalışmaz. Kullanıcının açıkça başlattığı süreli yerel tanılama deneyi bu kuralın geliştirme istisnasıdır. Bağlantı için sürekli tarama/polling ve sık zamanlayıcılar kullanılmaz.
-8. Yerel önizleme sürekli açık tutulmaz. Tanılama istatistikleri gerekiyorsa düşük sıklıkta örneklenir ve kapatılabilir olur.
-9. Kopmada işler iptal edilir; socket, stream, encoder, tampon ve sanal ekran kaynakları temizlenir. Gereksiz wake lock veya sistem uyumasını süresiz engelleme eklenmez.
+## Bounded queues
 
-Uygulama boşta beklerken timer, görüntü yakalama, encoder, ağ servisi veya otomatik tarama çalışmaz. Kullanıcının açıkça başlattığı 30 saniyelik yerel medya deneyi sırasında yakalama/encoder çalışır ve UI saniyede bir özetlenir. Yalnızca oluşturma/kaldırma geçişlerinde en fazla 60 denemeli durum kontrolü ve gerekirse CoreGraphics eşitlemesi vardır; denemeler arasında 50 ms asenkron beklenir. Sistem API çağrılarının kendi süresi eklenebileceği için bu değer kesin 3 saniyelik duvar saati garantisi değildir. Programatik 20 döngü testi kaynak temizliğinin ekran listesi tarafını sınar; bellek sızıntısı veya pil tasarrufu ölçümünün yerine geçmez.
+ScreenCaptureKit queueDepth starts at 3; evaluate surface use / drop rates without exceeding Apple's documented limit. Count capture pools, encoder-held buffers and application queues separately. [Apple queueDepth](https://developer.apple.com/documentation/screencapturekit/scstreamconfiguration/queuedepth).
 
-## Kuyruk ve gecikme bütçesi
+Streaming retains one latest raw surface before encoding. While network credit is full, new content replaces old pending content; credit release encodes the latest state. Local encoding has no network waiting slot. Encoder input is bounded at two frames. Do not randomly discard encoded H.264 dependency frames.
 
-İlk deney için yakalama queueDepth değeri 3 ile başlatılır; yüzey kullanımına ve kare kaybına göre değerlendirilir. Apple'ın belgelenmiş üst sınırı aşılmaz. Capture havuzu, encoder'ın tuttuğu tamponlar ve uygulama kuyruğu ayrı ayrı sayılır; tek sayıyla toplam bellek gizlenmez. [Apple queueDepth](https://developer.apple.com/documentation/screencapturekit/scstreamconfiguration/queuedepth)
+The current protocol allows one unacknowledged frame and access units ≤2 MiB. Windows' channel holds two frames with a 250 ms decoder-queue bound. First ACK deadline is two seconds; subsequent frames 250 ms. These are failure deadlines, not session-duration quotas. OS socket / framework buffers are outside these app bounds.
 
-Video modunda encoder öncesinde tek en güncel ham yüzey tutulur. Ağ kredisi doluyken yeni yüzey eskisinin yerini alır; kredi açılınca son durum kodlanır. Yerel kodlama deneyinde bu ağ bekleme alanı yoktur. Encoder işlemindeki kare sayısı en fazla ikidir. H.264 bağımlı kareler içerdiğinden kodlanmış kareler rastgele atılmaz.
+## Current profile
 
-Mevcut video protokolü tek onay bekleyen kare ve en fazla 2 MiB access unit kullanır. Windows kanalı iki kareyle sınırlıdır; decoder kuyruğunda 250 ms sınırı vardır. İlk onay için iki saniye, sonraki kareler için 250 ms uygulanır. Bu süreler toplam oturum kotası değildir; aşıldığında oturum temizlenir. OS socket ve medya framework tamponları bu uygulama sınırlarına dahilmiş gibi sayılmaz.
-
-## Güncel görüntü profili
-
-| Özellik | Karar |
+| Setting | Decision |
 | --- | --- |
-| Çözünürlük | 1920 × 1080, 1× sanal ekran |
-| Renk | SDR, NV12 video-range / Rec.709, H.264 Main |
-| Akıcılık | Günlük arayüzde seçim yok; 60 FPS üst sınırı, gerçek kadans içerik/ağa bağlı |
-| Kaynak hedefi | 50–60 FPS yeterli; sabit 60 için kaynak maliyeti artırılmaz |
-| Durgun içerik | Yeni capture içeriği gelmedikçe gereksiz kodlama azaltılır; son bekleyen ham durum korunur |
-| Bitrate | 12 Mbit/s hedef; her içerikte gerçek bitrate veya netlik garantisi değildir |
+| Display | 1920 × 1080, 1× |
+| Color / codec | SDR, video-range NV12 / Rec. 709, H.264 Main |
+| Cadence | No normal UI selector; cap 60 FPS, actual cadence depends on content / network |
+| Resource priority | 50–60 FPS is enough; do not increase resource cost to force fixed 60 |
+| Static content | Avoid redundant encoding; preserve the latest pending raw state |
+| Bitrate | Target 12 Mbit / s, without guaranteed content-independent bitrate / clarity |
 
-30 FPS profili yalnız geliştirici deneylerinde korunur. Otomatik profil değişimi yoktur. Sürekli çözünürlük veya encoder oturumu değiştirerek ek maliyet yaratılmaz. 4K, HDR, HEVC ve Retina ölçekleri mevcut kapsamın dışındadır. Son uzun Wi-Fi koşusunda ortalama 47.5 FPS görüldü; hedefe her koşulda ulaşıldığı söylenmez ([kayıt](wifi-long-validation-20261203.md)).
+30 FPS remains developer-only. No automatic profile switching or repeated resolution / encoder recreation. 4K, HDR, HEVC and Retina scales are outside scope. The [long Wi-Fi run](wifi-long-validation-20261203.md) averaged 47.5 FPS, so the target is not met under all conditions.
 
-## Ölçüm yöntemi
+## Comparison method
 
-- Release derleme kullan; debugger ve Instruments etkisini enerji deneylerinden ayır.
-- OS/build, donanım/RAM, Windows GPU/decoder, monitör, çözünürlük/ölçek/FPS/bitrate, ağ bandı/sinyali ve sürüm kimliğini kaydet.
-- Ekran parlaklığı, Low Power Mode, açık uygulamalar, oda sıcaklığı ve güç kaynağını sabit tut. Güncelleme/indexleme gibi arka plan işlerini not et.
-- İki dakika ısınma sonrası senaryo başına en az 10 dakika ölç. İlk karşılaştırmayı üç kez tekrarla; ortanca ve aralığı raporla. Bu, her küçük değişiklikte tüm deneyleri tekrarlama zorunluluğu değildir.
-- Pil karşılaştırmasında daha uzun, örneğin 30–60 dakikalık eş koşullar kullan. Kısa sürede pil yüzdesi değişimini kesin watt ölçümü sayma. Activity Monitor Energy Impact değerini watt olarak yorumlama.
-- CPU ortalaması ve yüksek yüzdelik değerleri, bellek footprint/tepe/trend, encoder süresi, kare kaybı, kuyruğun yaşı, ağ trafiği ve termal durumu izle.
-- Instruments Time Profiler, Allocations ve desteklenen enerji araçlarını kullan. Gerekirse sistemin powermetrics aracıyla ayrı oturumda ölç; araç etkisini belirt.
-- Mac→Windows saatleri eşitlenmeden zaman damgalarının farkına uçtan uca gecikme deme. İlk deneyde iki ekranı birlikte gören yüksek kare hızlı kamera veya doğrulanmış saat eşleme yöntemi kullan.
+- Release build; separate debugger / Instruments overhead from energy measurements.
+- Record OS / build, hardware / RAM, Windows GPU / driver / decoder, monitor, resolution / scale / FPS / bitrate, network band / signal and commit.
+- Keep brightness, Low Power Mode, applications, room temperature and power source fixed. Note indexing / updates / background work.
+- Warm up two minutes, then sample ≥10 minutes per scenario. Initially repeat three times; report median / range. This is not a demand to rerun everything for each small change.
+- Battery comparisons need longer matched windows, e.g. 30–60 minutes. Short battery percentage changes and Activity Monitor Energy Impact are not watts.
+- Observe mean / high-percentile CPU, footprint / peak / trend, encoder time, skipped frames, queue age, traffic and thermal state.
+- Use Time Profiler, Allocations and supported energy tools; if needed use powermetrics in a separate session and disclose its overhead.
+- Unsynchronized Mac / Windows timestamps are not end-to-end latency. Use a high-frame-rate camera observing both displays or verified clock mapping.
 
-## Senaryolar ve kabul koşulları
-
-| Senaryo | Kabul edilecek davranış |
+| Scenario | Expected behavior |
 | --- | --- |
-| Açık, bağlantısız | Yakalama/encoder/video trafiği yok; uygulama kaynaklı sürekli polling yok |
-| Sabit terminal/doküman | Hareketli içeriğe göre kodlanan kare ve trafik belirgin azalır; görüntü korunur |
-| Yazı yazma/kaydırma | Okunaklı metin, ölçülmüş gecikme; sürekli kuyruk birikimi yok |
-| Video/animasyon | FPS, tüketim ve termal davranış kayıtlı; düşüşler görünür |
-| Yavaş veya kesilen ağ | Bellek sınırlı; eski görüntü saniyeler boyunca birikmez |
-| 30 dakika kullanım | Isınma sonrası bellekte sürekli yükseliş yok; belirlenen kuyruk sınırları korunur |
-| 20 bağlantı/kopma döngüsü | Kaynak/ekran sızıntısı ve döngü başına artan bellek yok |
-| Uyku/uyanma/çıkış | Yakalama ve ağ durumu tutarlı; güvenli kaynak temizliği |
+| Open, disconnected | No capture / encoding / video traffic or app polling |
+| Static terminal / document | Fewer encoded frames / bytes than motion; image retained |
+| Typing / scrolling | Legible text, measured latency, no accumulating backlog |
+| Video / animation | Recorded cadence / resource / thermal behavior and visible drops |
+| Slow / disconnected network | Bounded memory; no seconds of stale queued video |
+| 30 minutes | No sustained post-warm-up memory growth; bounds preserved |
+| 20 connect / disconnect cycles | No leaked displays / resources or per-cycle memory growth |
+| Sleep / wake / quit | Consistent capture / network state and cleanup |
 
-CPU, toplam MiB ve pil farkı için sayısal ürün bütçeleri ilk gerçek prototipten sonra belirlenecek. Bu değerleri ölçmeden garanti etmiyoruz. Ölçümde artış varsa mimariyi büyütmeden önce izden sıcak nokta bulunur.
-
-## Sonuç kaydı
-
-Her önemli deney için docs altında tarihli kısa bir Markdown kaydı yeterlidir. Yeni raporlama servisi kurulmaz.
+Numeric CPU / MiB / battery product budgets require measurements, not guarantees. If cost rises, profile the hot path before adding architecture. A dated Markdown record is sufficient; no reporting service is needed.
 
 ```text
-Tarih / commit / derleme:
-Mac / OS / RAM / Windows GPU ve sürücü:
-Ağ / güç / parlaklık / Low Power Mode:
-Senaryo / süre / tekrar:
-Çözünürlük / ölçek / FPS / codec / bitrate:
-Encoder ve decoder donanım doğrulaması:
-CPU (uygulama + WindowServer) / bellek başlangıç-tepe-son:
-Enerji yöntemi ve sonuç / termal durum:
-Gecikme yöntemi ve p50-p95 / kare kaybı / maksimum kuyruk:
-Önceki sürüm farkı / karar / sınırlamalar:
+Date / commit / build:
+Mac / OS / RAM / Windows GPU and driver:
+Network / power / brightness / Low Power Mode:
+Scenario / duration / repetitions:
+Resolution / scale / FPS / codec / bitrate:
+Hardware encoder/decoder verification:
+CPU (app + WindowServer) / memory initial-peak-final:
+Energy method and result / thermal state:
+Latency method and p50-p95 / drops / maximum queue:
+Difference from prior version / decision / limitations:
 ```
 
+## External process sampling
 
-## Uygulamaya yük eklemeden CPU/RSS örnekleme
-
-Uygulama PID'sini Activity Monitor'dan veya `pgrep -x MacBridge` ile öğren. Aşağıdaki 12345 örnek PID'dir. Aynı koşullarda boşta, yalnızca sanal ekran açıkken ve aktif 30/60 deneyleri sırasında ayrı kayıtlar al:
+Find the PID in Activity Monitor or `pgrep -x MacBridge`; 12345 is an example:
 
 ```sh
 python3 scripts/measure-process.py --pid 12345 --seconds 30 --output build/metrics-idle.json
 ```
 
-Süre 1–3600 saniye arasında seçilebilir. Varsayılan örnekleme aralığı yaklaşık 1 saniyedir. build altındaki ham kayıtlar Git'e girmez. Ortalama CPU iki örnek arasındaki süreç CPU zamanından hesaplanır; %100 bir CPU çekirdeğine karşılık gelir. RSS KiB olarak kaydedilir; physical footprint, toplam unified memory veya gerçek bellek sızıntısı ölçümü değildir. Kısa örnekleme tepe tahsislerini kaçırabilir.
+Choose 1–3600 seconds, default ~1 Hz. Ignored build files stay untracked. CPU derives from process-time differences (100% = one core); RSS is KiB, not footprint / unified memory / leak proof, and may miss short allocation peaks. This helper excludes GPU / media hardware, VideoToolbox helpers, WindowServer and power; sample those separately where needed. Unmatched short windows cannot establish stable cost or battery budgets.
 
-Bu araç GPU, medya donanımı, VideoToolbox yardımcı süreçleri, WindowServer veya pil gücünü ölçmez. Toplam enerji için yukarıdaki Instruments/powermetrics karşılaştırması ayrıca gerekir. Gerçek ekran ve kısa kaynak örnekleri alındı; eş süre/ısınma/tekrar sağlanmadan bunlardan kararlı aktarım maliyeti veya pil bütçesi çıkarılmaz. Sayaçlar sadece donanım işlev testi ve kuyruk sınırını gösterir; hedef 60 FPS'in sürekli korunduğunu veya pil optimizasyonunun tamamlandığını kanıtlamaz.
+Developer Canvas rendering at cap 30 / 60 is included in diagnostic CPU; normal use has no such fixture. The initial idle 18-second sample showed 0% at ps resolution and ~100.6 MiB RSS, without proving zero power or leak freedom.
 
---validate-capture modundaki Canvas yalnızca test kaynağı üretmek için 30/60 hedefiyle çizilir; bu çizim CPU/RSS örneğine dahildir. Normal uygulamada bu kaynak ve onun çizim zamanlaması yoktur. Uygulama boşta açıkken 18 saniyelik örnekte ps çözünürlüğünde %0 CPU ve kararlı ~100,6 MiB RSS görüldü; bu kısa örnek sıfır enerji veya sızıntısızlık garantisi değildir.
+## Measurement history
 
-
-## 30 dakikalık yerel koşu
-
-6 Kasım 2026: karışık aktif/kilitli kaynak koşusunda MacBridge RSS tepe 111.19 MiB, son 104.31 MiB; işlemde en fazla 2 kare ve kapanışta 0 kare görüldü. İlk 10 dakika hareketliydi; sonrasında Mac kilitli gözlendi ve kare üretimi kesintili oldu. Bu nedenle tüm koşunun CPU ortalamasından hareketli içerik bütçesi veya 30 dakika sürekli akıcılık sonucu çıkarılmaz. Süreç içi bildirim ile gerçek kilit davranışı arasındaki eksik de kayda alındı. Ayrıntılı CPU, WindowServer, ısınma sonrası RSS pencereleri ve sınırlamalar [kararlılık kaydındadır](stability-validation.md).
-
-
-## Kullanım limiti gözetilerek kısa ön karşılaştırma
-
-6 Kasım 2026 tarihinde kullanıcı uzun koşuyu erteledi. Boşta, yalnızca ekran, statik ve hareketli senaryolarında yaklaşık 15 saniyelik karşılaştırma pencereleri alındı. Bu süre yukarıdaki standart kabulün yerine geçmez. [Sonuçlar ve güç/WindowServer sınırları](performance-short-validation.md).
-
-
-## Test kaynağındaki profil düzeltmesi
-
-Hareketli fixture’ın sabit metni kare başına Canvas renderer’ından çıkarıldı. [Kısa önce/sonra kaydı](optimization-validation.md). Yeni test kaynağının CPU sonuçlarını eski fixture ile doğrudan ürün kazancı sayma.
-
-## 0.1.4 video deneyindeki somut sınırlar
-
-Aktarımda tek kredi vardır: Windows decoder girdisini onaylamadan yeni ham kare kodlanmaz. Kodlanmış kare atılmaz; ham kare atlama sayaçta görünür. SCK yüzey kuyruğu 3 olarak korundu; encoder’ın yerel iki işlem sınırına ek olarak streaming kredisi aynı anda bir kareyi geçirir. UI piksel taşımadan native GPU yüzeyini sunar. İlk karede 2 sn, devamında 250 ms onay deadline’ı kullanılır; bunlar henüz gerçek Windows/Wi-Fi performans kabulüyle seçilmiş nihai değerler değildir. 5 saniyelik yerel sentetik koşuda 142 onay, başarı/ret/kopma temizliğini gösterir; pil, sürekli 30 FPS ve uçtan uca gecikme ölçümü değildir. [Ayrıntılar](video-stream.md).
-
-Kredi doluyken son statik güncellemenin kaybolmaması için tek en güncel ham yüzey tutulur; bu ek yüzey toplam bellek hesabına dahildir. Bekleyen eski ham yüzey yenisiyle değiştirilir. Kredi gelince yalnızca alan doluysa bir media işi planlanır; sağlıklı akışta her kare için ayrı Task/Dispatch işi eklenmez. İki uçta TCP_NODELAY, küçük decoder onaylarının Nagle beklemesine takılmasını önler.
-
-0.1.5’te 60 FPS kullanıcı isteğiyle varsayılan profil oldu; düşük enerji/karşılaştırma için 30 korunur. Tek kredi ve mevcut byte/yüzey sınırları büyütülmedi. Gerçek Wi-Fi’da 60’a ulaşılıp ulaşılmadığı, metin netliği ve CPU/pil karşılaştırması henüz kabul edilmedi. [İlk testler ve koşul sınırları](fullscreen-60fps.md).
-
-0.1.6 aşama sayaçları, 508 onaylı kısa koşu ve ölçüm sınırları: [Video zamanlaması](video-timing.md).
-
-7 Kasım 2026 kısa 60 hedefli statik/hareketli ve gerçek Windows kaynak ölçümü: [Mac kaynak kaydı](mac-resource-validation.md). Statik içerik üreten CLI karşılaştırması eklendi; tablo üretim kodunda önce/sonra optimizasyon kazancı veya pil ömrü ölçümü değildir.
-
-## Desen maliyetini ayıran yerel ölçüm
-
-`--validate-capture --desktop-content` geliştirme seçeneği kendi sanal ekranımızda test Canvas’ı oluşturmadan yakalama/kodlamayı çalıştırır. TextEdit gibi ayrı uygulamayla kısa ilk kontrol ve ayrı profil kopyası yöntemi [kaynak kaydındadır](mac-resource-validation.md). Bu ölçüm modunun eklenmesi üretim CPU/RAM kazancı değildir.
-
-10 Kasım 2026: [aynı metin/kaydırma içeriğinde üç aşamalı kısa karşılaştırma](three-stage-resource-validation.md) tamamlandı. Yerel örnek ~%9 CPU; gerçek Windows koşusu 190 onay / 30 saniye ile düşük iş miktarında kaldığından düşük CPU değeri aktarım optimizasyonu kazancı sayılmadı. Enerji kabulü açık.
-
-10 Kasım devamı: [56.21 FPS gerçek aktarımda aktif CPU/RSS/footprint kontrolü](mac-resource-validation.md#10-kasım-devamı-56-fps-gerçek-aktarımda-kaynak-kontrolü): MacBridge ~%14.54 tek çekirdek CPU, örneklenen RSS tepe 105.55 MiB. Dış araç başlangıç/aktif pencereleri aynı süreçte işaretle doğruladı; watt/pil ve sistem toplamı kabulü değildir.
-
-10 Kasım kısa [CPU/GPU/ANE güç ön kontrolü](energy-validation.md) tamamlandı. Bir geçerli 52.93 FPS koşusunda sistem raylarının ortalama farkı negatif çıktı; değişken başlangıç yükü ve kısa içerik pencereleri nedeniyle izole ek güç veya pil bütçesi çıkarılmadı. Kontrollü uzun/tekrarlı enerji kabulü açık kalır.
+- November 6: mixed active / locked 30-minute local run, RSS peak 111.19 / final 104.31 MiB, encoder peak two / final zero. Only the first ten minutes were continuously moving; later lock interrupted production. Aggregate CPU is not a motion budget. Details and the initial real-lock defect are in [stability](stability-validation.md).
+- November 6: the user deferred long comparisons; ~15-second idle / display / static / motion windows are [preliminary only](performance-short-validation.md).
+- Fixed fixture text moved outside the per-frame Canvas renderer. [Before / after](optimization-validation.md) includes fixture cost and is not a production savings claim.
+- 0.1.4: single credit, raw skips counted, SCK queue three, local encoder bound two; native GPU presentation keeps pixels out of UI state. Initial / subsequent deadlines were 2 s / 250 ms, not final Wi-Fi tuning. A local five-second synthetic run returned 142 ACKs, not battery / cadence / optical acceptance. The latest pending raw surface prevents losing final static updates; releasing credit schedules work only when needed. TCP_NODELAY avoids Nagle delays for small ACKs. [Transport](video-stream.md).
+- 0.1.5 made cap 60 the default at user request; 30 remained for diagnostics, without increasing credit / byte / surface bounds. [Full-screen checks](fullscreen-60fps.md).
+- 0.1.6 added stage counters; [timing](video-timing.md) records the short 508-ACK run and limitations.
+- November 7: [static / moving / real Windows samples](mac-resource-validation.md), not production before / after or battery measurements. `--desktop-content` separates fixture rendering from capture, with a separate profile-copy method.
+- November 10: [three-stage same-text comparison](three-stage-resource-validation.md): local ~9% CPU, but real transport only 190 ACKs / 30 s, so its low CPU was not a saving.
+- November 10: [56.21 FPS resource sample](mac-resource-validation.md): ~14.54% of one core, sampled RSS peak 105.55 MiB. An external tool verified same-process baseline / active windows. This is not system power / battery acceptance.
+- November 10: [estimated CPU / GPU / ANE power](energy-validation.md) at 52.93 FPS showed a negative mean delta. Variable baseline load / short content windows prevented isolating additional power or battery cost. Controlled sustained / repeated energy acceptance remains open.

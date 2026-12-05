@@ -1,59 +1,50 @@
-# Enerji karşılaştırması — 10 Kasım 2026
+# Energy comparison — November 10, 2026
 
-Durum: kısa tahmini güç ön kontrolü tamamlandı; bu koşuda MacBridge’in izole ek enerji maliyeti ayrıştırılamadı. Önceki CPU/RSS sonuçları watt veya pil saati değildir.
+The short estimated-power collection worked, but **did not isolate MacBridge's added energy cost**. CPU / RSS are not watts or battery hours. [Standard measurement plan](performance.md) remains open.
 
-## Kapsam ve araç seçimi
+## Method and preparation
 
-Mac AC bağlı, pil %80, şarj olmuyor; Low Power Mode kapalı. Aynı güç bağlantısı, parlaklık ve test içeriği korunacak. Kayıtlı Windows alıcısına 60 üst sınırlı gerçek aktarım, mevcut 30 saniyelik deney sınırı içinde kalacak. Uzun enerji kabulü için [standart yöntem](performance.md) hâlâ açıktır.
+Mac AC / battery 80% / not charging, Low Power Mode off. Planned same brightness / power / content, saved Windows receiver, cap 60 within the then-current 30-second developer limit. Installed powermetrics help / manual describe estimated CPU / GPU / ANE rails suitable for same-device comparisons, not a precise or cross-device meter. Their sum excludes complete display / Wi-Fi / DRAM / media-engine / system consumption; plugged-in battery current is not whole-device power.
 
-Kurulu Apple `powermetrics --help` ve yerel man sayfası okundu: CPU/GPU/ANE değerleri tahmindir; aynı cihazdaki optimizasyon karşılaştırmasında kullanılabilir, farklı cihazları karşılaştırma veya kesin güç ölçeri yerine geçmez. CPU + GPU + ANE toplamı tüm Mac, ekran, Wi-Fi, DRAM veya medya motorlarının eksiksiz elektrik tüketimi diye sunulmayacak. Prizdeki pil akımı tüm cihaz gücü olarak yorumlanmayacak.
+[Apple Power Profiler](https://developer.apple.com/documentation/xcode/measuring-your-app-s-power-use-with-power-profiler) full DocC was read November 10 UTC; it described iPhone / iPad availability, so it was not represented as a validated Mac total-watt tool. Installed powermetrics was chosen without a new runtime / service / telemetry / system setting.
 
-[Apple Power Profiler rehberi](https://developer.apple.com/documentation/xcode/measuring-your-app-s-power-use-with-power-profiler) tam Markdown/DocC metni 10 Kasım 2026 UTC okundu. Rehber kullanılabilirliği iPhone/iPad olarak tanımlar; bunu Mac için doğrulanmış toplam sistem watt aracı gibi kullanmıyoruz. Mac için bu koşuda kurulu powermetrics kapsamı tercih edildi. Yeni runtime bağımlılığı, servis, telemetri veya sistem ayarı eklenmedi.
+A password-free one-second sudo -n attempt required authentication and produced no data; this was macOS authentication, not automatic-review rejection. The user received a bounded 240-sample / ~four-minute Apple-tool command, entering credentials only in Terminal. It wrote CPU / GPU / ANE / battery / thermal to ignored build without task / process sampling or password storage.
 
-## İzin ve hazırlık
+External measurement gained UTC start / end and monotonic phase bounds, matching only power intervals wholly within actual 20-second display / stream windows. Missing units / timestamps produce no watt result. Source: same local Safari text / scroll document on the virtual screen. A single sequential short comparison is not three repeats / 10-minute acceptance or 30–60-minute unplugged battery testing.
 
-Parola istemeyen bir saniyelik `sudo -n powermetrics` denemesi `a password is required` ile başlamadı; güç örneği elde edilmedi. Bu, otomatik onay reddi değil macOS yönetici doğrulaması gereksinimidir. Kullanıcıya yalnızca Apple sistem ikilisini çalıştıran, 240 örnek / yaklaşık dört dakika ile sınırlı komut verildi. Parola yalnızca kullanıcının Terminal’ine girilecek; sohbet veya kodda saklanmayacak. Komut görev/process örnekleyicisi açmadan CPU/GPU/ANE, pil ve termal bilgileri yerel ignored build klasörüne yazar.
+## Actual runs
 
-Dış kaynak örnekleyicisine UTC başlangıç/son sınırları ve monotonic faz sınırları eklenmiştir. Böylece güç örnekleri hazırlık, bağlantı ve kapanışla karıştırılmadan gerçek 20 saniyelik başlangıç/aktarım pencerelerine eşlenebilir. Yalnızca pencere içinde bütünüyle kalan güç örnekleri kabul edilecek; birim veya zaman bilgisi çözümlenemezse watt sonucu üretilmeyecek.
+The user authenticated / run the command and refreshed Windows; output freshness checked. 240 samples: first header 15: 53: 46, final 15: 57: 49 (+03: 00), collection completed. First transport failed at ~24 s on ACK deadline: 1221 encoded / 1220 ACK, validResourceWindow=false. Its CPU / power was excluded.
 
-Plan: aynı yerel Safari metin/kaydırma belgesini kendi sanal ekranda tut, başlangıçta yalnızca ekranı, ardından 50–60 aralığında doğrulanan aktarımı karşılaştır. Güç toplama her iki fazda da açık kalmalı. Bu tek kısa sıralı koşu üç tekrarlı/10 dakikalık standart kabul veya 30–60 dakikalık pil testi değildir. Aşağıdaki sonuç bu kısa ön kontrole aittir; standart enerji/pil kabulü açık kalır.
+Second run under the same power log / protocol / bitrate / credit completed. Preparation 45 s; fixture moved / filled before sampling. Signed Release 243fede with external UTC / monotonic markers. Thirty seconds / cap 60: 1598 encoded / 1598 ACK, 52.929 ACK / s; passed / restoredDisplay / validResourceWindow / target 50To60Met true, invalid / final in flight zero. No media / network / Windows runtime change.
 
+Local CPU windows: display-only 15: 56: 37.100–15: 56: 57.117; stream 15: 57: 05.738–15: 57: 25.762. Mac CPU 0.40 / 15.04% one-core, shared WindowServer 45.52 / 42.82%, active RSS peak 108.94 MiB. The power collector was running, so these are not savings versus older collector-free samples. WebKit / other apps / media helpers were not separated. Start / end AC / 80% / not charging; no numeric backlight field, so requested stable brightness was not independently measured.
 
-## Gerçek kayıt ve koşu kabulü
+## Power selection and results
 
-Kullanıcı Terminal’de tam komutu yönetici doğrulamasıyla çalıştırdı ve Windows alıcısını yenilediğini bildirdi. Çıktı tazeliği kontrol edildi. Toplam 240 örnek toplandı; ilk başlık 15:53:46, son başlık 15:57:49 (+03:00). Süreli toplayıcı tamamlandı. İlk gerçek aktarım yaklaşık 24 saniyede `Windows kareyi zamanında onaylamadı` hatasıyla durdu (1221 kodlanan / 1220 onay); `validResourceWindow=false` oldu. Bu koşunun güç veya CPU değeri karşılaştırma sonucu sayılmadı.
+[Analyzer](../scripts/summarize-power.py) reads explicit mW / W, converts to watts and maps +0300 headers to UTC. Whole-second header resolution requires one-second margins on both ends; 17 samples remained per 20-second phase, spanning 17.301 s baseline / 17.272 s streaming. Trimming no longer preserves one complete content cycle; stop / motion proportions are not exactly equal.
 
-İkinci koşu aynı güç kaydı altında ve aynı protokol/bitrate/kredi sınırlarıyla tamamlandı. Hazırlık 45 sn; test penceresi örnekleme başlamadan önce aynı sanal ekrana taşınıp Fill ile doğrulandı. Kaynak imzalı Release `243fede`, dış örnekleyicide UTC/monotonic sınır kaydı eklemesi. Aktarım 30 sn / 60 FPS üst sınırı; 1598 kodlanan / 1598 Windows onayı, 52.929 onay/sn. `passed`, `restoredDisplay`, `validResourceWindow`, `target50To60Met` true; invalid 0, encoder kapanışında işlemde 0. Ağ/encoder/Windows çalışma zamanı değiştirilmedi.
+Use the common CPU / GPU / ANE summary and reported Combined Power. A separate GPU sampler can repeat GPU with rounding differences; it must not be added again / replaced. Means are weighted by actual durations. Missing unit / time / field, inadequate coverage, failed video or missed target rejects the result. The first failed run was not admitted.
 
-İkinci koşunun CPU kaynak pencereleri (yerel saat): yalnızca ekran 15:56:37.100–15:56:57.117, aktarım 15:57:05.738–15:57:25.762. MacBridge CPU sırasıyla %0.40 / %15.04 tek çekirdek; paylaşılan WindowServer %45.52 / %42.82. Aktif RSS tepe 108.94 MiB. Bunlar güç toplayıcısı açıkken alınmıştır; önceki toplayıcısız CPU örneklerine karşı optimizasyon kazancı sayılmaz. Diğer uygulamalar/WebKit ve medya yardımcı süreçleri süreç bazında ayrılmadı. Parlaklığı ve şarj bağlantısını değiştirmemesi kullanıcıdan istendi. Başlangıç/son AC, %80, şarj olmuyor; Low Power Mode başlangıçta kapalı. Sayısal backlight alanı bu çıktıda yoktu; parlaklığın ölçümle sabit olduğu iddia edilmez.
-
-## Güç örneklerini seçme
-
-[Yerel analiz aracı](../scripts/summarize-power.py) gerçek çıktı formatındaki açık `mW`/`W` birimini okuyup watt’a dönüştürür. Tarihteki +0300 ile UTC kaynak pencerelerini eşler. Powermetrics başlıkları tam saniye çözünürlüğünde olduğundan iki sınırda birer saniyelik güven payı bırakılır; örneğin tüm ölçüm aralığının pencere içinde kalması gerekir. Bu yüzden her 20 saniyelik kaynak penceresinden 17 güç örneği kaldı: başlangıçta 17.301 sn, aktarımda 17.272 sn. Kenar kırpması sonrası tam 20 saniyelik animasyon döngüsü korunmuş değildir; iki parçanın duruş/hareket oranı tam eşit sayılmaz.
-
-CPU/GPU/ANE ortak özeti ve raporlanan Combined Power alanı kullanılır. Ayrı GPU sampler aynı blokta GPU’yu küçük yuvarlama farkıyla tekrar edebilir; ikinci GPU değeri yeniden eklenmez veya ortak özetin yerine geçirilmez. Her fazın ortalaması gerçek örnek süreleriyle ağırlıklandırılır. Birim/zaman/alan eksikse, yeterli pencere kapsaması yoksa, video kabulü veya hedef FPS başarısızsa araç sonuç üretmez. İlk başarısız koşu bu kuraldan geçirilmez.
-
-| Tahmini güç, sistemde raporlanan raylar | Yalnızca sanal ekran | Gerçek aktarım |
+| Estimated reported rail | Display only | Stream |
 | --- | ---: | ---: |
-| CPU ortalaması | 1.710 W | 1.245 W |
-| GPU ortalaması | 0.379 W | 0.547 W |
-| ANE ortalaması | 0.000 W | 0.000 W |
-| Raporlanan CPU + GPU + ANE ortalaması | 2.089 W | 1.792 W |
-| Raporlanan toplam min–maks | 1.083–6.346 W | 1.294–2.507 W |
+| Mean CPU | 1.710 W | 1.245 W |
+| Mean GPU | 0.379 W | 0.547 W |
+| Mean ANE | 0.000 W | 0.000 W |
+| Mean reported CPU + GPU + ANE | 2.089 W | 1.792 W |
+| Reported combined min–max | 1.083–6.346 W | 1.294–2.507 W |
 
-İki fazın seçilen tüm örneklerinde termal durum Nominal ve pil yüzdesi 80. ANE’de 0 raporlanması tüm medya motorlarının güç tüketiminin 0 olduğu anlamına gelmez. Bu tablo yalnızca raporlanan tahmini rayları içerir; tüm Mac tüketimi, doğrudan MacBridge gücü veya priz/pil ölçeri değildir.
+All selected samples: thermal Nominal, battery 80%. Zero ANE does not mean all media hardware uses zero power. These rails are not whole-Mac / app-isolated / wall / battery-meter readings.
 
-## Yorum ve açık kalan iş
+Raw stream-minus-baseline mean: −0.297 W; GPU +0.167 W, CPU −0.464 W. This establishes neither savings, zero overhead nor an added cost of 0.297 W. Baseline reached 6.346 W; background / content / warm-up / estimate uncertainty was uncontrolled. The unexplained high sample was retained; filters / windows were not changed to favor the outcome.
 
-Ham ortalama farkı aktarım − başlangıç = −0.297 W; GPU farkı +0.167 W, CPU farkı −0.464 W. **Bundan MacBridge’in enerji tasarrufu yaptığı, sıfır ek maliyetli olduğu veya ek maliyetinin 0.297 W olduğu çıkarılamaz.** Başlangıçta 6.346 W’a ulaşan örnek vardı; tek kısa, sıralı koşuda değişen arka plan yükü, kaynak içerik evresi, ısınma ve güç tahmin belirsizliği izole edilmedi. Bir açıklama doğrulanmadığı için yüksek örnek sonradan çıkarılmadı. Sonucun yönüne göre pencere veya filtre değiştirilmedi.
+Collection / UTC mapping was verified, not a reliable additional-power or battery budget. Next energy work needs quieter matched backgrounds, full cycles, longer A / B / A / B or balanced repeats. The historical 30-second test ceiling was not relaxed just for this check; current daily sessions are separate. Battery comparison needs matched unplugged sessions.
 
-Bu ön kontrol, enerji kaydı/UTC eşleme hattını doğruladı; güvenilir sayısal ek güç bütçesi veya pil süresi kabulü vermedi. Sonraki enerji işi, sakin/eş arka plan koşulları ve tam içerik döngüleriyle daha uzun, A/B/A/B veya dengelenmiş tekrardır. Mevcut 30 saniyelik video sınırı standart 10 dakikalık kesintisiz enerji kabulüne izin vermiyor; sırf bu kısa ön ölçüm için sınır/güvenlik/kuyruk gevşetilmedi. Gerçek pil karşılaştırması ayrıca şarjdan çıkarılmış eş koşullu oturum gerektirir.
+## Validation and files
 
-## Doğrulama / yerel çıktılar
+Two Python tests passed mW conversion, UTC / +0300 / edge exclusion, no duplicate GPU counting, unknown-unit rejection and failed / off-target workload rejection. Real external sampling rejected the first run and accepted the second with UTC / monotonic JSON. Only the test Safari window closed, preserving user tabs; display removed.
 
-İki Python testi geçti: mW dönüşümü, UTC/+0300 ve pencere kenarı dışlama, tekrarlı GPU alanının çift sayılmaması; bilinmeyen birim ve başarısız/hedef dışı kaynak koşusunun reddi. Güncellenen dış örnekleyici gerçek iki koşuda çalıştı: ilkini reddetti, ikinciyi kabul etti. UTC ve monotonic sınırlar JSON’da saklandı. Test Safari penceresi kapatıldı ve diğer kullanıcı sekmeleri korundu; sanal ekran kaldırıldı.
-
-Ham güç dosyası ignored `build/energy-check-2026-11-10/power.txt`, türetilen sayısal kayıt `summary.json`; başarısız kaynak kaydı `build/paired-resources-i296wo0b/`, kabul edilen kaynak kaydı `build/paired-resources-u_0tgoxm/`. Ham sistem dosyaları veya parolalar depoya eklenmedi.
+Ignored power: build/energy-check-2026-11-10/power.txt and summary.json; rejected resources build/paired-resources-i296wo0b/, accepted build/paired-resources-u_0tgoxm/. No raw system files / passwords committed.
 
 ```sh
 python3 scripts/summarize-power.py --power-log build/energy-check-2026-11-10/power.txt --resource-result build/paired-resources-u_0tgoxm/result.json

@@ -1,36 +1,29 @@
-# Sanal ekran doğrulaması — 6 Kasım 2026
+# Virtual-display validation — November 6, 2026
 
-## Uygulanan bölüm
+## Implementation
 
-Mac menüsünde sanal ekran oluşturma/kaldırma ve ekran ayarlarına geçiş var. Ekran 1920 × 1080, 1×, 60 Hz moduyla oluşturulur; bu değer video aktarımında 60 FPS elde edildiği anlamına gelmez. Public CoreGraphics işlemi ekranı ana ekranın sağına genişletilmiş masaüstü olarak alır. Fiziksel ekranın çözünürlüğü bilerek değiştirilmez. Oluşturma sırasında macOS geçici olarak yansıtma seçebildiğinden kısa bir yeniden düzenleme görülebilir.
+The Mac menu creates / removes a virtual display and opens display settings. Its mode is 1920 × 1080, 1×, 60 Hz; this does not establish 60 FPS streaming. Public CoreGraphics configuration places it to the right of the main display as an extended desktop without intentionally changing the physical resolution. macOS can briefly select mirroring during creation, causing rearrangement.
 
-Private sistem sınıfları ve kullanılan ABI imzaları önce kontrol edilir. Hata kullanıcıya menü durumunda gösterilir. Ekran nesnesi ARC ile oturum boyunca tutulur; kaldırmada bırakılır. Ana ekran düzeni kalıcı kaydedilmez. Çıkış kodu oturumu durduracak şekilde uygulandı; menüden çıkışın görsel doğrulaması henüz yoktur.
+Private classes and ABI signatures are checked before use. Failures appear in menu status. ARC holds the display for the session and releases it on removal. The main layout is not saved persistently. Quit cleanup was implemented before its visual check.
 
-## Gerçek test ortamı ve sonuç
+## Real test
 
-- Yerel arm64 macOS 27.2 grafik oturumu, Xcode 27.2 / Swift 6.4.2, Release derleme.
-- 20 oluşturma/kaldırma döngüsü başarıyla tamamlandı. Her döngüde 1080p boyut, yansıtma olmaması, yalnızca bir ek ekran, çift başlatmanın aynı ekranı koruması, çift kaldırmanın güvenli olması ve online ekran kümesinin başlangıç durumuna dönmesi kontrol edildi.
-- CoreGraphics'in aynı süreçte eski ekran listesini döndürdüğü durum, ayrı bir yerel süreçten ekran listesi okunarak karşılaştırıldı. Gerçek sistem durumu ve yerel önbellek ayrımı doğrulandı.
-- Kalıcı arka plan taraması eklemek yerine oluşturma/kaldırma geçişlerinde sınırlı boş public yapılandırma işlemiyle eşitleme uygulandı. Tek başına nesne referansını bırakmak bu sürümde güvenilir yerel durum doğrulaması sağlamıyordu.
-- Menü oturumunun anında iptal edilmesi ve normal başlat/durdur akışı da geçti. Son doğrulama: 3 Swift Testing testi başarılı, toplam yaklaşık 33 saniye; 20 döngü bu test grubunun içindedir.
+Local arm64 macOS 27.2 graphical session, Xcode 27.2 / Swift 6.4.2, Release. Twenty create / remove cycles checked 1080p dimensions, no mirroring, exactly one added display, idempotent start / removal and restoration of the original online display set. A separate local process distinguished CoreGraphics' stale same-process list from actual system state.
 
-## Henüz doğrulanmayanlar
+Synchronization uses bounded empty public configuration transactions at create / remove transitions, without persistent scanning. Releasing the object alone did not reliably refresh local state on this OS. Immediate cancellation and normal start / stop also passed. Three Swift Testing tests completed in about 33 seconds, including the 20 cycles.
 
-Arayüz kontrol aracı iki denemede zaman aşımına uğradı. Uygulama açılış komutu başarılı olsa da menü görünümü, VoiceOver, açık/koyu görünüm, Sistem Ayarları ekranı, gerçek pencere taşıma/geri dönüş, uyku/uyanma ve çökme senaryoları görsel olarak doğrulanmadı.
+Initial UI automation timed out twice. At that point menu appearance, VoiceOver, light / dark, System Settings, window movement / recovery, sleep and crashes had not been visually verified. These cycles did not establish leak freedom or low energy use: CPU, physical memory, WindowServer and battery comparisons were absent. Other macOS versions were not tested; network transport did not exist yet. See [capture validation](capture-validation.md) for the subsequent stage.
 
-20 döngü sonucu bellek sızıntısızlığı veya düşük enerji tüketimi garantisi değildir. CPU, fiziksel bellek, WindowServer ve pil karşılaştırması yapılmadı. Bu kayıt sanal ekran aşamasına aittir. Sonraki adımda yerel yakalama/kodlama kodu eklendi; güncel doğrulama sınırları capture-validation.md içindedir. Ağ aktarımı henüz yoktur. Kullanılan sistem dışındaki macOS sürümleri test edilmedi.
+## Manual procedure used at this stage
 
-## Elle kontrol
+1. Open the app and choose **Create virtual display**.
+2. Open display settings; verify the MacBridge display is an extended desktop and adjust placement if needed.
+3. Move an empty test window right. No Windows receiver existed at this stage.
+4. Remove the virtual display and check that the window returns to a visible display.
+5. Create it again, quit from the menu and check removal.
 
-1. Uygulamayı aç, menüden “Sanal ekran oluştur” seç.
-2. “Ekran ayarlarını aç…” ile MacBridge ekranının ayrı masaüstü olduğunu kontrol et; düzeni gerekirse ayarla.
-3. Deneme için boş bir pencereyi sağa taşı; Windows alıcısı henüz olmadığı için o penceredeki içerik başka cihazda görünmeyecek.
-4. “Sanal ekranı kaldır” seç; pencerenin görünür ekrana dönüşünü kontrol et.
-5. Tekrar oluşturup menüden “Çıkış” yap; MacBridge ekranının kaldırıldığını kontrol et.
+Use an empty window rather than unsaved important work during initial placement checks.
 
-İlk denemelerde kaydedilmemiş önemli iş pencereleri yerine boş bir pencere kullanmak, pencere konumunu geri kontrol etmeyi kolaylaştırır.
+## Later update on the same day
 
-
-## Sonraki doğrulama güncellemesi
-
-Aynı gün kontrol penceresi eklendikten sonra arayüz aracı çalıştı. Sistem Ayarları’nda MacBridge → Use as: Extended display ve 1920 × 1080 (Default) görüldü. Kaldırınca yalnızca Built-in Display kaldı. Normal 30 saniyelik deney, kalıcı sonuç özeti, Cmd+Q ve yeniden açılış kontrol edildi. Yeniden açılışta sanal ekran kapalı ve ekran kaydı izni hazırdı. Önceki “görsel kontrol yapılamadı” notu ilk denemelerin tarihçesidir; bu kontroller artık tamamlandı. Başka uygulama pencereleri, çökme, uyku/kilit ve uzun süreli bellek kontrolleri hâlâ yapılmadı.
+After adding the control window, UI automation worked. System Settings showed MacBridge → Use as: Extended display, 1920 × 1080 (Default). Removal left only Built-in Display. A normal 30-second test, persistent result, Cmd+Q and relaunch were checked. Relaunch had no virtual display and screen-recording permission was ready. The earlier visual-check limitation describes the initial attempts. Other-app windows, crashes, sleep / lock and long memory checks remained open.

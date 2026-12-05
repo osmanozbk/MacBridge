@@ -26,6 +26,15 @@ Language resources are loaded on demand and the selection is fixed until relaunc
 
 The Swift tests check English fallback, matching catalog keys/placeholders, Turkish interpolation and values containing format-like text. .NET checks cover English defaults, Turkish and regional fallback, resource fallback for an unsupported language, interpolation and recovery from malformed/oversized preference files. Existing video framing and listener tests remain in use.
 
-A cross-build does not verify real WPF layout. Windows CI must check the language selector, localized resource deployment and installer. The Mac app must be rebuilt and notarized again because both the executable and resource seal have changed. Previous 0.1.9 tickets do not cover 0.1.10.
+Validation completed on December 4–5, 2026:
+
+- Swift: 41 registered tests in 16 suites; 25 passed and 16 opt-in hardware/display/identity/interop checks were skipped. The three localization checks passed.
+- .NET: English/Turkish/fallback resources, safe interpolation, preference recovery and video framing/timing checks passed. The legacy identity helper builds with its shared localization resources; it was not run against the user's Keychain.
+- Python: six default checks passed; two opt-in checks also passed against the real 0.1.10 bundle in temporary folders. Missing language files are rejected even under Python optimization.
+- Mac: English and Turkish home/help views were inspected, language application after relaunch verified, and the preference restored to English. No streaming or permission change was needed.
+- Windows [CI 47408170188](https://github.com/osmanozbk/MacBridge/actions/runs/47408170188), `56d29b9`, passed native/WPF, resource/protocol, layout/keyboard and Setup/ZIP install–reinstall–uninstall with the Turkish satellite assembly. Turkish UI on the user's physical Windows device was not separately inspected.
+- The rebuilt Mac app and DMG were accepted by Apple, stapled and validated. ZIP languages/signature/ticket, manifest hashes, temporary installation and Gatekeeper passed. [Submission details](installation-release.md).
+
+All tracked Markdown documents are English, including historical records. Turkish character fixtures, translated resource tables and the language's own name remain intentional exceptions. No new performance or battery result is claimed.
 
 Sources read on December 4, 2026: [Apple Bundle string lookup](https://developer.apple.com/documentation/foundation/bundle/localizedstring(forkey:value:table:)) and [Microsoft .NET resources](https://learn.microsoft.com/en-us/dotnet/core/extensions/resources). The implementation uses existing platform resource systems; macOS 14 remains the deployment target.

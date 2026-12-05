@@ -1,62 +1,46 @@
-# Mac kurulum geçmişi — 0.1.8
+# Mac installation history — 0.1.8, November 11, 2026
 
-11 Kasım kayıtlarıdır. Güncel adımlar için [Mac kurulumu](macos-installation.md) ve [0.1.9 paket kaydı](installation-release.md) esas alınır.
+Historical evidence, not current instructions. See [Mac installation](macos-installation.md) and [release packaging](installation-release.md). Work was completed without Windows access; receiver / protocol unchanged.
 
-# Mac arayüzü ve kişisel kurulum — 0.1.8
+## Personal installation and packaging at that date
 
-11 Kasım 2026. Bu adım Windows erişimi olmadan Mac üzerinde tamamlandı. Windows alıcısı/protokolü değişmedi.
-
-## Kurulum ve çalıştırma
-
-Bu Mac'teki kurulu uygulama: `~/Applications/MacBridge.app`. Finder → kullanıcı klasörü → Applications üzerinden açılır; menü çubuğunda çalışır. Pencere kapanınca uygulama kapanmaz; tam çıkış menüdeki Çıkış ile yapılır.
-
-Depodan güncelleme:
+Installed location: `~/Applications/MacBridge.app`, opened through Finder. Closing the window leaves menu-bar operation; Quit exits fully.
 
 ```sh
 sh scripts/build-macos.sh
-# Açık MacBridge'den önce Çıkış seçin.
+# Quit MacBridge before replacing it.
 python3 scripts/install-macos.py
-```
-
-Kurulum yöneticisi gerekmez; installer sadece kullanıcı klasörüne kopyalar. Kaynak ve hedef MacBridge bundle kimliğini ve code signature'ı doğrular; açık uygulamanın, başka bir uygulamanın veya debug izinli profil kopyasının üzerine kurulum yapmaz. Kopyayı önce geçici alanda doğrular. Hedefi değiştirirken hata olursa önceki bundle'ı geri koyar. Kurulum sonunda geçici klasör kaldırılır. Uygulama ayarları, Keychain kimliği/eşleştirmesi ve macOS güvenlik ayarları installer tarafından değiştirilmez. İzinlerin bütün cihazlarda kesin korunacağı taahhüt edilmez; bu Mac'teki kurulu kopyada “İzin hazır” görüldü.
-
-Sürükle-bırak paketleri:
-
-```sh
 python3 scripts/package-macos.py
 ```
 
-Çıktılar `build/distribution` altında `MacBridge-0.1.8-macOS-arm64.dmg`, aynı adlı ZIP ve boyut/SHA-256 manifestidir. DMG içinde MacBridge.app, Applications kısayolu ve Türkçe kurulum notu vardır. Sistem Applications klasörü yazma izni isteyebilir; ZIP içindeki uygulamayı `~/Applications` klasörüne kopyalamak kişisel alternatiftir. Paket notarization yapmaz, ağ servisi açmaz, dosya yüklemez veya güvenlik uyarılarını atlatmaz. Son çıktılar bu Mac'te üretilmiştir; Intel/universal paket değildir.
+No administrator required for user-folder installation. The installer checks bundle identity / signature and refuses running / foreign / debug-profile targets. It stages / verifies a copy, rolls back replacement errors and removes temporary files. Preferences / Keychain / trust / macOS security settings are not changed. Permission persistence is not guaranteed everywhere; this Mac showed ready.
 
-Kurulu macOS 27'nin önerdiği `diskutil image create from` aracı destekleniyorsa kullanılır. Eski hostlarda destek sorgusu başarısızsa `hdiutil create` kullanılır. Modern komutun yerel --help sözleşmesi okunup gerçek UDZO çıktısı doğrulandı. macOS 14'te paket oluşturma aracı ayrıca fiziksel cihazda denenmedi.
+Historical outputs under build/distribution: MacBridge-0.1.8-macOS-arm64.dmg, matching ZIP and size / SHA-256 JSON. DMG included the app, Applications shortcut and then-Turkish installation note. System Applications can require permission; ~ / Applications is the personal ZIP alternative. Packaging did not notarize, start services / upload or bypass security; no Intel / universal output.
 
-## İlk açılış ve arayüz
+macOS 27's `diskutil image create from` was used when available, with hdiutil fallback after capability detection. Local help / actual UDZO were verified; packaging on a physical macOS 14 host was not tested.
 
-- Kısa Başlarken kartı isteğe bağlıdır. Anladım ile kapanır; yeniden açılışta tekrar çıkmaz. Sağ üstteki Kurulum ve yardım düğmesiyle rehbere her zaman ulaşılır.
-- Ekran izni yoksa ana eylem Ekran izni ver olur. İzin otomatik istenmez; kullanıcı eylemiyle macOS akışı açılır. İzin verilmiş durumda Ekran ekle ana eylemidir.
-- Rehber Mac izni, Windows alıcısı, kısa kodla ilk eşleştirme, yeniden bağlantı ve pencere/menü davranışını açıklar. Sürüm bilgisi gerçek bundle'dan okunur: 0.1.8 (8).
-- Bağlantı hazırlanırken native progress ve Vazgeç gösterilir. Kullanıcının açık iptali kapalı bağlantı hatası gibi gösterilmez; gerçek timeout/hata görünür kalır. `DisplaySession` iptal edilmiş operation'ın sentetik `ProbeFailure` mesajını UI hatası olarak kaydetmez.
-- 30/60 FPS tercihi yerelde saklanır; geçersiz kayıt 60 varsayılana döner. Yeni kare kuyruğu veya otomatik FPS algoritması yoktur.
-- Rehberdeki Sistem/Açık/Koyu tercihi yalnızca MacBridge penceresi ve rehberine uygulanır. Sistem görünümü veya başka uygulamalar değiştirilmez. Varsayılan Sistem'dir; QA sonunda Sistem ve önceki 60 FPS seçimi geri bırakıldı.
-- Orijinal geometrik uygulama simgesi eklendi. Çalışma anında simge oluşturulmaz; ICNS build kaynaklarına dahildir. Kaynak çizim aracı `scripts/make-app-icon.swift` içindedir, harici görsel veya SF Symbol uygulama simgesi olarak kullanılmadı.
+## UI and behavior
 
-Arayüz ayarları `AppStorage` ile UserDefaults'ta tutulur; kimlik/parmak izi bu ayarlara taşınmadı. Boşta yeni timer, keşif, ekran yakalama veya encoder çalıştırılmaz. Keşif sadece Ekran ekle açıldığında başlar.
+Optional Getting Started card stayed dismissed after relaunch; Setup and help reopened it. Permission was requested only through a user action; ready state offered Add display. Help covered Mac permissions, Windows, first code approval / reconnect / menu behavior and actual bundle version0.1.8(8).
 
-## Doğrulama
+Preparing showed native progress / Cancel. Explicit cancellation originally surfaced a closed-connection ProbeFailure; DisplaySession was fixed to suppress only canceled-operation failures, preserving real timeout / errors. Saved 30 / 60 preference defaulted to 60 if invalid. That historical selector was later removed from normal UI. System / Light / Dark affected only MacBridge presentations; QA restored System / 60. AppStorage held UI preferences, not identities / pins. An original geometric ICNS / icon-generation script was included, without runtime generation or external / SF Symbol app icon.
 
-- Mac Release derlemesi, normal Swift test paketi (36 kayıtlı test; opt-in hardware/ekran testleri bu koşuda devre dışı) ve sekiz gerçek yerel medya/hata senaryosu geçti (`build/video-check-jhy7cbga`). İki imzalı kurulum testi geçti. Windows GPU/arayüz kabulü yapılmadı.
-- `MACBRIDGE_INSTALL_TEST=1 python3 tests/test_macos_install.py`: gerçek imzalı bundle ile temiz kurulum ve aynı bundle'ın tekrar kurulması; yabancı bundle'ın korunması. Geçici klasör kullanılır, uygulama başlatılmaz.
-- Kurulu GUI'de ilk açılış kartı, kapatılması, yardımın tekrar açılması, sürüm bilgisi ve FPS seçiminin yeniden açılışta korunması görüldü. Açık/koyu ana ekran ve rehber ekran görüntüleri incelendi; metin ve eylemlerde çakışma görülmedi. Rehber uzun içeriği scroll içinde tutar. VoiceOver ile uçtan uca kullanım ve bütün erişilebilirlik yazı boyutları ayrıca doğrulanmadı.
-- Ekran izni bu Mac'te zaten hazırdı. İzni geri çekerek/OS güvenlik ayarını değiştirerek yeni izin verilmemiş durumu denenmedi; o dal derlendi/koddan kontrol edildi. Yerel ağ izninin yeni cihazdaki ilk istemi ve Windows keşif/eşleştirmesi bu adımın gerçek cihaz kabulü değildir.
-- Gerçek Windows yerine sadece localhost'ta kısa ömürlü TLS yanıtı vermeyen bir dinleyiciyle preparing/timeout/cancel kontrolü yapıldı. İlk UI denemesi 10 sn timeout'a ulaştı ve ekran oluşturulmadı. Sonraki iptal denemesinde kapalı bağlantı mesajı görünmesi bulundu; açık kullanıcı iptalinde bu mesajın bastırılması düzeltildi. Düzeltme sonrası GUI’de Vazgeç açıkça tıklandı; hata mesajı olmadan bağlantıya hazır durumuna dönüldü, sanal ekran oluşturulmadı, geçici dinleyici kapandı. Test host alanı temizlendi ve tanılama bölümü kapatıldı. TLS doğrulaması gevşetilmedi, yeni cihaz güveni kaydedilmedi.
-- ZIP çıkarma ve DMG'yi salt okunur bağlama; bundle plist, ICNS, executable hash, nested code signature ve manifest SHA-256 kontrolü yapıldı. DMG sonrası detach edildi. Son iptal düzeltmesini içeren paketler yeniden kontrol edildi: kurulu bundle + ZIP + readonly DMG executable/plist/imza/simge/manifest aynı Release ile eşleşti. ZIP 1.71 MiB, DMG 1.73 MiB; SHA-256 değerleri yanlarındaki JSON dosyasındadır.
+Idle gained no timer / discovery / capture / encoder; discovery started only when Add display opened.
 
-## Dağıtım sınırı
+## Verification
 
-**Bu, çalışan kişisel geliştirme/önizleme paketidir; genel dağıtım sürümü değildir.** Yerel imza Apple Development türündedir. Bu Mac'in kullanılabilir imzalama kimliklerinde Developer ID Application bulunmadı. Developer ID + hardened runtime + secure timestamp + Apple notarization/stapling ve başka temiz Mac'te Gatekeeper kabulü açık kalır. Kullanıcıdan sertifika/hesap parolası istenmedi; Apple'a veya GitHub release'e binary yüklenmedi. Gatekeeper devre dışı bırakılmadı. Yeni paket oluşturulması bu kabulü tamamlamaz.
+Release, 36 registered default Swift tests (hardware / display opt-in skipped), eight local real-media / failure scenarios (`build/video-check-jhy7cbga`) and two signed temporary-install tests passed. No Windows GPU / UI acceptance.
 
-## Kaynak ve karar kaydı
+`MACBRIDGE_INSTALL_TEST=1 python3 tests/test_macos_install.py` checked clean / repeated install and preserving foreign bundles in temporary folders, without launching apps. Installed UI showed first-use dismissal / help / version and FPS persistence after relaunch. Light / dark home / help screenshots had no overlapping primary text / actions; help scrolled. Complete VoiceOver / text-size coverage remained open.
 
-11 Kasım UTC'de resmi kaynaklar okundu: [Apple onboarding HIG](https://developer.apple.com/design/human-interface-guidelines/onboarding) kısa, isteğe bağlı ve sonradan erişilebilir rehber önerir; kart bu nedenle ana işi engellemez. [AppStorage](https://developer.apple.com/documentation/swiftui/appstorage) UserDefaults değişimini view'a yansıtır (macOS 11+); yalnızca arayüz tercihleri saklanır. [preferredColorScheme](https://developer.apple.com/documentation/swiftui/view/preferredcolorscheme(_:)) enclosing presentation'a tercih uygular, nil sistemi izler (macOS 11+); ana ekran ve sheet ayrı uygulanır. [Apple notarization](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution) genel dağıtım için Developer ID ve notarization koşullarını açıklar; mevcut yerel geliştirme sertifikası bu gereksinimin yerine geçmez. macOS 14 minimum / Xcode 27.2 / Swift 6.4.2 hedefi değişmedi.
+Recording permission was already ready; no withdrawal / regrant test was performed. New-device Local Network prompts and Windows pairing/discovery were not accepted in this stage.
 
-Son kurulu GUI boşta örneği: 10.011 sn, CPU ort %0.1 (bir çekirdek=100), RSS 103.17→103.19 MiB, tepe 103.19 MiB. Ham yerel dosya `build/ui018-idle-process.json`. Kısa örnek pil, physical footprint veya bütün sistem etkisi ölçümü değildir; önceki sürümle eş koşullu performans karşılaştırması sayılmaz. Uygulama Sistem görünümü / 60 FPS tercihiyle bağlantıya hazır, yakalama kapalı bırakıldı.
+A temporary localhost listener without TLS response exercised preparing / timeout / cancel. The first UI run timed out at 10 s without creating a display. After the cancellation-message fix, explicit GUI Cancel returned ready without error / display creation; listener closed, test host cleared and diagnostics collapsed. TLS validation stayed strict and no trust was saved.
+
+ZIP extraction / read-only DMG mounting checked plist, ICNS, executable hashes, nested signatures and manifest; DMG detached afterward. Final cancellation-fix app / ZIP / DMG matched the same Release. ZIP 1.71 MiB / DMG 1.73 MiB; SHA-256 values were in adjacent JSON.
+
+This was a personal development preview signed Apple Development, with no Developer ID identity available then. Developer ID, hardened runtime, timestamp, notarization / stapling and a clean Mac Gatekeeper check remained open at that date. No password was collected, binary uploaded to Apple / GitHub Release or Gatekeeper disabled. Later signing results do not rewrite this history.
+
+Sources read November 11 UTC: [onboarding HIG](https://developer.apple.com/design/human-interface-guidelines/onboarding), [AppStorage](https://developer.apple.com/documentation/swiftui/appstorage), [preferredColorScheme](https://developer.apple.com/documentation/swiftui/view/preferredcolorscheme(_:)) (both macOS 11+, target 14 unchanged), [notarization](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution). Xcode 27.2 / Swift 6.4.2 retained.
+
+Final installed idle sample: 10.011 s, CPU 0.1% one-core, RSS 103.17→103.19 / peak 103.19 MiB, ignored `build/ui018-idle-process.json`. Not battery / footprint / system power or a matched version comparison. Left ready in System appearance / cap 60, capture off.

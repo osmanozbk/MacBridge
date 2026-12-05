@@ -1,59 +1,27 @@
-# Tam ekran video ve 60 FPS profili — 0.1.5
+# Full-screen video and cap-60 profile — 0.1.5
 
-7 Kasım 2026. Kullanıcının Windows ekran görüntüsünde F11 ile pencere büyümüş, eşleştirme paneli açık kaldığından video yalnızca yaklaşık 860 × 480 alanda gösterilmişti. Sorun kaynak H.264 çözünürlüğünden önce pencere yerleşimiydi. Aynı görüntüde Gelen/Gösterilen 254/254 okunuyor; bu, ilk 10 saniyelik koşunun uygulama sayaçlarını ayrıca destekler.
+November 7, 2026. The user's Windows screenshot showed a maximized F11 window but only ~860 × 480 video because pairing controls remained visible. This was layout, before any source-resolution issue. The screenshot also confirmed 254 / 254 from the initial ten-second run.
 
-## Yerleşim
+## Changes
 
-- F11 artık başlığı, bağlantı/eşleştirme bölümünü ve durum çubuğunu gizler; dış boşluk sıfırlanır ve video dört Grid satırının tamamını kaplar. Esc veya tekrar F11 önceki boyutu/konumu ve normal ya da büyütülmüş pencere durumunu geri getirir.
-- Pencere modunda eşleştirme/tanılama bir Expander içindedir. Kayıtlı eş varsa kapalı başlar; yeni eş kurulurken açıktır. Görüntü alıcısı başlatıldığında da kapanır. Bağlantı adresi/Başlat/Durdur kontrolleri pencere modunda erişilebilir kalır.
-- Native renderer kaynak 16:9 oranını korur; farklı oranlı monitörde yalnızca gerekli siyah şeritler kalabilir. Görüntü kenarlara ulaşsın diye metni/geometriyi bozacak esnetme eklenmez.
-- Tam ekranda kontroller gizlidir; alıcıyı durdurmak için önce Esc ile pencereye dönülür. Sessiz otomatik tam ekran veya klavye kısayolu değişikliği yoktur.
+F11 hides title / connection / pairing/status, removes outer padding and spans video across all four Grid rows. Esc / F11 restores saved position / size and normal / maximized state. Windowed pairing/diagnostics use an Expander, collapsed for saved peers and when starting video, open for new pairing; connection / start / stop remain accessible. Native rendering preserves 16: 9, with letterboxing on other ratios rather than distorting text. Stop requires returning with Esc; no silent automatic full-screen / shortcut change.
 
-## FPS
+Default profile became 1920 × 1080 / cap 60, with 30 retained for diagnostics / comparison. The historical UI offered both; later daily UI hides this choice. Capture minimum interval, VideoToolbox expected rate / duration, MBV1 field, Windows profile validation, native media type and D3D11 processor all use the selected rate. Only 30 / 60 accepted; reject 120 / bad codec / reserved fields. Old 30 startup remains compatible; old native export remains and the rate-aware export has a distinct name, avoiding mismatched calls with old DLLs. Both apps must update.
 
-Varsayılan video/test profili artık 1920 × 1080 / 60 FPS üst sınırıdır. Mac video bölümünde 30 ve 60 seçilebilir; 30 seçeneği pil/karşılaştırma için korunur. Yerel tanılama ve video doğrulamasında 60 varsayılandır; --fps=30 ile eski profil açıkça seçilir.
+Bitrate stayed 12 Mbit / s, one credit, one latest raw surface, access unit≤2 MiB. Slow cycles skip / replace raw content without growing encoded backlog. Credit was not enlarged; real Wi-Fi throughput could be limited. Cap 60 is not fixed 60, energy / clarity / ergonomics acceptance. Startup / driver / fixture / network effects remain included.
 
-60 değeri yalnızca etikete yazılmadı: ScreenCaptureKit minimum kare aralığı, VideoToolbox beklenen hız ve kare süresi, MBV1 başlangıç alanı, Windows profil doğrulaması, native decoder medya tipi/kare süresi ve D3D11 video processor hızı aynı değeri kullanır. Alıcı yalnızca 30/60 kabul eder; 120/bozuk codec/reserved alanı reddedilir. Eski 30 FPS başlangıç mesajı uyumludur. Eski native giriş noktası korunur; yeni FPS parametresi ayrı isimli giriş noktasındadır, eski DLL ile yanlış argüman sayısında çağrı yapılmaz. 60 için iki platform da güncellenmelidir.
+## Checks
 
-Bitrate 12 Mbit/s olarak bırakıldı; bir seferde FPS değişkeni değiştirilir. Mevcut tek kredi, bir en güncel ham yüzey ve 2 MiB access-unit sınırı korunur. Ağ, encoder ve decoder çevrimi yetişmezse kaynak kareler birikmez; ham kareler atlanabilir. Bu sürümde aktarım penceresi büyütülmedi. Tek kredi gerçek Wi-Fi throughput'unu sınırlayabilir; gerçek laptop FPS ölçümü sonraki koşuda yapılacaktır.
+Five Swift profile / hardware checks passed: 30 / 60 metadata, unsupported rate, real 60 config, AVCC / pause errors. Local signed Mac→hardware H.264→mTLS→.NET: 264 / 264 at cap 60 over 5 s; 145 / 145 at cap 30. Concurrent hardware checks make these unmatched performance samples. Delayed / wrong / stalled ACK, disconnect and wrong ready all cleaned up across seven runs; not real Windows decoding.
 
-60 FPS istenmesi sabit 60 görüntü/s garantisi değildir. Enerji/CPU ve netlik etkisi ayrıca ölçülür. İlk kodlama/sürücü ısınması, test çizimi ve ağ gecikmesi sayımlara dahildir; sağlık/ergonomi sonucu çıkarılmaz.
+CI [42359380637](https://github.com/osmanozbk/MacBridge/actions/runs/42359380637), `1d471f3`, passed MSVC DLL, WPF publish, 30 / 60 boundaries, exports and actual WPF / native child geometry. Normal→F11→Esc and maximized→F11→F11 restored state. Full-screen client / native area 1024 × 768. Windowed 960 × 640 and full-screen screenshots were inspected: collapsed settings / video dominant, full-screen video background fills client. RenderTargetBitmap does not capture actual GPU H.264 pixels. UI tests open no identity / trust / listener.
 
-## Doğrulama
+[0.1.5 artifact](https://github.com/osmanozbk/MacBridge/actions/runs/42359380637/artifacts/13568748474) had six files including native DLL; local build/MacBridge.Receiver-0.1.5-win-x64.zip PE x64 / files / integrity checked. Native source unchanged after CI.
 
-- Swift profil ve donanım encoder testleri: 30/60 ilanı, diğer FPS reddi, gerçek 60 yapılandırması ve bozuk AVCC/pause kontrolleri geçti (5 test).
-- Yerel imzalı Mac → donanım H.264 → mTLS → .NET ayrıştırıcı: 60 hedefli 5 saniyede 264/264, 30 hedefli koşuda 145/145 onay görüldü. İlk testle aynı sırada kısa donanım testleri de çalıştığından bu sayılar eş koşullu performans karşılaştırması değildir.
-- Gecikmeli onay, yanlış onay, tıkanma, kopma ve yanlış hazır cevabı testleri geçti; yedi koşuda da sanal ekran kaldırıldı. Bunlar gerçek Windows decoder testleri değildir.
-- Windows UI regresyonu, gerçek WPF penceresi ve native child HWND boyutlarını kontrol eder: tam ekranda video client alanı tüm pencere client alanına eşit olmalı; F11/Esc boyut ve önceki maximize durumunu geri getirmeli. Test kimlik/güven kaydı veya dinleyici açmaz.
-- Windows MSVC, WPF ve UI regresyonunun sonucu tamamlanınca aşağıya kaydedilir. Fiziksel laptopta yeni tam ekran düzeni ve 60 FPS görüntü henüz görülmedi.
+Mac light UI / AX showed 60 selected for local / video; CLI default 60 with explicit --fps=30 retained and option tests passing. Selection uses matching Int tags and locks during transport. Xcode 27.2 / Swift 6.4.2 / .NET 10.0.301 / target 14 retained.
 
-## Kaynaklar ve kararlar
+## First physical cap-60 run
 
-7 Kasım 2026'da güncel resmi kaynaklar okundu. Proje hedefi macOS 14, .NET 10 ve mevcut SDK'lar korunur.
+User started updated receiver. Signed Mac --stream-paired --seconds=10 --fps=60 to saved 192.168.1.15 sent own fixture. JSON frameRate 60, encoded 398 / ACK 398, passed / restoredDisplay true, stderr empty. ~39.8 ACK / s does not establish fixed 60. User later confirmed full-screen filled the display and Windows 398 / 398. Displayed counts successful Present calls, not optical presentation. No energy / health conclusion. Single-credit / encoder / network / decoder bottleneck was not isolated; [0.1.6 timing](video-timing.md) follows.
 
-- [Apple ExpectedFrameRate](https://developer.apple.com/documentation/videotoolbox/kvtcompressionpropertykey_expectedframerate): bu değer bir encoder ipucudur, gerçek hız garantisi değildir. Capture aralığı ve sample süreleri de 60'a taşındı; sonuç sayımı ayrı tutuldu.
-- [WPF WindowState](https://learn.microsoft.com/en-us/dotnet/api/system.windows.window.windowstate?view=windowsdesktop-10.0): restore/maximize ve RestoreBounds davranışı. F11 girişinde önceki durum/boyut kaydedilir.
-- [WPF Grid.RowSpan](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.grid.rowspan?view=windowsdesktop-10.0): video tam ekranda tüm satırlara yayılır; yalnızca WindowState değiştirmekle yetinilmez.
-- [WPF Expander](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.expander?view=windowsdesktop-10.0): kapalı ayar bölümüne sabit Height verilmez; içerikte sınırlı ScrollViewer kullanılır.
-
-## Tamamlanan Windows ve Mac kontrolleri
-
-[Windows CI 42359380637](https://github.com/osmanozbk/MacBridge/actions/runs/42359380637) 1d471f3 kaynağı için başarıyla tamamlandı. MSVC native DLL, WPF publish, 30/60 protokol sınırları, native giriş noktaları ve gerçek WPF/native child pencere boyutları geçti. Normal → F11 → Esc ve maximize → F11 → F11 dönüşleri doğru boyut/durumla doğrulandı. CI tam ekran client alanı 1024 × 768 idi; native video alanı aynı boyuttaydı.
-
-CI’nın 960 × 640 pencere ve 1024 × 768 tam ekran WPF görüntüleri indirildi ve incelendi: pencere modunda ayarlar katlanmış, video baskın; tam ekranda bütün alan video arka planıdır. Bu görüntüler test fixture’ının WPF düzenini gösterir; GPU’dan gelen gerçek H.264 görüntüsü bu screenshot yönteminde yakalanmaz. Fiziksel Windows laptopta yeni tam ekran/60 FPS kabulü hâlâ kullanıcıyla yapılacak.
-
-[Hazır 0.1.5 Windows paketi](https://github.com/osmanozbk/MacBridge/actions/runs/42359380637/artifacts/13568748474) native DLL dahil altı dosyadır. Yerel build/MacBridge.Receiver-0.1.5-win-x64.zip için PE x64, gerekli dosyalar ve ZIP bütünlüğü kontrol edildi. Native Windows kaynağı bu CI sonrasında değiştirilmedi.
-
-Mac arayüzü light görünümde görsel/AX kontrolünden geçti: video ve yerel deney seçeneklerinde 60 seçiliydi. Yerel capture doğrulama CLI’si de 60 varsayılana alındı; açık --fps=30 uyumluluğu korundu ve seçenek testleri geçti. [Picker](https://developer.apple.com/documentation/swiftui/picker) ve [HIG segmented controls](https://developer.apple.com/design/human-interface-guidelines/segmented-controls) resmi Markdown/DocC okundu; seçim tipleri aynı Int tag ile bağlanır ve aktarım sırasında kilitlenir. Xcode 27.2/Swift 6.4.2/.NET 10.0.301 aynı kaldı; deployment target yükseltilmedi.
-
-## İlk fiziksel Windows 60 FPS hedefli koşu — 7 Kasım 2026
-
-Kullanıcı güncel görüntü alıcısını başlattığını bildirdi. Mac imzalı uygulama, kayıtlı kimliklerle 192.168.1.15 hedefine --stream-paired --seconds=10 --fps=60 kullanarak kendi sentetik sanal ekranını gönderdi. JSON: frameRate=60, encodedFrames=398, acknowledgedFrames=398, passed=true, restoredDisplay=true. stderr boştu.
-
-398/10 yaklaşık 39,8 kare onayı/saniye eder; bu kısa koşu sabit 60 FPS hedefinin sağlandığını göstermez. Onay decoder girdisinin işlendiğini belirtir, fiziksel ekran sunum sayısı veya uçtan uca gecikme ölçümü değildir. Windows Gelen/Gösterilen sayıları ve yeni tam ekranın kullanıcı görsel kabulü ayrıca istenmiştir; bu satır yazılırken henüz bildirilmedi.
-
-Tek kredinin çevrim süresi, encoder ve ağ/decoder süreleri ayrı ölçülmeden darboğazın kesin kaynağı seçilmedi. Bu sonuçtan enerji/pil kazancı veya sağlık/ergonomi sonucu çıkarılmaz. Testte yalnızca uygulamanın sentetik penceresi kullanıldı; bitişte sanal ekran temizlendi.
-
-Kullanıcı daha sonra “oldu, gelen:398 gösterilen:398” yanıtıyla yeni tam ekranın görüntüyü doldurduğunu ve Windows sayaçlarının 398/398 olduğunu doğruladı. Böylece fiziksel laptopta tam ekran düzeltmesi ve bu kısa koşuda native sunum sayaçları kabul edildi. Gösterilen sayaç değeri uygulamanın başarılı Present çağrılarını ifade eder; optik ölçüm veya sabit 60 FPS kanıtı değildir. Yaklaşık 40 kare/s düzeyindeki nominal kısa koşu nedeniyle sabit 60 hedefi açık kalır.
-
-0.1.6 aşama sayaçları, 508 onaylı kısa koşu ve ölçüm sınırları: [Video zamanlaması](video-timing.md).
+Sources read November 7: [ExpectedFrameRate](https://developer.apple.com/documentation/videotoolbox/kvtcompressionpropertykey_expectedframerate) is a hint, [WindowState](https://learn.microsoft.com/en-us/dotnet/api/system.windows.window.windowstate?view=windowsdesktop-10.0), [Grid.RowSpan](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.grid.rowspan?view=windowsdesktop-10.0), [Expander](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.expander?view=windowsdesktop-10.0) (no fixed collapsed Height; bounded ScrollViewer), [Picker](https://developer.apple.com/documentation/swiftui/picker), [segmented controls](https://developer.apple.com/design/human-interface-guidelines/segmented-controls).
