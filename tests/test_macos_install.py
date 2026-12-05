@@ -8,12 +8,12 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE = ROOT / 'build/macos.noindex/MacBridge.app'
+SOURCE = Path(os.environ.get('MACBRIDGE_APP_PATH', ROOT / 'build/macos.noindex/MacBridge.app'))
 
 @unittest.skipUnless(sys.platform == 'darwin' and os.environ.get('MACBRIDGE_INSTALL_TEST') == '1', 'Requires macOS and explicit install checks')
 class InstallChecks(unittest.TestCase):
     def install(self, target):
-        return subprocess.run([sys.executable, str(ROOT / 'scripts/install-macos.py'), '--destination', str(target)], capture_output=True, text=True)
+        return subprocess.run([sys.executable, str(ROOT / 'scripts/install-macos.py'), '--source', str(SOURCE), '--destination', str(target)], capture_output=True, text=True)
 
     def test_install_and_replace_same_bundle(self):
         with tempfile.TemporaryDirectory(prefix='MacBridge-install-check-') as directory:

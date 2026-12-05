@@ -15,7 +15,7 @@ fi
 "$cmake_path" --build "$project_root/build/pairing-native" --target MacBridge.Pairing --parallel 4
 swift build --package-path "$package_path" --configuration release
 binary_path=$(swift build --package-path "$package_path" --configuration release --show-bin-path)
-app_path="$project_root/build/macos.noindex/MacBridge.app"
+app_path=${MACBRIDGE_APP_PATH:-"$project_root/build/macos.noindex/MacBridge.app"}
 mkdir -p "$app_path/Contents/MacOS" "$app_path/Contents/Frameworks" "$app_path/Contents/Resources"
 cp "$project_root/build/pairing-native/libMacBridge.Pairing.dylib" "$app_path/Contents/Frameworks/"
 cp "$project_root/build/pairing-native/ThirdPartyNotices.txt" "$app_path/Contents/Resources/"

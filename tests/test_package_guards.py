@@ -1,5 +1,6 @@
 """Packaging guards remain effective with Python optimizations enabled."""
 from pathlib import Path
+import os
 import plistlib
 import shutil
 import subprocess
@@ -34,7 +35,8 @@ with patch('subprocess.run', side_effect=codesign):
     runpy.run_path(script_path, run_name='__main__')
 '''.replace('ENTITLEMENTS', repr(entitlements))
             result = subprocess.run([sys.executable, '-O', '-c', harness, str(script)],
-                                    capture_output=True, text=True, timeout=10)
+                                    capture_output=True, text=True, timeout=10,
+                                    env={**os.environ, 'MACBRIDGE_APP_PATH': str(contents.parent)})
             self.assertNotEqual(result.returncode, 0)
             self.assertIn(expected, result.stderr)
             self.assertFalse((root / 'build/distribution').exists())
@@ -45,6 +47,9 @@ with patch('subprocess.run', side_effect=codesign):
     def test_rejects_debuggable_bundle_with_optimization(self):
         self.check_rejected('local.macbridge.sender', {'com.apple.security.get-task-allow': True},
                             'The profiling copy cannot be packaged')
+
+    def test_rejects_missing_language_resources(self):
+        self.check_rejected('local.macbridge.sender', {}, 'Missing language resource')
 
     def test_rejects_missing_notary_ticket_before_packaging(self):
         with tempfile.TemporaryDirectory(prefix='MacBridge-notary-guard-') as directory:
@@ -69,7 +74,8 @@ with patch('subprocess.run', side_effect=run):
     runpy.run_path(script_path, run_name='__main__')
 '''
             result = subprocess.run([sys.executable, '-O', '-c', harness, str(script), '--notarized-app'],
-                                    capture_output=True, text=True, timeout=10)
+                                    capture_output=True, text=True, timeout=10,
+                                    env={**os.environ, 'MACBRIDGE_APP_PATH': str(contents.parent)})
             self.assertNotEqual(result.returncode, 0)
             self.assertIn('exit status 65', result.stderr)
             self.assertFalse((root / 'build/distribution').exists())

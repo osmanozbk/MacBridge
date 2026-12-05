@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-app="$root/build/macos.noindex/MacBridge.app"
+app=${MACBRIDGE_APP_PATH:-"$root/build/macos.noindex/MacBridge.app"}
 profile=${1:?Usage: sh scripts/notarize-macos.sh KEYCHAIN_PROFILE}
 signature=$(/usr/bin/codesign -dvv "$app" 2>&1)
 case "$signature" in
