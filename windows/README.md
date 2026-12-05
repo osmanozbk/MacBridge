@@ -1,35 +1,39 @@
-# Windows alıcısı
+# Windows receiver
 
-Mac’te çalışan uygulamaların ikinci ekran görüntüsünü gösterir. WPF pencereyi, native Media Foundation/Direct3D 11 bileşeni videoyu yönetir. İlk hedef Windows 11 x64’tür; ARM64 ve diğer Windows sürümlerinde çalışma doğrulanmadı.
+Displays the second desktop of apps running on the Mac. WPF manages the window; native Media Foundation/Direct3D 11 handles video. The initial target is Windows 11 x64. ARM64 and other Windows releases have not been verified.
 
-## Hazır paketle kurulum
+## Packaged installation
 
-0.1.9 Setup EXE ve portable ZIP, .NET runtime ile native DLL’leri içerir. Çalıştırmak için Visual Studio, CMake veya .NET SDK kurmana gerek yoktur. Paket henüz imzasızdır; Windows güvenlik uyarısı gösterebilir. Herkese açık binary Release yayını henüz yoktur.
+Setup EXE and portable ZIP include the .NET runtime and native DLLs. Running them does not require Visual Studio, CMake or the .NET SDK. Packages are currently unsigned, so Windows may show a security warning. There is no public binary Release yet.
 
-- **Setup:** kullanıcı klasörüne kurar, Başlat menüsü kısayolu ve kaldırma kaydı ekler. Yönetici yetkisi istemez.
-- **Portable ZIP:** tamamını bir klasöre çıkarıp `MacBridge.Receiver.exe` dosyasını aç; yalnız EXE’yi ayırma.
-- **Güncelleme:** uygulamayı kapatıp yeni Setup’ı aynı klasöre kur. Eşleştirme kaydı korunur.
-- **Kaldırma:** Windows Ayarlar → Uygulamalar üzerinden kaldır. Eşleştirme/kimlik kayıtları otomatik silinmez.
+- **Setup:** installs per user, with a Start menu shortcut and uninstall registration. No administrator access is required.
+- **Portable ZIP:** extract the entire archive and open `MacBridge.Receiver.exe`; do not move the EXE out on its own.
+- **Update:** close MacBridge and install the new Setup to the same folder. Pairing is retained.
+- **Uninstall:** use Windows Settings → Apps. Pairing and identity records are not deleted automatically.
 
-[Paketleme ve doğrulama sınırları](../docs/installation-release.md).
+[Packaging and verification limits](../docs/installation-release.md).
 
-## Bağlanma
+## Connect
 
-1. İki bilgisayarı aynı yerel ağa bağla.
-2. İlk kullanımda **Mac ile eşleştir…** seç. Mac’te **Ekran ekle…** ile alıcıyı bul; iki ekrandaki kısa kodu karşılaştırıp ikisinde de onayla.
-3. Eşleştirmeden sonra **Bağlantıya hazır ol** seç ve Mac’ten bağlantıyı başlat.
-4. **F11** tam ekranı açar, **Esc** geri döndürür. **Durdur** dinleyiciyi ve etkin bağlantıyı kapatır.
+1. Connect both computers to the same LAN.
+2. On first use, choose **Pair with Mac…**. On the Mac, use **Add display…**, compare the short code and approve it on both screens.
+3. After pairing, choose **Ready to connect** and start the connection from the Mac.
+4. **F11** enters full screen; **Esc** returns to the window. **Stop** closes the listener and active connection.
 
-IP/sertifika taşıma günlük kullanımda gerekmez. Ağ değiştiğinde **Durdur → Ağı yenile → Bağlantıya hazır ol** sırasını kullan. **Mac’i unut…** kayıtlı eşin güvenini kaldırır. Yeni cihaz eşleştirmek öncekinin yerini alır.
+Normal use requires no copied IP address or certificate fingerprint. After changing networks, use **Stop → Refresh network → Ready to connect**. **Forget Mac…** removes trust in the saved peer. Pairing a new computer replaces the old record.
 
-Dinleyici kullanıcı başlatana kadar port açılmaz. Video TCP 54433, ilk eşleştirme TCP 54434 ve yerel keşif DNS-SD kullanır. Firewall kuralı otomatik eklenmez; Windows izin sorarsa yalnız kullanacağın yerel ağ için değerlendir. İnternete port yönlendirmesi gerekmez.
+No port is opened before the listener is started. Video uses TCP 54433, initial pairing uses TCP 54434, and local discovery uses DNS-SD. Firewall rules are not added automatically. If Windows asks, allow access only on the local network you intend to use. No internet port forwarding is needed.
 
-## Kaynaktan geliştirme
+## Language
 
-Gereken araçlar:
+English is the default, including on a Turkish Windows installation. Choose **Türkçe** in the window header and restart MacBridge to use Turkish. The preference is stored per user; changing it does not interrupt a running stream. [Resource design and checks](../docs/localization.md).
+
+## Develop from source
+
+Required tools:
 
 - .NET 10 **x64 SDK**.
-- Visual Studio veya Build Tools: **Desktop development with C++**, x64 MSVC, Windows SDK ve **C++ CMake tools for Windows**.
+- Visual Studio or Build Tools with **Desktop development with C++**, x64 MSVC, Windows SDK and **C++ CMake tools for Windows**.
 - Git.
 
 ```powershell
@@ -38,36 +42,36 @@ cd MacBridge
 dotnet run --project .\windows\MacBridge.Receiver.csproj -c Release
 ```
 
-Güncellemek için uygulamayı kapat, repo klasöründe `git pull --ff-only` yap ve aynı komutu çalıştır. İlk native derleme bağımlılıkları indirdiğinden sonraki çalıştırmalardan uzun sürebilir. VS sürümü sabit bir kurulum yoluna bağlanmaz; script uygun kurulu araçları bulur ve uyumsuz CMake önbelleğini yeniler.
+To update, close the app, run `git pull --ff-only` in the repository, and run the same command. The first native build downloads dependencies and takes longer. The script finds an appropriate installed toolchain instead of assuming a fixed Visual Studio path, and resets incompatible CMake caches.
 
-`MSB3073` genel bir alt komut hatasıdır. Asıl çıktıyı görmek için:
+`MSB3073` is a general child-command failure. To see the underlying output:
 
 ```powershell
 powershell -NoProfile -File .\windows\build-native.ps1
 ```
 
-Eksik C++/SDK iş yüklerini Visual Studio Installer’dan ekle. .NET 10 görünmüyorsa `dotnet --list-sdks` ile x64 SDK kurulumunu kontrol et. [Microsoft .NET Windows kurulumu](https://learn.microsoft.com/en-us/dotnet/core/install/windows).
+Add missing C++/SDK workloads through Visual Studio Installer. If .NET 10 is not listed, check the x64 SDK installation with `dotnet --list-sdks`. [Microsoft .NET installation on Windows](https://learn.microsoft.com/en-us/dotnet/core/install/windows).
 
-## Paket üretme ve testler
+## Build packages and run checks
 
-NSIS 3.11+ yalnız Setup üretimi için gerekir:
+NSIS 3.11+ is needed only to build Setup:
 
 ```powershell
 powershell -NoProfile -File .\windows\package.ps1
 ```
 
-Çıktılar `build/distribution` altındadır: Setup EXE, portable ZIP ve SHA-256/boyut manifesti. Paket self-contained’dır; WPF için trimming veya Native AOT kullanılmaz. Gömülü .NET/WPF ve apphost lisansları `licenses/dotnet` altında bulunur; bu dosyalar eksikse paketleme durur.
+`build/distribution` contains Setup, portable ZIP and a SHA-256/size manifest. Packages are self-contained; WPF trimming and Native AOT are not used. Embedded .NET/WPF notices are copied to `licenses/dotnet`; packaging fails if required notices or the Turkish satellite assembly are missing.
 
-[Windows build](https://github.com/osmanozbk/MacBridge/actions/workflows/windows.yml), native/WPF derlemesini, protokol/eşleştirme kontrollerini ve geçici klasörde kurulum–yeniden kurulum–kaldırma akışını sınar. Artifact’ler yedi gün tutulur. CI testleri gerçek cihazda GPU, görüntü netliği veya farklı DPI kabulü değildir.
+[Windows build](https://github.com/osmanozbk/MacBridge/actions/workflows/windows.yml) checks native/WPF builds, protocol/pairing behavior and installation–reinstallation–uninstallation in a temporary folder. Artifacts are kept for seven days. CI does not replace real-device GPU, text-quality or DPI checks.
 
-## Geliştirici araçları
+## Developer tools
 
-Manuel IP/sertifika alanları, TLS deneyi ve kare/zamanlama sayaçları günlük arayüzde gizlidir. Gerekirse PowerShell’de yalnız o başlatma için aç:
+Manual IP/certificate fields, the TLS test and frame/timing counters are hidden in normal use. To enable them only for one launch from PowerShell:
 
 ```powershell
 cmd /c 'set "MACBRIDGE_DEVELOPER_TOOLS=1" && dotnet run --project .\windows\MacBridge.Receiver.csproj -c Release'
 ```
 
-Bu bayrak güvenlik sınırı değildir; mTLS ve kayıtlı cihaz doğrulaması korunur. Video dinleyicisinde toplam süre veya bağlantı sayısı kotası yoktur. Yalnız geliştirici TLS tanılaması 15 dakika/16 denemeyle sınırlıdır.
+This flag is not an authorization boundary; mutual TLS and saved device validation remain required. The video listener has no total duration or connection-count quota. Only developer TLS diagnostics have a 15-minute/16-attempt limit.
 
-[Önceki sürümlerin kayıtları](../docs/windows-history.md), [video protokolü](../docs/video-stream.md), [güvenlik](../docs/security.md).
+[Previous version records](../docs/windows-history.md), [video protocol](../docs/video-stream.md), [security](../docs/security.md).

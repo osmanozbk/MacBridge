@@ -21,7 +21,7 @@ Low battery, CPU and memory overhead on the Mac is the main priority. Video is n
 | Windows receiver | x64; physical device tests used Windows 11. Media Foundation, Direct3D 11 and a compatible graphics driver are required. |
 | Network | Both devices on the same LAN, over Wi-Fi or Ethernet. Internet connections are not supported. |
 
-The 0.1.9 Mac DMG/ZIP was Developer ID signed and notarized by Apple. The 0.1.10 localization update is being validated. Windows Setup/ZIP includes the .NET runtime and native DLLs, and is currently unsigned. There is no public binary Release yet. [Packaging and verification](docs/installation-release.md).
+The 0.1.10 Mac DMG/ZIP is Developer ID signed and notarized by Apple. Windows Setup/ZIP includes the .NET runtime and native DLLs, and is currently unsigned. There is no public binary Release yet. [Packaging and verification](docs/installation-release.md).
 
 Audio, remote keyboard/mouse, multiple receivers, HDR/4K and browser receivers are outside the current scope. Different GPU/DPI configurations, physical sleep/permission withdrawal and controlled long battery comparisons remain open. [Known limits and remaining work](docs/work-plan.md).
 
