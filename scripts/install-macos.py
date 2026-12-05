@@ -47,7 +47,7 @@ with tempfile.TemporaryDirectory(prefix='.MacBridge-install-', dir=destination.p
         if previous.exists():
             previous.rename(destination)
         raise
-print(f'Kuruldu: {destination} · {info["CFBundleShortVersionString"]}')
+print(f'Installed: {destination} · {info["CFBundleShortVersionString"]}')
 register = '/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister'
 if destination == (Path.home() / 'Applications/MacBridge.app').resolve():
     legacy = root / 'build/MacBridge.app'
