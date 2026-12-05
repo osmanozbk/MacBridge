@@ -1,6 +1,6 @@
 # Installation packages
 
-Updated December 5, 2026. Package targets are Apple Silicon Mac and Windows x64. Packaged apps require no Git, SDK or terminal. There is no public binary Release yet. Version 0.1.9 established packaging/signing; 0.1.10 adds English/Turkish localization and has its own Apple approval.
+Updated December 5, 2026. Package targets are Apple Silicon Mac and Windows x64. Packaged apps require no Git, SDK or terminal. The [v0.1.10 preview release](https://github.com/osmanozbk/MacBridge/releases/tag/v0.1.10) provides both platform installers, portable archives and manifests. Version 0.1.9 established packaging/signing; 0.1.10 adds English/Turkish localization and has its own Apple approval.
 
 ## Mac
 
@@ -85,3 +85,11 @@ Two actual temporary per-user installation checks, foreign-bundle / debug-signat
 ## 0.1.10 Windows localization checks
 
 [CI 47408170188](https://github.com/osmanozbk/MacBridge/actions/runs/47408170188), `56d29b9`, passed with English/Turkish resources, Turkish satellite deployment and the bilingual installer. Native/WPF, protocol/pairing, layout and temporary install/reinstall/uninstall checks succeeded. Physical Turkish UI, GPU streaming and SmartScreen acceptance were not separately tested.
+
+## First public preview — December 5, 2026
+
+The user approved making the existing repository and its history public. v0.1.10 packages reuse the verified Mac app and the Windows installer artifact from CI 47408170188; subsequent source changes affected documentation, packaging checks and the legacy development helper, not either application binary.
+
+Windows Setup (60,114,848 bytes) and portable ZIP (62,988,853 bytes) matched the CI SHA-256/size manifest. Portable integrity, embedded runtime, native DLLs, Turkish resources and required licenses passed inspection. No Windows installation was performed from the Mac.
+
+The verified Mac app was installed at `~/Applications/MacBridge.app`, replacing 0.1.9. The installed version and deep/strict signature passed; Keychain and privacy settings were not changed. This is a local update check, not a clean downloaded-device installation test.

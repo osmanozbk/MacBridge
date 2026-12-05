@@ -21,9 +21,19 @@ Low battery, CPU and memory overhead on the Mac is the main priority. Video is n
 | Windows receiver | x64; physical device tests used Windows 11. Media Foundation, Direct3D 11 and a compatible graphics driver are required. |
 | Network | Both devices on the same LAN, over Wi-Fi or Ethernet. Internet connections are not supported. |
 
-The 0.1.10 Mac DMG/ZIP is Developer ID signed and notarized by Apple. Windows Setup/ZIP includes the .NET runtime and native DLLs, and is currently unsigned. There is no public binary Release yet. [Packaging and verification](docs/installation-release.md).
+The 0.1.10 Mac DMG/ZIP is Developer ID signed and notarized by Apple. Windows Setup/ZIP includes the .NET runtime and native DLLs, and is currently unsigned. [Download v0.1.10](https://github.com/osmanozbk/MacBridge/releases/tag/v0.1.10). [Packaging and verification](docs/installation-release.md).
 
 Audio, remote keyboard/mouse, multiple receivers, HDR/4K and browser receivers are outside the current scope. Different GPU/DPI configurations, physical sleep/permission withdrawal and controlled long battery comparisons remain open. [Known limits and remaining work](docs/work-plan.md).
+
+## Install
+
+Download the [latest preview release](https://github.com/osmanozbk/MacBridge/releases/tag/v0.1.10). No Git, SDK or compiler is needed to run the packages.
+
+- **Apple Silicon Mac:** open the [DMG](https://github.com/osmanozbk/MacBridge/releases/download/v0.1.10/MacBridge-0.1.10-macOS-arm64.dmg) and drag MacBridge to Applications. A ZIP is also available.
+- **Windows x64:** run [Setup](https://github.com/osmanozbk/MacBridge/releases/download/v0.1.10/MacBridge-0.1.10-win-x64-Setup.exe), or extract the complete portable ZIP. The runtime is included. Windows packages are unsigned; Windows may show a security warning.
+- Quit the running app before updating. Install at the same location to keep a single app copy. Pairing is stored separately.
+
+This is a preview; the private Mac virtual-display API and hardware/network differences limit compatibility. Release assets include SHA-256/size manifests.
 
 ## Connect
 

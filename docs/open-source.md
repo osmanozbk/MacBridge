@@ -32,7 +32,7 @@ An initial 630 historical file versions, then all 711 reachable branch / tag blo
 
 Existing history contains author emails, local user paths, private LAN IPs and device names. These are not internet access credentials, but publication exposes them. Removing text in a new commit does not remove old versions. History / branches were not rewritten / deleted. The canceled browser experiment remains on codex / browser-receiver-experiment, inactive on main; publishing this repository also exposes that branch / tags and relevant GitHub records.
 
-The repository remained private after automatic approval review rejected the visibility command because explicit risk-aware authorization to expose the entire existing history was missing. The user was asked for that approval; localization approval alone does not authorize bypassing the rejection. This record does not claim publication occurred.
+The initial visibility command was rejected by automatic approval review because exposing the entire existing history required explicit risk-aware authorization. On December 5 the user approved proceeding after the history/branch/email/local-path disclosure explanation. The normal visibility command then succeeded and GitHub reported PUBLIC. No history or branch was deleted to bypass the earlier decision.
 
 ## Final pre-publication checks
 

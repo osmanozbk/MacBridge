@@ -2,7 +2,7 @@
 
 ## Packaged app
 
-The 0.1.9 Apple Silicon DMG / ZIP was Developer ID signed and notarized by Apple. The 0.1.10 language update requires its own ticket. There is no public binary Release yet. Gatekeeper acceptance was verified on this Mac; a fresh installation / permission flow on another clean Mac still needs testing.
+The 0.1.10 Apple Silicon DMG/ZIP is Developer ID signed and notarized by Apple. Download it from the [v0.1.10 release](https://github.com/osmanozbk/MacBridge/releases/tag/v0.1.10). Gatekeeper accepted the app on the development Mac; first downloaded installation/permission flow on another clean physical Mac remains separate.
 
 - **DMG:** open it and drag MacBridge to Applications.
 - **ZIP:** extract the entire archive and move `MacBridge.app` to Applications. `~/Applications` is an option for a per-user installation without administrator access.
