@@ -1,59 +1,48 @@
 # MacBridge
 
-Use a Windows computer as a second display for your Mac. MacBridge creates an extended desktop on the Mac and streams it to a Windows receiver on the same local network. Apps, keyboard and trackpad stay on the Mac.
+Use a Windows computer as a wireless second display for your Mac. MacBridge extends the Mac desktop and streams it over your local network. Keyboard and trackpad input stay on the Mac.
 
-Low battery, CPU and memory overhead on the Mac is the main priority. Video is not recorded to disk. There is no cloud account, telemetry or relay server.
-
-## How it works
-
-- The Mac creates a 1920 × 1080 virtual display. ScreenCaptureKit captures it and VideoToolbox encodes H.264 in hardware.
-- The Windows receiver presents video through Media Foundation and Direct3D 11. **F11** enters full screen; **Esc** returns to the window.
-- Devices are discovered locally. Compare and approve a short code on both screens once; subsequent connections need no copied IP address or fingerprint.
-- Video uses mutual TLS with saved device identities. Disconnection, locking or sleeping the Mac stops the session. Streaming never resumes automatically.
-
-## Status and requirements
-
-**MacBridge is a personal-use preview.** Real streaming has been tested over Wi-Fi and Ethernet. A 30-minute Wi-Fi laptop run completed with 85,514 received and displayed frames, averaging 47.5 FPS. Actual cadence depends on content, network and hardware. [Measurement record](docs/wifi-long-validation-20261203.md).
-
-| Platform | Requirements and limits |
-| --- | --- |
-| Mac sender | Packages target Apple Silicon. The build target is macOS 14+, but virtual displays use private `CGVirtualDisplay` APIs. Compatibility across macOS releases has not been verified. |
-| Windows receiver | x64; physical device tests used Windows 11. Media Foundation, Direct3D 11 and a compatible graphics driver are required. |
-| Network | Both devices on the same LAN, over Wi-Fi or Ethernet. Internet connections are not supported. |
-
-The 0.1.10 Mac DMG/ZIP is Developer ID signed and notarized by Apple. Windows 0.1.11 Setup/ZIP includes the .NET runtime, native DLLs and application icons, and is currently unsigned. [Mac 0.1.10](https://github.com/osmanozbk/MacBridge/releases/tag/v0.1.10), [Windows 0.1.11](https://github.com/osmanozbk/MacBridge/releases/tag/v0.1.11). [Packaging and verification](docs/installation-release.md).
-
-Audio, remote keyboard/mouse, multiple receivers, HDR/4K and browser receivers are outside the current scope. Different GPU/DPI configurations, physical sleep/permission withdrawal and controlled long battery comparisons remain open. [Known limits and remaining work](docs/work-plan.md).
+The Mac uses ScreenCaptureKit and hardware H.264 encoding; Windows uses Media Foundation and Direct3D 11. Devices pair by comparing a short code, then connect with pinned mutual TLS. No account, cloud relay, telemetry or video recording is involved.
 
 ## Install
 
-Download the [Mac preview](https://github.com/osmanozbk/MacBridge/releases/tag/v0.1.10) or [Windows preview](https://github.com/osmanozbk/MacBridge/releases/tag/v0.1.11). No Git, SDK or compiler is needed to run the packages.
+Download the installers from [Releases](https://github.com/osmanozbk/MacBridge/releases).
 
-- **Apple Silicon Mac:** open the [DMG](https://github.com/osmanozbk/MacBridge/releases/download/v0.1.10/MacBridge-0.1.10-macOS-arm64.dmg) and drag MacBridge to Applications. A ZIP is also available.
-- **Windows x64:** run [Setup](https://github.com/osmanozbk/MacBridge/releases/download/v0.1.11/MacBridge-0.1.11-win-x64-Setup.exe), or extract the complete portable ZIP. The runtime is included. Windows packages are unsigned; Windows may show a security warning.
-- Quit the running app before updating. Install at the same location to keep a single app copy. Pairing is stored separately.
+- **Mac:** open the DMG and drag MacBridge to Applications, or extract the ZIP into `~/Applications`.
+- **Windows:** run Setup, or extract the entire portable ZIP and open `MacBridge.Receiver.exe`. The .NET runtime is included.
+- Quit the app before updating and replace it at the same location. Pairing is retained.
 
-This is a preview; the private Mac virtual-display API and hardware/network differences limit compatibility. Release assets include SHA-256/size manifests.
+Mac release packages are Developer ID signed and notarized by Apple. Windows packages are currently unsigned and may trigger a security warning. Each release includes SHA-256 manifests.
 
 ## Connect
 
-1. On first use, choose **Pair with Mac…** in the Windows receiver.
-2. Open MacBridge on the Mac. Use **Allow screen recording…** if needed, and grant local network access if macOS asks.
-3. Choose **Add display…** and select the Windows computer. Compare the code and approve it on both devices.
-4. For later sessions, choose **Ready to connect** on Windows, then **Add display…** on the Mac.
-5. Move your Mac windows to the second desktop. Choose **Disconnect** when finished; the virtual display is removed too.
+1. Connect both computers to the same local network.
+2. On Windows, choose **Pair with Mac…**. On the Mac, choose **Add display…**.
+3. Select the computer, compare the code and approve it on both screens.
+4. For later sessions, choose **Ready to connect** on Windows, then select it from **Add display…** on the Mac.
+5. Move your windows to the new desktop. Use **F11** for full screen on Windows and **Esc** to return.
 
-Closing the Mac window leaves the app in the menu bar. Reopen it there or choose **Quit**. One Windows identity is saved at a time. [Usage and troubleshooting](docs/personal-use.md).
+Arrange the display in macOS Display Settings; MacBridge remembers its last position. **Disconnect** removes the virtual display. Lock, sleep or a lost connection stops streaming; it never resumes automatically. Closing the Mac window leaves the menu-bar app running.
 
-### Language
+Both apps default to English and offer **Türkçe**. Change Language in the Mac help sheet or Windows window, then restart the app.
 
-Both apps start in **English** by default and offer **Türkçe**. Change Language in the Mac setup/help sheet or the Windows window. Restart MacBridge to apply the saved choice; changing it does not interrupt an active stream.
+## Requirements and limitations
+
+MacBridge is preview software.
+
+| Platform | Requirements |
+| --- | --- |
+| Mac | Apple Silicon packages; macOS 14+ build target. Private `CGVirtualDisplay` APIs mean compatibility with every macOS release is not guaranteed. |
+| Windows | x64; tested on Windows 11. Requires compatible Media Foundation / Direct3D 11 graphics drivers. |
+| Network | Same LAN, over Wi-Fi or Ethernet. No internet port forwarding. |
+
+The current profile is 1920 × 1080 SDR. Actual frame rate depends on content, network and hardware; low Mac resource use takes priority over forcing a constant cadence. A recorded 30-minute Wi-Fi run averaged 47.5 FPS. [Performance and measurement limits](docs/performance.md).
+
+Audio, remote input, multiple receivers, HDR/4K, ARM64 Windows and browser receivers are not supported. Physical sleep/permission changes, different GPU/DPI combinations and controlled battery comparisons still need broader testing.
 
 ## Build from source
 
-### Mac
-
-Requires Xcode, Swift tools 6.2+ and CMake 3.25+. The first build downloads pinned pairing component sources.
+**Mac:** Xcode, Swift tools 6.2+ and CMake 3.25+.
 
 ```sh
 git clone https://github.com/osmanozbk/MacBridge.git
@@ -62,11 +51,7 @@ sh scripts/build-macos.sh
 open build/macos.noindex/MacBridge.app
 ```
 
-Without a local Apple Development identity, the script uses ad-hoc signing. This is not a distribution signature. On first pairing, the app creates its device identity in Keychain; end users do not install .NET or certificate files. [Mac development](docs/development.md), [installation](docs/macos-installation.md).
-
-### Windows
-
-Requires the .NET 10 **x64 SDK**, and Visual Studio or Build Tools with **Desktop development with C++**, Windows SDK and CMake tools. These are not needed to run a packaged build.
+**Windows:** .NET 10 x64 SDK, Visual Studio or Build Tools with **Desktop development with C++**, Windows SDK and CMake tools.
 
 ```powershell
 git clone https://github.com/osmanozbk/MacBridge.git
@@ -74,21 +59,12 @@ cd MacBridge
 dotnet run --project .\windows\MacBridge.Receiver.csproj -c Release
 ```
 
-Native DLLs are built on the first run. [Windows setup and development](windows/README.md).
+The first build downloads pinned pairing dependencies. These development tools are not required for packaged installations.
 
-## Development
+## Documentation and contributing
 
-```sh
-swift test --package-path macOS --configuration release
-python3 -m unittest discover -s tests -p 'test_*.py'
-```
+[Usage and troubleshooting](docs/personal-use.md) · [Windows guide](windows/README.md) · [Development](docs/development.md) · [Architecture](docs/architecture.md) · [Security](docs/security.md) · [Release process](docs/installation-release.md)
 
-Hardware, display and interoperability tests require explicit opt-in. Developer tools are hidden in normal use and enabled with `MACBRIDGE_DEVELOPER_TOOLS=1`. Normal streaming has no total duration quota; timed experiments are separate developer modes.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for changes and [SECURITY.md](SECURITY.md) for private vulnerability reports.
 
-Sources live in `macOS/`, `windows/` and `pairing/`, which is used only for initial identity setup and pairing. [Architecture](docs/architecture.md), [performance methodology](docs/performance.md), [documentation index](docs/README.md).
-
-## Contributing and license
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for contributions and [SECURITY.md](SECURITY.md) for vulnerability reports.
-
-The main project uses the [MIT license](LICENSE). UKEY2, BoringSSL, Protobuf and Abseil retain their own licenses, included in app packages. Windows packages also carry the embedded .NET/WPF and apphost notices under `licenses/dotnet`. [Component versions, sources and licenses](pairing/README.md).
+MacBridge is [MIT licensed](LICENSE). The initial-pairing component retains its upstream licenses; [sources and notices](pairing/README.md) are included in packages.
