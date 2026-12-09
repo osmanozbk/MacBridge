@@ -59,8 +59,8 @@ Section "MacBridge"
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MacBridge" "DisplayVersion" "${VERSION}"
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MacBridge" "DisplayIcon" '"$INSTDIR\MacBridge.Receiver.exe",0'
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MacBridge" "Publisher" "MacBridge contributors"
-    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MacBridge" "UninstallString" '$"$INSTDIR\Uninstall.exe$"'
-    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MacBridge" "QuietUninstallString" '$"$INSTDIR\Uninstall.exe$" /S'
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MacBridge" "UninstallString" '"$INSTDIR\Uninstall.exe"'
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MacBridge" "QuietUninstallString" '"$INSTDIR\Uninstall.exe" /S'
     WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MacBridge" "NoModify" 1
     WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MacBridge" "NoRepair" 1
 SectionEnd
