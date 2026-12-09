@@ -16,3 +16,4 @@
 - Preserve existing formatting outside the change and complete the relevant build/validation. A Mac cross-build does not count as a Windows execution check.
 - Documentation and code names are English. Apps default to English and provide Turkish localization. Update related docs with substantial changes.
 - Keep documentation focused on current usage, architecture and maintenance. Put routine validation in pull requests or release notes; do not add per-task diaries or reports unless requested.
+- Do not commit raw logs, measurements, credentials, personal device names, home-directory paths or live LAN details. Use synthetic fixtures and keep generated diagnostic output under ignored build directories.
