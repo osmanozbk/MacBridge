@@ -139,6 +139,10 @@ static BOOL MBSignature(Class cls, NSString *selector, const char *result, NSArr
 }
 
 - (BOOL)extendDisplay {
+    return [self extendDisplayAtOrigin:CGPointMake(CGRectGetMaxX(_mainBounds), CGRectGetMinY(_mainBounds))];
+}
+
+- (BOOL)extendDisplayAtOrigin:(CGPoint)origin {
     NSAssert(NSThread.isMainThread, @"Display lifecycle must run on the main thread.");
     if (!_display) return NO;
     CGDisplayConfigRef configuration = NULL;
@@ -149,8 +153,7 @@ static BOOL MBSignature(Class cls, NSString *selector, const char *result, NSArr
         }
         if (result == kCGErrorSuccess) {
             result = CGConfigureDisplayOrigin(configuration, _display.displayID,
-                                              (int32_t)CGRectGetMaxX(_mainBounds),
-                                              (int32_t)CGRectGetMinY(_mainBounds));
+                                              (int32_t)origin.x, (int32_t)origin.y);
         }
         if (result == kCGErrorSuccess) {
             result = CGCompleteDisplayConfiguration(configuration, kCGConfigureForAppOnly);

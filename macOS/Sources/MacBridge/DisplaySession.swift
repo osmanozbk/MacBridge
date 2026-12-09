@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 import Observation
 import VirtualDisplayBridge
 
@@ -20,6 +21,9 @@ final class DisplaySession {
     @ObservationIgnored private var stopOperation: Task<Void, Never>?
     private var isStopping: Bool { stopOperation != nil }
     @ObservationIgnored private var operation: Task<Void, Never>?
+    @ObservationIgnored private let placementDefaults: UserDefaults?
+    @ObservationIgnored private var placementReady = false
+    @ObservationIgnored private var placementReference: (id: CGDirectDisplayID, bounds: CGRect, identity: String)?
 
     private(set) var isScreenLocked = false
     private(set) var isSystemSleeping = false
@@ -31,7 +35,8 @@ final class DisplaySession {
 
     var hasDisplay: Bool { displayID != 0 }
 
-    init() {
+    init(placementDefaults: UserDefaults? = .standard) {
+        self.placementDefaults = placementDefaults
         experiment.onStopped = { [weak self] in
             guard let self, self.isStreaming, let link = self.videoLink else { return }
             Task {
@@ -63,6 +68,8 @@ final class DisplaySession {
 
     private func createOwnedDisplay() async throws {
         try Task.checkCancellation()
+        let anchorID = CGMainDisplayID()
+        placementReference = (anchorID, CGDisplayBounds(anchorID), placementAnchor(anchorID))
         guard bridge.createDisplay() else { throw ProbeFailure(bridge.lastError.map(L10n.text) ?? L10n.s("Could not create the virtual display.")) }
         displayID = bridge.displayID
         do {
@@ -71,6 +78,7 @@ final class DisplaySession {
                   CGDisplayPixelsWide(displayID) == 1920, CGDisplayPixelsHigh(displayID) == 1080 else {
                 throw ProbeFailure(L10n.s("Could not verify a 1920 × 1080 extended display."))
             }
+            placementReady = true
         } catch {
             bridge.removeDisplay()
             if (try? await waitForDisplay(displayID, online: false)) == true { displayID = 0 }
@@ -190,7 +198,10 @@ final class DisplaySession {
         guard hasDisplay, !isBusy, !isStopping else { return }
         let online = (try? isOnline(displayID)) == true
         guard !online || CGDisplayIsInMirrorSet(displayID) != 0 ||
-                CGDisplayPixelsWide(displayID) != 1920 || CGDisplayPixelsHigh(displayID) != 1080 else { return }
+                CGDisplayPixelsWide(displayID) != 1920 || CGDisplayPixelsHigh(displayID) != 1080 else {
+            rememberPlacement()
+            return
+        }
         displayChangeStopCount += 1
         experiment.suspendImmediately()
         videoLink?.close()
@@ -201,6 +212,8 @@ final class DisplaySession {
     }
 
     func stop() async {
+        rememberPlacement()
+        placementReady = false
         if let videoLink {
             if let failure = videoLink.failureMessage { streamError = failure }
             streamStatistics = videoLink.statistics
@@ -238,12 +251,38 @@ final class DisplaySession {
     }
 
     private func extendDisplay() async throws -> Bool {
+        // Creating a virtual display can temporarily make it the main display.
+        // Use the physical reference captured before creation instead.
+        guard let reference = placementReference else { return false }
+        let bounds = reference.bounds
+        let saved = placementDefaults?.data(forKey: DisplayPlacement.defaultsKey)
+            .flatMap { try? JSONDecoder().decode(DisplayPlacement.self, from: $0) }
+        let origin = saved?.origin(relativeTo: reference.identity, at: bounds.origin)
+            ?? CGPoint(x: bounds.maxX, y: bounds.minY)
         for _ in 0..<60 {
             try Task.checkCancellation()
-            if bridge.extendDisplay() { return true }
+            if bridge.extendDisplay(at: origin) { return true }
             try await Task.sleep(for: .milliseconds(50))
         }
         return false
+    }
+
+    private func rememberPlacement() {
+        guard placementReady, let placementDefaults, hasDisplay,
+              (try? isOnline(displayID)) == true, CGDisplayIsInMirrorSet(displayID) == 0,
+              CGDisplayPixelsWide(displayID) == 1920, CGDisplayPixelsHigh(displayID) == 1080 else { return }
+        guard let reference = placementReference, reference.id != displayID,
+              (try? isOnline(reference.id)) == true,
+              let placement = DisplayPlacement(anchor: reference.identity,
+                  origin: CGDisplayBounds(displayID).origin, anchorOrigin: CGDisplayBounds(reference.id).origin),
+              let data = try? JSONEncoder().encode(placement) else { return }
+        if let previous = placementDefaults.data(forKey: DisplayPlacement.defaultsKey),
+           (try? JSONDecoder().decode(DisplayPlacement.self, from: previous)) == placement { return }
+        placementDefaults.set(data, forKey: DisplayPlacement.defaultsKey)
+    }
+
+    private func placementAnchor(_ id: CGDirectDisplayID) -> String {
+        "\(CGDisplayVendorNumber(id)):\(CGDisplayModelNumber(id)):\(CGDisplaySerialNumber(id)):\(CGDisplayIsBuiltin(id)):\(CGDisplayPixelsWide(id))x\(CGDisplayPixelsHigh(id))"
     }
 
     private func isOnline(_ id: CGDirectDisplayID) throws -> Bool {

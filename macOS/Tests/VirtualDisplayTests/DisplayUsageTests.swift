@@ -7,7 +7,10 @@ import Testing
 extension VirtualDisplayLifecycleTests {
     @Test(.enabled(if: ProcessInfo.processInfo.environment["MACBRIDGE_DISPLAY_TEST"] == "1"))
     func positionChangeKeepsExtendedSession() async {
-        let session = await readySession()
+        let domain = "MacBridge.DisplayPlacementTests.\(UUID().uuidString)"
+        guard let defaults = UserDefaults(suiteName: domain) else { Issue.record("Test preferences unavailable"); return }
+        defer { defaults.removePersistentDomain(forName: domain) }
+        let session = await readySession(defaults: defaults)
         guard session.hasDisplay else { return }
         let id = session.displayID
         var configuration: CGDisplayConfigRef?
@@ -25,6 +28,17 @@ extension VirtualDisplayLifecycleTests {
         #expect(session.displayChangeStopCount == 0)
         await session.stop()
         #expect(!session.hasDisplay)
+        session.start()
+        let restarted = await wait { !session.isBusy }
+        #expect(restarted && session.hasDisplay)
+        if session.hasDisplay {
+            let restoredPosition = await wait { CGDisplayBounds(session.displayID).minY < 0 }
+            #expect(restoredPosition)
+            if !restoredPosition {
+                print("Saved placement: \(String(data: defaults.data(forKey: DisplayPlacement.defaultsKey) ?? Data(), encoding: .utf8) ?? "unreadable"); actual: \(CGDisplayBounds(session.displayID))")
+            }
+        }
+        await session.stop()
     }
 
     @Test(.enabled(if: ProcessInfo.processInfo.environment["MACBRIDGE_DISPLAY_TEST"] == "1"))
@@ -80,8 +94,8 @@ extension VirtualDisplayLifecycleTests {
         #expect(!session.hasDisplay && !session.isBusy)
     }
 
-    private func readySession() async -> DisplaySession {
-        let session = DisplaySession()
+    private func readySession(defaults: UserDefaults? = nil) async -> DisplaySession {
+        let session = DisplaySession(placementDefaults: defaults)
         session.start()
         let ready = await wait { !session.isBusy }
         #expect(ready && session.hasDisplay)
