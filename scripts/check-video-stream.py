@@ -3,22 +3,28 @@
 No pixel files, production trust edits, or real Windows decoder assertions.
 """
 import json
+import argparse
 from pathlib import Path
 import select
 import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parent.parent
-app = root / 'build/macos.noindex/MacBridge.app'
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--app', type=Path, default=root / 'build/macos.noindex/MacBridge.app')
+all_modes = ['correct', 'correct-30', 'correct-static', 'delay-ack', 'resize-ack', 'wrong-ack', 'stall', 'stall-after-first', 'disconnect', 'wrong-ready']
+parser.add_argument('--mode', action='append', choices=all_modes)
+options = parser.parse_args()
+app = options.app.resolve()
 project = root / 'tests/ReceiverProbeChecks/ReceiverProbeChecks.csproj'
 subprocess.run(['dotnet', 'build', str(project), '-c', 'Release', '--nologo'], check=True, stdout=subprocess.DEVNULL)
 local = json.loads(subprocess.check_output([str(app / 'Contents/MacOS/MacBridge'), '--tls-identity'], text=True, timeout=20))
 if not local.get('passed'):
     raise RuntimeError('Mac identity must be provisioned first')
 output = Path(tempfile.mkdtemp(prefix='video-check-', dir=root / 'build'))
-for mode in ['correct', 'correct-30', 'correct-static', 'delay-ack', 'wrong-ack', 'stall', 'disconnect', 'wrong-ready']:
+for mode in options.mode or all_modes:
     normal = mode in ('correct', 'correct-30', 'correct-static')
-    successful = normal or mode == 'delay-ack'
+    successful = normal or mode in ('delay-ack', 'resize-ack')
     server = subprocess.Popen(['dotnet', str(project.parent / 'bin/Release/net10.0/ReceiverProbeChecks.dll'),
                                '--serve-video=' + local['fingerprint']] + ([] if normal else ['--' + mode]),
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
@@ -47,11 +53,13 @@ for mode in ['correct', 'correct-30', 'correct-static', 'delay-ack', 'wrong-ack'
         diagnostic = report.get('transfer', {}).get('failureDiagnostic')
         if successful:
             assert diagnostic is None
+            if mode == 'resize-ack':
+                assert transfer['acknowledgementRoundTrip']['maximumMilliseconds'] >= 399
         elif mode != 'wrong-ready':
-            assert diagnostic is not None and diagnostic['sequence'] == 0
+            assert diagnostic is not None and diagnostic['sequence'] == (1 if mode == 'stall-after-first' else 0)
             assert diagnostic['packetBytes'] > 0 and diagnostic['pendingMilliseconds'] >= 0
-            if mode == 'stall':
-                assert diagnostic['pendingMilliseconds'] >= 1999
+            if mode in ('stall', 'stall-after-first'):
+                assert diagnostic['pendingMilliseconds'] >= (999 if mode == 'stall-after-first' else 1999)
                 assert diagnostic['timeoutHandlerDelayMilliseconds'] >= 0
                 assert diagnostic['localSendCompleted']
             else:

@@ -156,7 +156,9 @@ final class VideoLink: @unchecked Sendable {
                 pending = (sequence, packet.count, sentAt.uptimeNanoseconds, mediaTime)
                 if collectTimings { packetTiming.record(nanoseconds: sentAt.uptimeNanoseconds - preparationStart) }
                 // First decode can warm up the driver. Subsequent frames are bounded.
-                let due = sentAt + (sequence == 0 ? DispatchTimeInterval.seconds(2) : .milliseconds(250))
+                // Resize/presentation transitions can exceed a frame interval. Keep
+                // one credit, but allow a bounded UI/driver stall before disconnecting.
+                let due = sentAt + (sequence == 0 ? DispatchTimeInterval.seconds(2) : .seconds(1))
                 deadlineNanoseconds = due.uptimeNanoseconds
                 deadline.schedule(deadline: due)
                 let submittedSequence = sequence
