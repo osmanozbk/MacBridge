@@ -9,6 +9,7 @@ final class EasyPairingModel {
     private(set) var status = ""
     private(set) var isBusy = false
     private(set) var pairedHost: String?
+    private(set) var pairedFingerprint: String?
     @ObservationIgnored private var operation: Task<Void, Never>?
     @ObservationIgnored private var decision: CheckedContinuation<Bool, Never>?
     @ObservationIgnored private var generation = UUID()
@@ -50,6 +51,7 @@ final class EasyPairingModel {
                 try Task.checkCancellation()
                 // Only after local user approval and the authenticated peer's receipt.
                 try PairingStore.approve(receiver: fingerprint)
+                pairedFingerprint = fingerprint
                 pairedHost = receiver.host
                 status = L10n.s("Pairing completed.")
             } catch {
@@ -62,11 +64,18 @@ final class EasyPairingModel {
     func answer(_ approved: Bool) { awaitingApproval = false; let pending = decision; decision = nil; pending?.resume(returning: approved) }
     func cancel() {
         pairedHost = nil
+        pairedFingerprint = nil
         generation = UUID()
         answer(false)
         operation?.cancel()
         operation = nil
         code = nil
         isBusy = false
+    }
+
+    static func isSavedReceiver(_ receiver: DiscoveredReceiver,
+                                load: @MainActor () throws -> String? = { try PairingStore.receiver() }) throws -> Bool {
+        guard !receiver.isPairing, let pin = receiver.fingerprint else { return false }
+        return try load() == pin
     }
 }

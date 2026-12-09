@@ -110,6 +110,7 @@
 "Invalid video frame acknowledgement sequence." = "Invalid video frame acknowledgement sequence.";
 "Invalid video test options." = "Invalid video test options.";
 "Keychain: %@" = "Keychain: %@";
+"Keychain access was not granted. Unlock the login keychain and allow MacBridge to access its saved pairing, then try again. (%@)" = "Keychain access was not granted. Unlock the login keychain and allow MacBridge to access its saved pairing, then try again. (%@)";
 "Language" = "Language";
 "Last session" = "Last session";
 "Light" = "Light";
