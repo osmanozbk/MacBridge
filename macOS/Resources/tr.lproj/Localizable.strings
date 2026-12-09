@@ -110,6 +110,7 @@
 "Invalid video frame acknowledgement sequence." = "Video kare onay sırası geçersiz.";
 "Invalid video test options." = "Geçersiz video deneyi seçenekleri.";
 "Keychain: %@" = "Keychain: %@";
+"Keychain access was not granted. Unlock the login keychain and allow MacBridge to access its saved pairing, then try again. (%@)" = "Anahtar Zinciri erişimi onaylanmadı. Oturum açma anahtar zincirinin kilidini açıp MacBridge’in kayıtlı eşleştirmesine erişmesine izin verin, ardından tekrar deneyin. (%@)";
 "Language" = "Dil";
 "Last session" = "Son oturum";
 "Light" = "Açık";

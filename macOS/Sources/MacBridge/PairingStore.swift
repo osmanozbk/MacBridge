@@ -105,6 +105,9 @@ enum PairingStore {
     }
     private static func check(_ status: OSStatus) throws {
         guard status == errSecSuccess else {
+            if status == errSecAuthFailed || status == errSecUserCanceled || status == errSecInteractionNotAllowed {
+                throw ProbeFailure(L10n.s("Keychain access was not granted. Unlock the login keychain and allow MacBridge to access its saved pairing, then try again. (\(status))"))
+            }
             throw ProbeFailure(L10n.s("Keychain: \(SecCopyErrorMessageString(status, nil) as String? ?? String(status))"))
         }
     }

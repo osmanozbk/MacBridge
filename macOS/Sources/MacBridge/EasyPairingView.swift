@@ -7,7 +7,6 @@ struct EasyPairingView: View {
     @State private var pairing = EasyPairingModel()
     @State private var message: String?
     @State private var didConnect = false
-    @State private var trustedFingerprint: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -51,10 +50,16 @@ struct EasyPairingView: View {
                                 message = nil
                                 if receiver.isPairing {
                                     pairing.start(receiver)
-                                } else if let pin = receiver.fingerprint, pin == (try? PairingStore.receiver()) {
-                                    connectOnce(receiver)
                                 } else {
-                                    message = L10n.s("Choose Pair with Mac on Windows, then select your computer here.")
+                                    do {
+                                        if try EasyPairingModel.isSavedReceiver(receiver) {
+                                            connectOnce(receiver)
+                                        } else {
+                                            message = L10n.s("Choose Pair with Mac on Windows, then select your computer here.")
+                                        }
+                                    } catch {
+                                        message = error.localizedDescription
+                                    }
                                 }
                             } label: {
                                 HStack {
@@ -65,8 +70,7 @@ struct EasyPairingView: View {
                                         Text(
                                             receiver.isPairing
                                                 ? L10n.s("First connection · confirm a short code")
-                                                : (receiver.fingerprint != nil && receiver.fingerprint == trustedFingerprint
-                                                    ? L10n.s("Saved computer") : L10n.s("Start pairing on Windows"))
+                                                : L10n.s("Ready to connect")
                                         )
                                         .font(.caption).foregroundStyle(.secondary)
                                     }
@@ -88,11 +92,9 @@ struct EasyPairingView: View {
         .padding(24)
         .frame(minWidth: 440, idealWidth: 480, maxWidth: 620)
         .task {
-            trustedFingerprint = try? PairingStore.receiver()
             discovery.start()
         }
         .onChange(of: pairing.pairedHost) { _, _ in
-            trustedFingerprint = try? PairingStore.receiver()
             connectNewPairWhenReady()
         }
         .onChange(of: discovery.receivers) { _, _ in connectNewPairWhenReady() }
@@ -104,7 +106,7 @@ struct EasyPairingView: View {
 
     private func connectNewPairWhenReady() {
         guard let host = pairing.pairedHost,
-            let pin = try? PairingStore.receiver(),
+            let pin = pairing.pairedFingerprint,
             let receiver = discovery.receivers.first(where: {
                 $0.host == host && !$0.isPairing && $0.fingerprint == pin
             })
