@@ -36,7 +36,7 @@ MacBridge is preview software.
 | Windows | x64; tested on Windows 11. Requires compatible Media Foundation / Direct3D 11 graphics drivers. |
 | Network | Same LAN, over Wi-Fi or Ethernet. No internet port forwarding. |
 
-The current profile is 1920 × 1080 SDR. Actual frame rate depends on content, network and hardware; low Mac resource use takes priority over forcing a constant cadence. A recorded 30-minute Wi-Fi run averaged 47.5 FPS. [Performance and measurement limits](docs/performance.md).
+The current profile is 1920 × 1080 SDR. Actual frame rate depends on content, network and hardware; low Mac resource use takes priority over forcing a constant cadence. [Performance and measurement limits](docs/performance.md).
 
 Audio, remote input, multiple receivers, HDR/4K, ARM64 Windows and browser receivers are not supported. Physical sleep/permission changes, different GPU/DPI combinations and controlled battery comparisons still need broader testing.
 

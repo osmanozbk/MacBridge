@@ -23,4 +23,17 @@ xcuserdata/
 __pycache__/
 *.pyc
 *.trace
+*.log
+*.jsonl
+*.dmp
+*.pdb
+*.crt
+*.der
+*.csr
+*.jks
+*.keystore
+*.keychain-db
+/logs/
+/reports/
+/artifacts/
 
