@@ -52,8 +52,7 @@ with tempfile.TemporaryDirectory(prefix='MacBridge-package-', dir=root / 'build'
         'For a per-user installation without administrator access, place the app from the ZIP in ~/Applications.\n'
         'Quit MacBridge from its menu before updating.\n'
         'Grant screen recording and local network permissions through macOS.\n\n'
-        + distribution_note +
-        'Gatekeeper acceptance on another clean Mac has not been verified.\n', encoding='utf-8')
+        + distribution_note, encoding='utf-8')
     modern = subprocess.run(['diskutil', 'image', 'create', 'from', '--help'], capture_output=True).returncode == 0
     command = (['diskutil', 'image', 'create', 'from', '--volumeName', 'MacBridge', '--format', 'UDZO', str(stage), str(disk)]
                if modern else ['hdiutil', 'create', '-volname', 'MacBridge', '-srcfolder', str(stage), '-format', 'UDZO', str(disk)])
