@@ -4,7 +4,7 @@ Displays the second desktop of apps running on the Mac. WPF manages the window; 
 
 ## Packaged installation
 
-Setup EXE and portable ZIP include the .NET runtime and native DLLs. Running them does not require Visual Studio, CMake or the .NET SDK. Packages are currently unsigned, so Windows may show a security warning. Download [v0.1.10](https://github.com/osmanozbk/MacBridge/releases/tag/v0.1.10).
+Setup EXE and portable ZIP include the .NET runtime and native DLLs. Running them does not require Visual Studio, CMake or the .NET SDK. Packages are currently unsigned, so Windows may show a security warning. Download [v0.1.11](https://github.com/osmanozbk/MacBridge/releases/tag/v0.1.11).
 
 - **Setup:** installs per user, with a Start menu shortcut and uninstall registration. No administrator access is required.
 - **Portable ZIP:** extract the entire archive and open `MacBridge.Receiver.exe`; do not move the EXE out on its own.
