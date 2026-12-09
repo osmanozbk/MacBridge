@@ -9,6 +9,8 @@ OutFile "${OUTPUT}"
 InstallDir "$LOCALAPPDATA\Programs\MacBridge"
 InstallDirRegKey HKCU "Software\MacBridge\Receiver" "InstallDir"
 !define MUI_ABORTWARNING
+!define MUI_ICON "${ROOT}\windows\Resources\AppIcon.ico"
+!define MUI_UNICON "${ROOT}\windows\Resources\AppIcon.ico"
 !define MUI_LANGDLL_REGISTRY_ROOT "HKCU"
 !define MUI_LANGDLL_REGISTRY_KEY "Software\MacBridge\Receiver"
 !define MUI_LANGDLL_REGISTRY_VALUENAME "InstallerLanguage"
@@ -51,10 +53,11 @@ Section "MacBridge"
         Abort
     WriteUninstaller "$INSTDIR\Uninstall.exe"
     CreateDirectory "$SMPROGRAMS\MacBridge"
-    CreateShortCut "$SMPROGRAMS\MacBridge\MacBridge.lnk" "$INSTDIR\MacBridge.Receiver.exe"
+    CreateShortCut "$SMPROGRAMS\MacBridge\MacBridge.lnk" "$INSTDIR\MacBridge.Receiver.exe" "" "$INSTDIR\MacBridge.Receiver.exe" 0
     WriteRegStr HKCU "Software\MacBridge\Receiver" "InstallDir" "$INSTDIR"
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MacBridge" "DisplayName" "MacBridge"
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MacBridge" "DisplayVersion" "${VERSION}"
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MacBridge" "DisplayIcon" '$"$INSTDIR\MacBridge.Receiver.exe$",0'
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MacBridge" "Publisher" "MacBridge contributors"
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MacBridge" "UninstallString" '$"$INSTDIR\Uninstall.exe$"'
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\MacBridge" "QuietUninstallString" '$"$INSTDIR\Uninstall.exe$" /S'

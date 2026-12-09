@@ -15,6 +15,14 @@ try {
             if (-not (Test-Path -LiteralPath (Join-Path $directory $name))) { throw "Missing installed file: $name" }
         }
         if (-not (Test-Path $key)) { throw 'The uninstall registration is missing.' }
+        $expectedIcon = '"' + (Join-Path $directory 'MacBridge.Receiver.exe') + '",0'
+        if ((Get-ItemPropertyValue $key 'DisplayIcon') -ne $expectedIcon) { throw 'The installed app icon is not registered.' }
+        $shortcutPath = Join-Path ([Environment]::GetFolderPath('Programs')) 'MacBridge\MacBridge.lnk'
+        $shell = New-Object -ComObject WScript.Shell
+        $shortcut = $shell.CreateShortcut($shortcutPath)
+        if ($shortcut.IconLocation -ne ((Join-Path $directory 'MacBridge.Receiver.exe') + ',0')) { throw 'The Start menu icon is missing.' }
+        [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($shortcut)
+        [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($shell)
         if ($attempt -eq 0) { Set-Content (Join-Path $directory 'user-note.txt') 'preserve this unrelated file' }
     }
     $uninstall = Join-Path $directory 'Uninstall.exe'

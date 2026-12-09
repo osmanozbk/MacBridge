@@ -9,7 +9,8 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AssemblyName>MacBridge.Receiver</AssemblyName>
     <RootNamespace>MacBridge.Receiver</RootNamespace>
-    <Version>0.1.10</Version>
+    <Version>0.1.11</Version>
+    <ApplicationIcon>Resources/AppIcon.ico</ApplicationIcon>
     <NeutralLanguage>en</NeutralLanguage>
     <SatelliteResourceLanguages>en;tr</SatelliteResourceLanguages>
   </PropertyGroup>
