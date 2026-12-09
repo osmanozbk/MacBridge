@@ -2,10 +2,10 @@
 
 - Read README.md first for product context, then the docs relevant to the change.
 - The Mac is the host/sender; Windows receives and displays video. Do not reverse the direction.
-- Windows development was authorized on November 6, 2026. Both apps can be developed in this repository. A Windows build is not equivalent to running the real Windows UI/decoder.
-- The November 7 priority remains: 50–60 FPS is sufficient at this stage. Do not increase resource consumption to force a constant 60 FPS. Low Mac battery, CPU and memory cost comes first; expanding the frame window is not a priority.
+- Both apps can be developed in this repository. A Windows build is not equivalent to running the real Windows UI/decoder.
+- 50–60 FPS is sufficient at this stage. Do not increase resource consumption to force a constant 60 FPS. Low Mac battery, CPU and memory cost comes first; expanding the frame window is not a priority.
 - Treat low resource use as a core requirement. Use the comparison method in docs/performance.md for performance changes.
-- Initial pairing may use the existing local UKEY2 component, authorized on November 7 when no shared native solution was available. Keep the pinned native mTLS video path. Sources, commits and licenses are recorded in pairing/README.md.
+- Initial pairing may use the existing local UKEY2 component, when no shared native solution is available. Keep the pinned native mTLS video path. Sources, commits and licenses are recorded in pairing/README.md.
 - Use Apple/Microsoft system frameworks. Do not add third-party runtime packages, cloud services, telemetry or remote updates without a new user decision.
 - Keep it simple. Do not add speculative protocol abstractions, DI containers, repository layers, service projects or shared packages. Split concrete code by actual responsibility.
 - Keep video frames out of UI state. Do not add unbounded queues, a Task per frame, encoding on the main thread or continuous polling.
@@ -14,4 +14,4 @@
 - Do not describe planned features as implemented. Never report unmeasured CPU, RAM, battery or latency values as results.
 - Test real risks in new logic, especially parsing boundaries, authorization and resource lifetime. Avoid superficial tests that mirror a simple UI skeleton.
 - Preserve existing formatting outside the change and complete the relevant build/validation. A Mac cross-build does not count as a Windows execution check.
-- Documentation and code names are English. The user changed the documentation language on December 4, 2026. Apps default to English and provide Turkish localization. Update related docs with substantial changes.
+- Documentation and code names are English. Apps default to English and provide Turkish localization. Update related docs with substantial changes.

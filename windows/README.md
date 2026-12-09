@@ -4,7 +4,7 @@ Displays the second desktop of apps running on the Mac. WPF manages the window; 
 
 ## Packaged installation
 
-Setup EXE and portable ZIP include the .NET runtime and native DLLs. Running them does not require Visual Studio, CMake or the .NET SDK. Packages are currently unsigned, so Windows may show a security warning. Download [v0.1.11](https://github.com/osmanozbk/MacBridge/releases/tag/v0.1.11).
+Setup EXE and portable ZIP include the .NET runtime and native DLLs. Running them does not require Visual Studio, CMake or the .NET SDK. Packages are currently unsigned, so Windows may show a security warning. Download [Releases](https://github.com/osmanozbk/MacBridge/releases).
 
 - **Setup:** installs per user, with a Start menu shortcut and uninstall registration. No administrator access is required.
 - **Portable ZIP:** extract the entire archive and open `MacBridge.Receiver.exe`; do not move the EXE out on its own.
@@ -26,7 +26,7 @@ No port is opened before the listener is started. Video uses TCP 54433, initial 
 
 ## Language
 
-English is the default, including on a Turkish Windows installation. Choose **Türkçe** in the window header and restart MacBridge to use Turkish. The preference is stored per user; changing it does not interrupt a running stream. [Resource design and checks](../docs/localization.md).
+English is the default, including on a Turkish Windows installation. Choose **Türkçe** in the window header and restart MacBridge to use Turkish. The preference is stored per user; changing it does not interrupt a running stream. [Localization](../docs/development.md#localization-and-code-changes).
 
 ## Develop from source
 
@@ -74,4 +74,4 @@ cmd /c 'set "MACBRIDGE_DEVELOPER_TOOLS=1" && dotnet run --project .\windows\MacB
 
 This flag is not an authorization boundary; mutual TLS and saved device validation remain required. The video listener has no total duration or connection-count quota. Only developer TLS diagnostics have a 15-minute/16-attempt limit.
 
-[Previous version records](../docs/windows-history.md), [video protocol](../docs/video-stream.md), [security](../docs/security.md).
+[video protocol](../docs/video-stream.md), [security](../docs/security.md).

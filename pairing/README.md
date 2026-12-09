@@ -21,7 +21,7 @@ Discovery is an mDNS advertisement, not proof of trust. An advertised pin is onl
 
 On the Mac, the library is loaded with dlopen only when initial pairing or missing identity setup begins. It is not loaded on the idle startup/normal capture path. Windows P/Invoke also loads it on first pairing use. There is no continuous scan or new background service. BoringSSL assembly is disabled for this infrequent setup operation; video cryptography is unaffected. CMake builds incrementally. Protoc comes from the matching official release, checked against the publisher's SHA-256 digest, and is a build tool only; it is not shipped in the app. This avoids building an unnecessary compiler on the first Windows build.
 
-The initial Mac Release dylib was about 1.8 MB and depended only on Apple system libraries at runtime. File size alone does not establish RAM or energy cost. See [pairing validation](../docs/easy-pairing.md).
+The initial Mac Release dylib was about 1.8 MB and depended only on Apple system libraries at runtime. File size alone does not establish RAM or energy cost.
 
 ```sh
 cmake -S pairing -B build/pairing-native -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0
@@ -37,6 +37,6 @@ Official sources: [UKEY2](https://github.com/google/ukey2), [BoringSSL](https://
 
 Upstream BoringSSL registers pthread_atfork and thread-local destructor callbacks on macOS (`crypto/rand/internal.h`, `crypto/thread_pthread.cc`). The first load therefore uses `RTLD_NODELETE`: session contexts are deleted and the dlopen reference is released with dlclose, but callback code stays mapped for the process lifetime. The library is not loaded before first use. Complete unloading or zero residual RAM cost after first use is not claimed. No background cryptographic work/connection remains after pairing. The installed dlfcn.h and dlopen(3) contract were read on November 7; the macOS 14 target was retained.
 
-## 0.1.9 — first Mac identity
+## Mac identity setup
 
 The local component also generates a missing initial TLS identity on the Mac only (`SenderIdentity.cpp`). It uses existing BoringSSL X.509/PKCS#12 APIs; private material and the password pass to Apple Security only in process memory. Two-sided UKEY2 approval and pinned native mTLS remain unchanged. This generation path does not run for subsequent normal connections. [Setup and verification](../docs/installation-release.md).
