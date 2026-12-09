@@ -19,6 +19,8 @@ python3 "$root/scripts/package-macos.py" --notarized-app
 version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Contents/Info.plist")
 arch=$(/usr/bin/lipo -archs "$app/Contents/MacOS/MacBridge" | tr ' ' '-')
 disk="$root/build/distribution/MacBridge-$version-macOS-$arch.dmg"
+signing_identity=$(printf '%s\n' "$signature" | /usr/bin/awk '/^Authority=Developer ID Application:/ { sub(/^Authority=/, ""); print; exit }')
+/usr/bin/codesign --force --sign "$signing_identity" --timestamp "$disk"
 xcrun notarytool submit "$disk" --keychain-profile "$profile" --wait
 xcrun stapler staple "$disk"
 xcrun stapler validate "$disk"
