@@ -18,6 +18,9 @@ try {
         $expectedIcon = '"' + (Join-Path $directory 'MacBridge.Receiver.exe') + '",0'
         $actualIcon = Get-ItemPropertyValue $key 'DisplayIcon'
         if ($actualIcon -ne $expectedIcon) { throw "The installed app icon is not registered: $actualIcon" }
+        $expectedUninstall = '"' + (Join-Path $directory 'Uninstall.exe') + '"'
+        if ((Get-ItemPropertyValue $key 'UninstallString') -ne $expectedUninstall) { throw 'The uninstall command path is incorrect.' }
+        if ((Get-ItemPropertyValue $key 'QuietUninstallString') -ne ($expectedUninstall + ' /S')) { throw 'The quiet uninstall command path is incorrect.' }
         $shortcutPath = Join-Path ([Environment]::GetFolderPath('Programs')) 'MacBridge\MacBridge.lnk'
         $shell = New-Object -ComObject WScript.Shell
         $shortcut = $shell.CreateShortcut($shortcutPath)
