@@ -53,4 +53,6 @@ The explicit mode creates its own virtual display and fixture, reports JSON, cle
 
 Docs and code names are English. Apps default to English and provide Turkish after relaunch. Add Mac strings to both `macOS/Resources/{en,tr}.lproj` tables, and Windows strings to `Strings.resx` / `Strings.tr.resx`. Use `L10n` helpers so interpolated values remain separate from format templates. Protocol identifiers and certificate subjects are stable technical values.
 
-Keep changes focused. Test parsing, authorization, cancellation and resource lifetime. Keep frames off the main thread and out of UI state. Do not commit build products, keys, personal screenshots or raw traces. Record relevant checks in the pull request or release notes; a separate Markdown report is not required for routine work.
+Video processing runs off the main thread, and frames stay out of UI state. For changes to parsing, authorization, cancellation or resource cleanup, include regression tests and summarize the results in the pull request. See the [contribution guide](../CONTRIBUTING.md) for platform checks and performance comparisons.
+
+Keep build products and raw traces under the ignored `build/` directory. Keep private keys and personal screenshots out of the repository.

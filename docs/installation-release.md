@@ -1,6 +1,6 @@
 # Release process
 
-Publish preview releases with a version tag such as `v0.1.12`. Keep tags for published releases immutable. Temporary experiment checkpoints are not releases. Describe user-visible changes and verification in the GitHub release notes; do not maintain duplicate development diaries.
+Each preview release has a version tag such as `v0.1.12`. Once published, the tag stays on the tested commit. GitHub release notes summarize user-visible changes and the checks completed on each platform.
 
 ## Version and artifacts
 
@@ -30,7 +30,7 @@ Developer ID builds use hardened runtime and an Apple timestamp. Private keys st
 xcrun notarytool store-credentials MacBridge-Notary --apple-id APPLE_ACCOUNT_EMAIL --team-id TEAM_ID
 ```
 
-The command prompts for an app-specific password. Do not put credentials in source, command arguments or chat. Then run:
+Enter the app-specific password at the prompt so it stays out of source files and shell history. Then run:
 
 ```sh
 sh scripts/notarize-macos.sh MacBridge-Notary
@@ -52,7 +52,7 @@ Requires the Windows build tools and NSIS 3.11+. The script publishes self-conta
 
 Setup installs per user under LocalAppData with a Start menu shortcut and uninstall registration. It needs no administrator access, service or automatic firewall rule. Uninstall preserves unknown files and identity/trust data. Updating is a reinstall to the same path, not an atomic rollback.
 
-Run the Windows workflow and `windows/test-installation.ps1` before publication. Check native/WPF builds, protocol/pairing, layout, packaging, clean installation, reinstall and uninstall. Physical GPU behavior and SmartScreen acceptance require separate device checks. Windows packages are currently unsigned; do not describe them as signed or universally accepted by Windows.
+Run the Windows workflow and `windows/test-installation.ps1` before publication. Check native/WPF builds, protocol/pairing, layout, packaging, clean installation, reinstall and uninstall. Physical GPU behavior and SmartScreen acceptance require separate device checks. Windows packages are currently unsigned and may trigger a SmartScreen warning.
 
 ## Publication
 

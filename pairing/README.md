@@ -7,7 +7,9 @@ Initial pairing uses Google's UKEY2 C++ implementation as a local, lazily loaded
 - Protobuf: `2c74169b34066ceb8ddb6b882fcb3fb32d737a55` (36.2)
 - Abseil: `2065f4ded0558c6f89fee67c8e5228feb4eb960e` (20260817.0)
 
-Sources are fetched from the official GitHub projects only at build time. CMake 3.25+ is required. Commits and source-archive SHA-256 digests are pinned; there are no automatic updates. Source-archive digests were recorded from the existing local build archives, not presented as separate publisher-signature verification. The official release digest is also used for protoc. Full license texts are copied into app packages as `ThirdPartyNotices.txt`. UKEY2 states that it is not an officially supported Google product; this integration is not presented as an independently audited product.
+CMake 3.25+ fetches the pinned sources from the upstream GitHub projects at build time. There are no automatic updates. The SHA-256 digests for source archives come from local build copies. They check for changes to those archives without verifying publisher signatures. For protoc, the build uses the official release digest.
+
+App packages include the full license texts in `ThirdPartyNotices.txt`. Google does not officially support UKEY2. There is no published independent security audit of this integration in the repository.
 
 ## Boundary
 
@@ -31,11 +33,11 @@ build/pairing-native/PairingBoundaryChecks
 
 Add `--config Release` for Windows multi-configuration builds. C ABI tests do not read user identities or trust stores. Swift/C# interoperability tests use temporary loopback certificates and do not write persistent trust.
 
-Official sources: [UKEY2](https://github.com/google/ukey2), [BoringSSL](https://github.com/google/boringssl), [Protobuf](https://github.com/protocolbuffers/protobuf), [Abseil](https://github.com/abseil/abseil-cpp). These pinned source/build definitions and the upstream UKEY2 state machine/API text were read on November 7, 2026.
+Official sources: [UKEY2](https://github.com/google/ukey2), [BoringSSL](https://github.com/google/boringssl), [Protobuf](https://github.com/protocolbuffers/protobuf), [Abseil](https://github.com/abseil/abseil-cpp).
 
 ### Mac library lifetime
 
-Upstream BoringSSL registers pthread_atfork and thread-local destructor callbacks on macOS (`crypto/rand/internal.h`, `crypto/thread_pthread.cc`). The first load therefore uses `RTLD_NODELETE`: session contexts are deleted and the dlopen reference is released with dlclose, but callback code stays mapped for the process lifetime. The library is not loaded before first use. Complete unloading or zero residual RAM cost after first use is not claimed. No background cryptographic work/connection remains after pairing. The installed dlfcn.h and dlopen(3) contract were read on November 7; the macOS 14 target was retained.
+On macOS, BoringSSL registers `pthread_atfork` and thread-local destructor callbacks (`crypto/rand/internal.h`, `crypto/thread_pthread.cc`). MacBridge loads the library on first use with `RTLD_NODELETE` so these callbacks remain valid for the lifetime of the process. When pairing ends, MacBridge frees the session contexts and releases the library handle with `dlclose`. The code stays mapped, but the pairing connection and its cryptographic work have ended.
 
 ## Mac identity setup
 
