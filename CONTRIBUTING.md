@@ -2,7 +2,11 @@
 
 MacBridge extends a Mac desktop onto a Windows display. Start with the [README](README.md), then read the [architecture](docs/architecture.md), [security](docs/security.md) or [performance](docs/performance.md) guide relevant to your change.
 
-Prefer small pull requests with one purpose. Describe the problem, the resulting behavior and the checks you actually ran. Discuss new runtime dependencies, protocols, cloud services or major architecture changes in an issue first.
+## Before submitting a change
+
+Search [existing issues](https://github.com/osmanozbk/MacBridge/issues) for the same problem. Use the [private reporting process](SECURITY.md) for security concerns. Discuss new runtime dependencies, protocols, cloud services or major architecture changes in an issue first.
+
+Create a branch from `main` in your fork. Keep each pull request focused on one change. Include steps to reproduce the original problem, explain the new behavior and list the checks you ran on each platform. For performance changes, include a comparison using the [same workload and settings](docs/performance.md#measurement-method).
 
 ## Development principles
 

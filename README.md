@@ -65,6 +65,8 @@ The first build downloads pinned pairing dependencies. These development tools a
 
 [Usage and troubleshooting](docs/personal-use.md) · [Windows guide](windows/README.md) · [Development](docs/development.md) · [Architecture](docs/architecture.md) · [Security](docs/security.md) · [Release process](docs/installation-release.md)
 
+For connection problems, start with [troubleshooting](docs/personal-use.md#troubleshooting). If the problem persists, [open an issue](https://github.com/osmanozbk/MacBridge/issues/new/choose) with the app versions and steps to reproduce it. Keep keys, pairing codes and screen content private.
+
 See [CONTRIBUTING.md](CONTRIBUTING.md) for changes and [SECURITY.md](SECURITY.md) for private vulnerability reports.
 
 MacBridge is [MIT licensed](LICENSE). The initial-pairing component retains its upstream licenses; [sources and notices](pairing/README.md) are included in packages.
