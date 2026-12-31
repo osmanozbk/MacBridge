@@ -1,5 +1,7 @@
 # MacBridge
 
+[![Windows build](https://github.com/osmanozbk/MacBridge/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/osmanozbk/MacBridge/actions/workflows/windows.yml)
+
 Use a Windows computer as a wireless second display for your Mac. MacBridge extends the Mac desktop and streams it over your local network. Keyboard and trackpad input stay on the Mac.
 
 The Mac uses ScreenCaptureKit and hardware H.264 encoding; Windows uses Media Foundation and Direct3D 11. Devices pair by comparing a short code, then connect with pinned mutual TLS. No account, cloud relay, telemetry or video recording is involved.
